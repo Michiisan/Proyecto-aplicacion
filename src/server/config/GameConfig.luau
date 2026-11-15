@@ -5,9 +5,7 @@
 
 --!strict
 
-local Types = require(script.Parent.Parent.Parent.Shared.Types)
-
-local GameConfig: Types.GameConfig = {
+local GameConfig = {
 	-- Velocidad
 	MAX_SPEED = 100,
 	BASE_SPEED = 16,
@@ -21,6 +19,7 @@ local GameConfig: Types.GameConfig = {
 	SHOP_BASE_NPC_SPAWN_RATE = 0.5, -- NPCs por segundo en nivel 1
 	SHOP_BASE_MAX_CUSTOMERS = 3,
 	SHOP_UPGRADE_COST_MULTIPLIER = 1.5,
+	SHOP_COLLECT_COOLDOWN = 60, -- segundos entre recolecciones
 
 	-- Cases
 	FREE_CASE_COOLDOWN = 14400, -- 4 horas en segundos
