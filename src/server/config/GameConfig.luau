@@ -62,6 +62,15 @@ local GameConfig = {
 	-- Anti-cheat tolerancias
 	MAX_SPEED_TOLERANCE = 5, -- studs/s extra permitidos
 	MAX_MONEY_PER_SECOND = 50000, -- límite ganancia por segundo
+	MAX_MONEY_PER_TRANSACTION = 10000000, -- límite por transacción individual
+
+	-- Inventario
+	MAX_INVENTORY_STACK = 10000, -- máx unidades por item
+	MAX_INVENTORY_UNIQUE_ITEMS = 200, -- máx items diferentes en inventario
+	MAX_INVENTORY_TOTAL = 50000, -- máx unidades totales en inventario
+
+	-- Test mode (guardar con false en producción)
+	TEST_MODE = false,
 }
 
 return GameConfig

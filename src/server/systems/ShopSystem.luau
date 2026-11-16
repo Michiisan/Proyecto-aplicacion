@@ -14,8 +14,15 @@ local Constants = require(script.Parent.Parent.Parent.Shared.Constants)
 local Utils = require(script.Parent.Parent.Parent.Shared.Utils)
 local GameConfig = require(script.Parent.Parent.config.GameConfig)
 local ProductsConfig = require(script.Parent.Parent.Parent.Shared.ProductsConfig)
-local DataSystem = require(script.DataSystem)
-local SectorSystem = require(script.SectorSystem)
+local Validation = require(script.Parent.Parent.Parent.Shared.Validation)
+
+-- Lazy require para evitar dependencia circular
+local function getDataSystem()
+	return require(script.Parent.DataSystem)
+end
+local function getSectorSystem()
+	return require(script.Parent.SectorSystem)
+end
 
 local ShopSystem = {}
 
@@ -31,6 +38,11 @@ local playerSlots: { [number]: number } = {}
 
 -- Obtener valor de venta de un producto (precio base * rareza * multiplicadores)
 local function getProductSellValue(productId: string, profile: Types.PlayerProfile): number
+	-- Validar productId
+	if not ProductsConfig.allProducts[productId] then
+		return 0
+	end
+
 	-- Buscar producto en configs
 	local product: Types.Product?
 	for _, sector in pairs(ProductsConfig.sectors) do
@@ -40,10 +52,14 @@ local function getProductSellValue(productId: string, profile: Types.PlayerProfi
 				break
 			end
 		end
-		if product then break end
+		if product then
+			break
+		end
 	end
 
-	if not product then return 0 end
+	if not product then
+		return 0
+	end
 
 	local rarityMult = Constants.RARITY_VALUE_MULTIPLIERS[product.rarity] or 1
 	local sectorMult = 1
@@ -61,27 +77,45 @@ local function getProductSellValue(productId: string, profile: Types.PlayerProfi
 	local baseValue = product.baseValue * rarityMult * sectorMult
 	local finalValue = math.floor(baseValue * profile.evolutions.moneyMultiplier * profile.evolutions.luckMultiplier)
 
+	-- Anti-cheat: clampear valor máximo por venta
+	finalValue = math.min(finalValue, GameConfig.MAX_MONEY_PER_TRANSACTION)
+
 	return finalValue
 end
 
 -- Crear NPC cliente
 local function spawnCustomer(player: Player, profile: Types.PlayerProfile)
 	local character = player.Character
-	if not character then return end
+	if not character then
+		return
+	end
 
-	-- Obtener posición de la tienda del jugador desde SectorSystem
-	local SectorSystem = require(script.SectorSystem)
+	-- Obtener posición de la tienda del jugador desde el modelo en SectorWorld
+	local worldFolder = Workspace:FindFirstChild("SectorWorld")
+	if not worldFolder then
+		return
+	end
+
 	local slot = playerSlots[player.UserId]
-	if not slot then return end
+	if not slot then
+		return
+	end
 
-	local side = slot <= 3 and -1 or 1
-	local index = (slot - 1) % 3
-	local shopX = -95 * side + (index * 55 * -side)
-	local shopZ = 30
-	local shopPos = Vector3.new(shopX, 3, shopZ)
+	local businessModel = worldFolder:FindFirstChild(`Business_${slot}`)
+	if not businessModel then
+		return
+	end
+
+	-- Usar la posición real del mostrador del negocio
+	local counter = businessModel:FindFirstChild("Counter")
+	if not counter then
+		return
+	end
+
+	local shopPos = counter.Position + Vector3.new(0, 2, -5) -- Frente al mostrador
 
 	-- Spawn NPC cerca de la tienda
-	local spawnPos = shopPos + Vector3.new(math.random(-15, 15) * -side, 0, math.random(-15, 15))
+	local spawnPos = shopPos + Vector3.new(math.random(-10, 10), 0, math.random(-10, 10))
 	spawnPos = Vector3.new(spawnPos.X, 3, spawnPos.Z)
 
 	local npc = Instance.new("Model")
@@ -124,20 +158,30 @@ local function spawnCustomer(player: Player, profile: Types.PlayerProfile)
 		humanoid:MoveTo(shopPos)
 		humanoid.MoveToFinished:Wait(5)
 
-		if not npc.Parent then return end
+		if not npc.Parent then
+			return
+		end
 
-		-- Comprar producto aleatorio de los que vende
+		-- Comprar producto aleatorio de los que vende (solo productos válidos)
 		local ownedProducts = {}
 		for pid, owned in pairs(profile.shop.ownedProducts) do
-			if owned then table.insert(ownedProducts, pid) end
+			if owned and ProductsConfig.allProducts[pid] then
+				table.insert(ownedProducts, pid)
+			end
 		end
 
 		if #ownedProducts > 0 then
 			local productId = ownedProducts[math.random(1, #ownedProducts)]
 			local value = getProductSellValue(productId, profile)
 
-			-- Acumular ganancias
-			earningsAccumulator[player.UserId] = (earningsAccumulator[player.UserId] or 0) + value
+			-- Acumular ganancias (con límite anti-cheat)
+			local currentEarnings = earningsAccumulator[player.UserId] or 0
+			local newEarnings = currentEarnings + value
+			-- Límite máximo de ganancias acumuladas sin recolectar
+			if newEarnings > GameConfig.MAX_MONEY_PER_TRANSACTION * 10 then
+				newEarnings = GameConfig.MAX_MONEY_PER_TRANSACTION * 10
+			end
+			earningsAccumulator[player.UserId] = newEarnings
 
 			-- Efecto visual de compra
 			local billboard = Instance.new("BillboardGui")
@@ -156,7 +200,9 @@ local function spawnCustomer(player: Player, profile: Types.PlayerProfile)
 			label.Parent = billboard
 
 			task.wait(2)
-			if billboard.Parent then billboard:Destroy() end
+			if billboard.Parent then
+				billboard:Destroy()
+			end
 		end
 
 		-- Irse
@@ -164,7 +210,9 @@ local function spawnCustomer(player: Player, profile: Types.PlayerProfile)
 		humanoid:MoveTo(exitPos)
 		humanoid.MoveToFinished:Wait(5)
 
-		if npc.Parent then npc:Destroy() end
+		if npc.Parent then
+			npc:Destroy()
+		end
 		npcModels[npc] = nil
 		customerThreads[npc] = nil
 	end)
@@ -195,8 +243,21 @@ function ShopSystem.Initialize()
 			task.wait(10) -- Check cada 10 segundos
 
 			for _, player in ipairs(Players:GetPlayers()) do
-				local profile = DataSystem.GetProfile(player)
-				if not profile then continue end
+				local profile = getDataSystem().GetProfile(player)
+				if not profile then
+					continue
+				end
+
+				-- Validación anti-cheat: verificar que el perfil no esté corrupto
+				if profile.shop.level < 1 or profile.shop.level > GameConfig.SHOP_MAX_LEVEL then
+					continue
+				end
+				if profile.shop.maxCustomers < 1 or profile.shop.maxCustomers > 50 then
+					continue
+				end
+				if profile.shop.npcSpawnRate < 0 or profile.shop.npcSpawnRate > 10 then
+					continue
+				end
 
 				-- Verificar si tiene tienda y productos
 				if profile.shop.level >= 1 and next(profile.shop.ownedProducts) then
@@ -228,9 +289,13 @@ function ShopSystem.Initialize()
 			for _, player in ipairs(Players:GetPlayers()) do
 				local earnings = earningsAccumulator[player.UserId]
 				if earnings and earnings > 0 then
-					local profile = DataSystem.GetProfile(player)
+					local profile = getDataSystem().GetProfile(player)
 					if profile then
-						DataSystem.IncrementValue(player, "shop.dailyEarnings", earnings)
+						-- Anti-cheat: limitar ganancias máximas por segundo
+						local cappedEarnings = math.min(earnings, GameConfig.MAX_MONEY_PER_SECOND)
+						getDataSystem().IncrementValue(player, "shop.dailyEarnings", cappedEarnings)
+						earningsAccumulator[player.UserId] = 0
+					else
 						earningsAccumulator[player.UserId] = 0
 					end
 				end
@@ -258,6 +323,67 @@ end
 -- Obtener ganancias pendientes (para UI)
 function ShopSystem.GetPendingEarnings(player: Player): number
 	return earningsAccumulator[player.UserId] or 0
+end
+
+-- Agregar producto robado a la tienda del jugador
+function ShopSystem.AddStolenProductToShop(player: Player, productId: string): boolean
+	-- Validación de entrada
+	local ok, err = Validation.RequireValidProductId(productId)
+	if not ok then
+		warn(`[AddStolenProductToShop] Validación fallida para ${player.Name}: ${err}`)
+		return false
+	end
+
+	local profile = getDataSystem().GetProfile(player)
+	if not profile then
+		return false
+	end
+
+	-- Verificar si ya tiene el producto
+	if profile.shop.ownedProducts[productId] then
+		return false -- Ya lo tiene
+	end
+
+	-- Verificar nivel de tienda suficiente (necesita tienda nivel 1+)
+	if profile.shop.level < 1 then
+		return false
+	end
+
+	-- Agregar producto a la tienda
+	getDataSystem().SetValue(player, `shop.ownedProducts.${productId}`, true)
+
+	-- Notificar al cliente
+	local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+	if remotes then
+		local notify = remotes:FindFirstChild("Notify")
+		if notify then
+			local product = ProductsConfig.allProducts[productId]
+			local productName = product and product.displayName or productId;
+			(notify :: RemoteEvent):FireClient(
+				player,
+				`¡Nuevo producto en tu tienda: ${productName}!`,
+				"Success"
+			)
+		end
+
+		-- Actualizar UI de tienda
+		local shopUpdate = remotes:FindFirstChild("ShopUpdate")
+		if shopUpdate then
+			(shopUpdate :: RemoteEvent):FireClient(player, {
+				type = "productAdded",
+				productId = productId,
+				ownedProducts = profile.shop.ownedProducts
+			})
+		end
+	end
+
+	-- Refrescar visuales del negocio en el SectorSystem
+	local sectorSystem = getSectorSystem()
+	if sectorSystem then
+		sectorSystem.RefreshBusinessProducts(player)
+	end
+
+	return true
 end
 
 return ShopSystem

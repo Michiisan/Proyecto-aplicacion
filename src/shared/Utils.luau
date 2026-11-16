@@ -35,7 +35,9 @@ end
 
 -- ========== FORMATO TIEMPO ==========
 function Utils.formatTime(seconds: number): string
-	if seconds <= 0 then return "0s" end
+	if seconds <= 0 then
+		return "0s"
+	end
 
 	if seconds >= 86400 then
 		local days = math.floor(seconds / 86400)
@@ -56,7 +58,9 @@ end
 
 -- Formato corto para UI
 function Utils.formatTimeShort(seconds: number): string
-	if seconds <= 0 then return "0s" end
+	if seconds <= 0 then
+		return "0s"
+	end
 
 	if seconds >= 86400 then
 		return string.format("%.1fd", seconds / 86400)
@@ -85,11 +89,7 @@ end
 
 -- ========== TABLAS ==========
 function Utils.shallowCopy<T>(t: { [any]: T }): { [any]: T }
-	local copy = {}
-	for k, v in pairs(t) do
-		copy[k] = v
-	end
-	return copy
+	return table.clone(t)
 end
 
 function Utils.deepCopy<T>(t: { [any]: T }): { [any]: T }

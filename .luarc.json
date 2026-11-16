@@ -1,0 +1,18 @@
+{
+  "runtime.version": "Lua 5.4",
+  "diagnostics.globals": [
+    "CFrame",
+    "Color3",
+    "Enum",
+    "Instance",
+    "TweenInfo",
+    "UDim",
+    "UDim2",
+    "Vector2",
+    "Vector3",
+    "game",
+    "script",
+    "task",
+    "workspace"
+  ]
+}

@@ -6,28 +6,24 @@
 
 --!strict
 
-local DataStoreService = game:GetService("DataStoreService")
-local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-
-export type Profile = {
-	Data: any,
+-- Tipo de perfil devuelto por LoadProfileAsync
+type Profile<T> = {
+	Data: T,
 	UserIds: { number },
-	MetaData: { [string]: any },
+	MetaData: { LastUpdate: number, SessionLock: number?, Version: number },
 	IsActive: () -> boolean,
 	Release: () -> (),
 	Reconcile: () -> (),
 	AddUserId: (userId: number) -> (),
 	RemoveUserId: (userId: number) -> (),
 	OnRelease: (() -> ())?,
+	_active: boolean,
+	_key: string,
 }
 
-export type ProfileStore = {
-	LoadProfileAsync: (key: string, notReleasedHandler: string?) -> Profile?,
-	GlobalUpdateProfileAsync: (key: string, updateHandler: (globalUpdates: any) -> ()) -> Profile?,
-	ViewProfileAsync: (key: string, version: string?) -> Profile?,
-	WipeProfileAsync: (key: string) -> (),
-}
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 
 -- Configuración
 local MAX_RETRIES = 3
@@ -37,7 +33,9 @@ local AUTO_SAVE_INTERVAL = 60 -- segundos
 
 -- Utilidades
 local function deepCopy(original: any): any
-	if type(original) ~= "table" then return original end
+	if type(original) ~= "table" then
+		return original
+	end
 	local copy = {}
 	for k, v in pairs(original) do
 		copy[k] = deepCopy(v)
@@ -46,7 +44,9 @@ local function deepCopy(original: any): any
 end
 
 local function reconcile(target: any, template: any)
-	if type(target) ~= "table" or type(template) ~= "table" then return end
+	if type(target) ~= "table" or type(template) ~= "table" then
+		return
+	end
 	for k, v in pairs(template) do
 		if target[k] == nil then
 			target[k] = deepCopy(v)
@@ -57,10 +57,10 @@ local function reconcile(target: any, template: any)
 end
 
 -- ProfileStore implementation
-local function createProfileStore(storeName: string, template: any): ProfileStore
+local function createProfileStore(storeName: string, template: any)
 	local dataStore = DataStoreService:GetDataStore(storeName)
 
-	local function loadProfileAsync(key: string, notReleasedHandler: string?): Profile?
+	local function loadProfileAsync(key: string, notReleasedHandler: string?)
 		local profile = nil
 		local retries = 0
 
@@ -122,13 +122,16 @@ local function createProfileStore(storeName: string, template: any): ProfileStor
 			end
 		end
 
-		if not profile then return nil end
+		if not profile then
+			return nil
+		end
 
 		-- Reconciliar con template
 		reconcile(profile.Data, template)
 
-		-- Crear objeto Profile
-		local profileObj: Profile = {
+		-- Crear objeto Profile (usar forward reference para self)
+		local profileObj
+		profileObj = {
 			Data = profile.Data,
 			UserIds = {},
 			MetaData = profile.MetaData,
@@ -161,7 +164,9 @@ local function createProfileStore(storeName: string, template: any): ProfileStor
 			end,
 			RemoveUserId = function(userId: number)
 				local idx = table.find(profileObj.UserIds, userId)
-				if idx then table.remove(profileObj.UserIds, idx) end
+				if idx then
+					table.remove(profileObj.UserIds, idx)
+				end
 			end,
 			OnRelease = nil,
 			_active = true,
@@ -171,29 +176,34 @@ local function createProfileStore(storeName: string, template: any): ProfileStor
 		return profileObj
 	end
 
-	local function globalUpdateProfileAsync(key: string, updateHandler: (any) -> ()): Profile?
+	local function globalUpdateProfileAsync(key: string, updateHandler: (any) -> ())
 		-- Simplificado: no implementamos global updates
 		return loadProfileAsync(key, "ForceLoad")
 	end
 
-	local function viewProfileAsync(key: string, version: string?): Profile?
+	local function viewProfileAsync(key: string, version: string?)
 		-- Solo lectura
 		local success, result = pcall(function()
 			return dataStore:GetAsync(key)
 		end)
 		if success and result then
 			reconcile(result.Data, template)
-			return {
+			local viewObj = {
 				Data = result.Data,
 				UserIds = {},
 				MetaData = result.MetaData,
-				IsActive = function() return false end,
+				IsActive = function()
+					return false
+				end,
 				Release = function() end,
-				Reconcile = function() reconcile(result.Data, template) end,
+				Reconcile = function()
+					reconcile(result.Data, template)
+				end,
 				AddUserId = function() end,
 				RemoveUserId = function() end,
 				OnRelease = nil,
 			}
+			return viewObj
 		end
 		return nil
 	end

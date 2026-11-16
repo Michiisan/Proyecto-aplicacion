@@ -13,7 +13,13 @@ local Types = require(script.Parent.Parent.Parent.Shared.Types)
 local Constants = require(script.Parent.Parent.Parent.Shared.Constants)
 local Utils = require(script.Parent.Parent.Parent.Shared.Utils)
 local EvolutionConfig = require(script.Parent.Parent.Parent.Shared.EvolutionConfig)
-local DataSystem = require(script.DataSystem)
+local Validation = require(script.Parent.Parent.Parent.Shared.Validation)
+local GameConfig = require(script.Parent.Parent.config.GameConfig)
+
+-- Lazy require para evitar dependencia circular
+local function getDataSystem()
+	return require(script.Parent.DataSystem)
+end
 
 local EvolutionSystem = {}
 
@@ -22,12 +28,34 @@ local activePets: { [Player]: Model } = {}
 local activeTrails: { [Player]: { trail: Trail, attachment0: Attachment, attachment1: Attachment } } = {}
 local petAbilityCooldowns: { [Player]: { [string]: number } } = {}
 
+-- Validar nombre de habilidad
+local VALID_ABILITIES = {
+	["findCoins"] = true,
+	["revealCaseRarity"] = true,
+	["silentRob"] = true,
+	["speedBurst"] = true,
+	["protectLoot"] = true,
+	["scoutPolice"] = true,
+	["doubleMoney"] = true,
+	["reviveSpeed"] = true,
+	["hackTreadmill"] = true,
+	["tricksterLuck"] = true,
+	["voidWalk"] = true,
+	["cosmicDominance"] = true,
+}
+
+local function isValidAbility(ability: string): boolean
+	return VALID_ABILITIES[ability] == true
+end
+
 -- ========== FUNCIONES AUXILIARES ==========
 
 -- Aplicar estela al personaje
 local function applyTrail(player: Player, trailId: string?)
 	local character = player.Character
-	if not character then return end
+	if not character then
+		return
+	end
 
 	-- Remover estela anterior
 	if activeTrails[player] then
@@ -37,19 +65,28 @@ local function applyTrail(player: Player, trailId: string?)
 		activeTrails[player] = nil
 	end
 
-	if not trailId then return end
+	if not trailId then
+		return
+	end
 
 	-- Buscar config
 	local config: Types.TrailConfig?
 	for _, t in ipairs(EvolutionConfig.trails) do
-		if t.id == trailId then config = t break end
+		if t.id == trailId then
+			config = t
+			break
+		end
 	end
 
-	if not config then return end
+	if not config then
+		return
+	end
 
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local rootPart = character:FindFirstChild("HumanoidRootPart")
-	if not humanoid or not rootPart then return end
+	if not humanoid or not rootPart then
+		return
+	end
 
 	-- Crear attachments para la estela
 	local attachment0 = Instance.new("Attachment")
@@ -90,7 +127,9 @@ end
 -- Spawn mascota siguiendo al jugador
 local function spawnPet(player: Player, petId: string?)
 	local character = player.Character
-	if not character then return end
+	if not character then
+		return
+	end
 
 	-- Remover mascota anterior
 	if activePets[player] then
@@ -98,18 +137,27 @@ local function spawnPet(player: Player, petId: string?)
 		activePets[player] = nil
 	end
 
-	if not petId then return end
+	if not petId then
+		return
+	end
 
 	-- Buscar config
 	local config: Types.PetConfig?
 	for _, p in ipairs(EvolutionConfig.pets) do
-		if p.id == petId then config = p break end
+		if p.id == petId then
+			config = p
+			break
+		end
 	end
 
-	if not config then return end
+	if not config then
+		return
+	end
 
 	local rootPart = character:FindFirstChild("HumanoidRootPart")
-	if not rootPart then return end
+	if not rootPart then
+		return
+	end
 
 	-- Crear modelo de mascota (placeholder: parte simple)
 	local petModel = Instance.new("Model")
@@ -144,24 +192,54 @@ local function spawnPet(player: Player, petId: string?)
 			task.wait(0.03)
 		end
 
-		if petModel.Parent then petModel:Destroy() end
+		if petModel.Parent then
+			petModel:Destroy()
+		end
 		activePets[player] = nil
 	end)
 
 	activePets[player] = petModel
 end
 
+-- Limpiar atributos de habilidades al salir el jugador
+local function cleanupPetAbilityAttributes(player: Player)
+	local attributesToClear = {
+		"SilentRobActive",
+		"PetProtection",
+		"DoubleMoneyChance",
+		"TreadmillHack",
+		"GuaranteedRarityUp",
+		"CosmicDominance",
+	}
+	for _, attr in ipairs(attributesToClear) do
+		player:SetAttribute(attr, nil)
+	end
+end
+
 -- Activar habilidad especial de mascota
-local function activatePetAbility(player: Player, ability: string)
-	local profile = DataSystem.GetProfile(player)
-	if not profile or not profile.evolutions.equippedPet then return end
+local function activatePetAbility(player: Player, ability: string): (boolean, string?)
+	-- Validación de entrada
+	if not isValidAbility(ability) then
+		warn(`[activatePetAbility] Habilidad inválida para ${player.Name}: ${ability}`)
+		return false, "Habilidad inválida"
+	end
+
+	local profile = getDataSystem().GetProfile(player)
+	if not profile or not profile.evolutions.equippedPet then
+		return false, "No tienes mascota equipada"
+	end
 
 	local config: Types.PetConfig?
 	for _, p in ipairs(EvolutionConfig.pets) do
-		if p.id == profile.evolutions.equippedPet then config = p break end
+		if p.id == profile.evolutions.equippedPet then
+			config = p
+			break
+		end
 	end
 
-	if not config or config.specialAbility ~= ability then return end
+	if not config or config.specialAbility ~= ability then
+		return false, "Tu mascota no tiene esta habilidad"
+	end
 
 	-- Cooldown
 	local now = os.time()
@@ -169,9 +247,15 @@ local function activatePetAbility(player: Player, ability: string)
 	local lastUse = cooldowns[ability] or 0
 
 	local cooldownTime = 60 -- default 1 min
-	if ability == "tricksterLuck" then cooldownTime = 3600 end -- 1 hora
-	if ability == "cosmicDominance" then cooldownTime = 86400 end -- 1 día
-	if ability == "voidWalk" then cooldownTime = 1800 end -- 30 min
+	if ability == "tricksterLuck" then
+		cooldownTime = 3600
+	end -- 1 hora
+	if ability == "cosmicDominance" then
+		cooldownTime = 86400
+	end -- 1 día
+	if ability == "voidWalk" then
+		cooldownTime = 1800
+	end -- 30 min
 
 	if now - lastUse < cooldownTime then
 		return false, `Habilidad en cooldown: ${Utils.formatTime(cooldownTime - (now - lastUse))}`
@@ -180,26 +264,42 @@ local function activatePetAbility(player: Player, ability: string)
 	cooldowns[ability] = now
 	petAbilityCooldowns[player] = cooldowns
 
-	-- Ejecutar habilidad
+	-- Ejecutar habilidad con validaciones y limpieza segura
 	if ability == "findCoins" then
-		DataSystem.AddMoney(player, math.random(50, 200), "PetAbility")
+		local amount = math.random(50, 200)
+		-- Anti-cheat: limitar cantidad
+		amount = math.min(amount, GameConfig.MAX_MONEY_PER_TRANSACTION)
+		getDataSystem().AddMoney(player, amount, "PetAbility")
 	elseif ability == "revealCaseRarity" then
 		-- Se maneja en cliente/UI
 	elseif ability == "silentRob" then
 		-- Reducir chance de policía (se maneja en SectorSystem)
+		player:SetAttribute("SilentRobActive", true)
+		task.delay(30, function()
+			if player and player.Parent then
+				player:SetAttribute("SilentRobActive", nil)
+			end
+		end)
 	elseif ability == "speedBurst" then
 		local char = player.Character
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if hum then
 			local originalSpeed = hum.WalkSpeed
-			hum.WalkSpeed = math.floor(originalSpeed * 1.5)
-			task.wait(10)
-			if hum.Parent then hum.WalkSpeed = originalSpeed end
+			-- Anti-cheat: limitar multiplicador
+			hum.WalkSpeed = math.floor(math.min(originalSpeed * 1.5, GameConfig.MAX_SPEED))
+			task.delay(10, function()
+				if hum and hum.Parent and player and player.Parent then
+					hum.WalkSpeed = originalSpeed
+				end
+			end)
 		end
 	elseif ability == "protectLoot" then
 		player:SetAttribute("PetProtection", true)
-		task.wait(300) -- 5 min
-		player:SetAttribute("PetProtection", false)
+		task.delay(300, function()
+			if player and player.Parent then
+				player:SetAttribute("PetProtection", nil)
+			end
+		end)
 	elseif ability == "scoutPolice" then
 		-- Marcar policías en minimapa (cliente)
 		local showEffect = ReplicatedStorage.Remotes:FindFirstChild("ShowEffect")
@@ -208,29 +308,40 @@ local function activatePetAbility(player: Player, ability: string)
 		end
 	elseif ability == "doubleMoney" then
 		player:SetAttribute("DoubleMoneyChance", true)
-		task.wait(300)
-		player:SetAttribute("DoubleMoneyChance", false)
+		task.delay(300, function()
+			if player and player.Parent then
+				player:SetAttribute("DoubleMoneyChance", nil)
+			end
+		end)
 	elseif ability == "reviveSpeed" then
-		DataSystem.AddSpeedXP(player, 500)
+		getDataSystem().AddSpeedXP(player, 500)
 	elseif ability == "hackTreadmill" then
 		player:SetAttribute("TreadmillHack", true)
-		task.wait(120)
-		player:SetAttribute("TreadmillHack", false)
+		task.delay(120, function()
+			if player and player.Parent then
+				player:SetAttribute("TreadmillHack", nil)
+			end
+		end)
 	elseif ability == "tricksterLuck" then
 		player:SetAttribute("GuaranteedRarityUp", true)
-		-- Se consume al abrir próxima case
+		-- Se consume al abrir próxima case (no hay timeout, se limpia en OpenCase)
 	elseif ability == "voidWalk" then
 		local char = player.Character
 		if char then
-			char:PivotTo(CFrame.new(0, 12, 45)) -- Teleport a zona segura
+			-- Validar posición segura
+			local safePos = CFrame.new(0, 12, 45)
+			char:PivotTo(safePos)
 		end
 	elseif ability == "cosmicDominance" then
 		player:SetAttribute("CosmicDominance", true)
-		task.wait(30)
-		player:SetAttribute("CosmicDominance", false)
+		task.delay(30, function()
+			if player and player.Parent then
+				player:SetAttribute("CosmicDominance", nil)
+			end
+		end)
 	end
 
-	return true
+	return true, nil
 end
 
 -- ========== API PÚBLICA ==========
@@ -238,11 +349,18 @@ end
 function EvolutionSystem.Initialize()
 	print("[EvolutionSystem] Inicializando...")
 
+	-- Limpiar atributos de habilidades al salir el jugador
+	Players.PlayerRemoving:Connect(function(player)
+		cleanupPetAbilityAttributes(player)
+		-- Limpiar cooldowns
+		petAbilityCooldowns[player] = nil
+	end)
+
 	-- Re-aplicar estelas y mascotas al spawnear
 	Players.PlayerAdded:Connect(function(player)
 		player.CharacterAdded:Connect(function(character)
 			task.wait(1)
-			local profile = DataSystem.GetProfile(player)
+			local profile = getDataSystem().GetProfile(player)
 			if profile then
 				if profile.evolutions.equippedTrail then
 					applyTrail(player, profile.evolutions.equippedTrail)
@@ -258,7 +376,7 @@ function EvolutionSystem.Initialize()
 	for _, player in ipairs(Players:GetPlayers()) do
 		if player.Character then
 			task.wait(0.5)
-			local profile = DataSystem.GetProfile(player)
+			local profile = getDataSystem().GetProfile(player)
 			if profile then
 				if profile.evolutions.equippedTrail then
 					applyTrail(player, profile.evolutions.equippedTrail)
@@ -303,14 +421,22 @@ end
 
 -- Activar habilidad de mascota (RemoteEvent desde cliente)
 function EvolutionSystem.ActivateAbility(player: Player, ability: string): { success: boolean, error: string? }
+	-- Validación de entrada
+	if not isValidAbility(ability) then
+		warn(`[ActivateAbility] Habilidad inválida para ${player.Name}: ${ability}`)
+		return { success = false, error = "Habilidad inválida" }
+	end
+
 	local ok, err = activatePetAbility(player, ability)
 	return { success = ok, error = err }
 end
 
 -- Obtener multiplicadores actuales
 function EvolutionSystem.GetMultipliers(player: Player): { speed: number, money: number, luck: number }
-	local profile = DataSystem.GetProfile(player)
-	if not profile then return { speed = 1, money = 1, luck = 1 } end
+	local profile = getDataSystem().GetProfile(player)
+	if not profile then
+		return { speed = 1, money = 1, luck = 1 }
+	end
 
 	return {
 		speed = profile.evolutions.speedMultiplier,
