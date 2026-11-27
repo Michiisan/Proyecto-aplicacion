@@ -1,25 +1,39 @@
-# Roblox build artifacts
-*.rbxl
-*.rbxlx
-*.rbxl.lock
-*.rbxlx.lock
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
 
-# Wally
-Packages/
-ServerPackages/
-DevPackages/
-wally.lock
+# Build outputs
+dist/
+build/
+*.local
 
-# Toolchain
-sourcemap.json
-rokit.toml
-
-# OS
-.DS_Store
-Thumbs.db
+# Environment
+.env
+.env.local
+.env.*.local
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Testing
+coverage/
+
+# Claude local settings (contains local paths)
+.claude/settings.local.json
+
+# Misc
+*.pem
+.vercel
+.netlify
