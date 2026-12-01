@@ -80,7 +80,7 @@ vi.mock('@supabase/supabase-js', () => ({
     },
     from: vi.fn(() => ({
       select: vi.fn().mockReturnThis(),
-      insert: vi.fn().mockReturnThis(),
+      insert: vi.fn().mockResolvedValue({ data: null, error: null }),
       update: vi.fn().mockReturnThis(),
       delete: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),

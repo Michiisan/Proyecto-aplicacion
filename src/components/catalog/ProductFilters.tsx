@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Select } from '@/components/ui/Select';
 import { Input } from '@/components/ui/Input';
@@ -61,9 +61,9 @@ export function ProductFilters({ categories, initialFilters = {} }: ProductFilte
   ]);
 
   // Update URL when filters change
-  useState(() => {
+  useEffect(() => {
     updateFilters();
-  });
+  }, [updateFilters]);
 
   const handleClear = () => {
     setCategory('');
