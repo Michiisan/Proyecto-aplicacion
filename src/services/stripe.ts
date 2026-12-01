@@ -1,0 +1,92 @@
+import { loadStripe, type Stripe } from '@stripe/stripe-js';
+import { getStripePublishableKey } from '@/utils/env';
+
+let stripePromise: Promise<Stripe | null>;
+
+export function getStripe(): Promise<Stripe | null> {
+  if (!stripePromise) {
+    stripePromise = loadStripe(getStripePublishableKey());
+  }
+  return stripePromise;
+}
+
+export async function redirectToCheckout(sessionId: string): Promise<void> {
+  const stripe = await getStripe();
+  if (!stripe) {
+    throw new Error('Failed to load Stripe');
+  }
+  // @ts-expect-error - redirectToCheckout exists on Stripe instance
+  const { error } = await stripe.redirectToCheckout({ sessionId });
+  if (error) {
+    throw new Error(`Stripe redirect failed: ${error.message}`);
+  }
+}
+
+export interface CreateCheckoutInput {
+  items: Array<{
+    product_id: string;
+    name: string;
+    price_cents: number;
+    quantity: number;
+    image?: string;
+  }>;
+  customerEmail: string;
+  successUrl: string;
+  cancelUrl: string;
+  metadata?: Record<string, string>;
+}
+
+export interface CheckoutSessionResponse {
+  sessionId: string;
+  url: string;
+}
+
+export interface StripeCheckoutSession {
+  id: string;
+  customer_email: string;
+  line_items: Array<{
+    price_data: {
+      unit_amount: number;
+      currency: string;
+      product_data: { name: string; images?: string[] };
+    };
+    quantity: number;
+  }>;
+  amount_total: number;
+  amount_subtotal: number;
+  amount_tax: number | null;
+  shipping_cost: { amount_total: number } | null;
+  metadata?: Record<string, string>;
+}
+
+// Note: In production, these would call Supabase Edge Functions
+// For now, we'll implement a client-side mock for development
+export async function createCheckoutSession(
+  input: CreateCheckoutInput
+): Promise<CheckoutSessionResponse> {
+  // TODO: Replace with actual Supabase Edge Function call
+  // const { data, error } = await supabase.functions.invoke('create-checkout', { body: input })
+  // if (error) throw error
+  // return data
+
+  // Mock implementation for development
+  console.log('[Stripe] Creating checkout session (mock):', input);
+  const mockSessionId = `cs_test_${Date.now()}`;
+  return {
+    sessionId: mockSessionId,
+    url: `https://checkout.stripe.com/pay/${mockSessionId}`,
+  };
+}
+
+export async function verifyCheckoutSession(
+  sessionId: string
+): Promise<StripeCheckoutSession | null> {
+  // TODO: Replace with actual Supabase Edge Function call
+  // const { data, error } = await supabase.functions.invoke('verify-checkout', { body: { sessionId } })
+  // if (error) throw error
+  // return data
+
+  // Mock implementation for development
+  console.log('[Stripe] Verifying checkout session (mock):', sessionId);
+  return null;
+}

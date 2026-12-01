@@ -1,0 +1,195 @@
+import { supabase } from '@/services/supabase';
+import type {
+  Product,
+  ProductFilters,
+  CreateProductInput,
+  UpdateProductInput,
+  ProductRow,
+} from '@/types/product';
+import { handleApiError } from './errors';
+
+function mapProductRow(row: ProductRow): Product {
+  return {
+    id: row.id,
+    merchant_id: row.merchant_id,
+    name: row.name,
+    description: row.description,
+    price_cents: row.price_cents,
+    stock: row.stock,
+    category: row.category,
+    images: row.images,
+    active: row.active,
+    archived: row.archived,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+}
+
+export const productsApi = {
+  async list(filters?: ProductFilters): Promise<{ data: Product[]; count: number }> {
+    try {
+      // Build count query
+      let countQuery = supabase.from('products').select('*', { count: 'exact', head: true });
+
+      // Apply same filters to count
+      if (filters?.activeOnly !== false) {
+        countQuery = countQuery.eq('active', true).eq('archived', false);
+      }
+
+      if (filters?.category) {
+        countQuery = countQuery.eq('category', filters.category);
+      }
+
+      if (filters?.search) {
+        countQuery = countQuery.ilike('name', `%${filters.search}%`);
+      }
+
+      if (filters?.minPrice !== undefined) {
+        countQuery = countQuery.gte('price_cents', filters.minPrice);
+      }
+
+      if (filters?.maxPrice !== undefined) {
+        countQuery = countQuery.lte('price_cents', filters.maxPrice);
+      }
+
+      // Build data query
+      let query = supabase.from('products').select('*');
+
+      // Apply filters
+      if (filters?.activeOnly !== false) {
+        query = query.eq('active', true).eq('archived', false);
+      }
+
+      if (filters?.category) {
+        query = query.eq('category', filters.category);
+      }
+
+      if (filters?.search) {
+        query = query.ilike('name', `%${filters.search}%`);
+      }
+
+      if (filters?.minPrice !== undefined) {
+        query = query.gte('price_cents', filters.minPrice);
+      }
+
+      if (filters?.maxPrice !== undefined) {
+        query = query.lte('price_cents', filters.maxPrice);
+      }
+
+      // Sorting
+      const sortBy = filters?.sortBy || 'created_at';
+      const sortOrder = filters?.sortOrder || 'desc';
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' });
+
+      // Pagination
+      const page = filters?.page || 0;
+      const pageSize = filters?.pageSize || 12;
+      const from = page * pageSize;
+      const to = from + pageSize - 1;
+      query = query.range(from, to);
+
+      const [{ count, error: countError }, { data, error }] = await Promise.all([
+        countQuery,
+        query,
+      ]);
+
+      if (countError) throw handleApiError(countError);
+      if (error) throw handleApiError(error);
+      return { data: (data || []).map(mapProductRow), count: count || 0 };
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async get(id: string): Promise<Product | null> {
+    try {
+      const { data, error } = await supabase.from('products').select('*').eq('id', id).single();
+
+      if (error) {
+        if (error.code === 'PGRST116') return null; // Not found
+        throw handleApiError(error);
+      }
+      return data ? mapProductRow(data) : null;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async create(input: CreateProductInput): Promise<Product> {
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error('Unauthorized');
+
+      const { data, error } = await supabase
+        .from('products')
+        .insert({
+          merchant_id: user.id,
+          name: input.name,
+          description: input.description,
+          price_cents: input.price_cents,
+          stock: input.stock || 0,
+          category: input.category,
+          images: input.images || [],
+          active: input.active ?? true,
+          archived: false,
+        })
+        .select()
+        .single();
+
+      if (error) throw handleApiError(error);
+      return mapProductRow(data);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async update(id: string, input: UpdateProductInput): Promise<Product> {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .update({
+          ...input,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw handleApiError(error);
+      return mapProductRow(data);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async delete(id: string): Promise<void> {
+    try {
+      const { error } = await supabase
+        .from('products')
+        .update({ archived: true, updated_at: new Date().toISOString() })
+        .eq('id', id);
+
+      if (error) throw handleApiError(error);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async restore(id: string): Promise<Product> {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .update({ archived: false, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw handleApiError(error);
+      return mapProductRow(data);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+};

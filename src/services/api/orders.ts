@@ -1,0 +1,292 @@
+import { supabase } from '@/services/supabase';
+import type {
+  Order,
+  OrderFilters,
+  DateRange,
+  DashboardMetrics,
+  FunnelData,
+  OrderItem,
+  StripeCheckoutSession,
+  OrderRow,
+} from '@/types/order';
+import { handleApiError } from './errors';
+import { getSupabaseUrl } from '@/utils/env';
+
+function mapOrderRow(row: OrderRow): Order {
+  return {
+    id: row.id,
+    merchant_id: row.merchant_id,
+    customer_email: row.customer_email,
+    items: row.items as unknown as OrderItem[],
+    subtotal_cents: row.subtotal_cents,
+    tax_cents: row.tax_cents,
+    shipping_cents: row.shipping_cents,
+    total_cents: row.total_cents,
+    status: row.status,
+    stripe_session_id: row.stripe_session_id,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+  };
+}
+
+export const ordersApi = {
+  async list(filters?: OrderFilters): Promise<Order[]> {
+    try {
+      let query = supabase.from('orders').select('*');
+
+      if (filters?.status?.length) {
+        query = query.in('status', filters.status);
+      }
+
+      if (filters?.dateFrom) {
+        query = query.gte('created_at', filters.dateFrom);
+      }
+
+      if (filters?.dateTo) {
+        query = query.lte('created_at', filters.dateTo);
+      }
+
+      if (filters?.customerEmail) {
+        query = query.ilike('customer_email', `%${filters.customerEmail}%`);
+      }
+
+      const sortBy = filters?.sortBy || 'created_at';
+      const sortOrder = filters?.sortOrder || 'desc';
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' });
+
+      const page = filters?.page || 1;
+      const pageSize = filters?.pageSize || 20;
+      const from = (page - 1) * pageSize;
+      const to = from + pageSize - 1;
+      query = query.range(from, to);
+
+      const { data, error } = await query;
+      if (error) throw handleApiError(error);
+      return (data || []).map(mapOrderRow);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async get(id: string): Promise<Order | null> {
+    try {
+      const { data, error } = await supabase.from('orders').select('*').eq('id', id).single();
+
+      if (error) {
+        if (error.code === 'PGRST116') return null;
+        throw handleApiError(error);
+      }
+      return data ? mapOrderRow(data) : null;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async createFromStripe(session: StripeCheckoutSession): Promise<Order> {
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error('Unauthorized');
+
+      const items = session.line_items.map(item => ({
+        product_id: item.price_data.product_data.name, // This would be the product_id in real implementation
+        name: item.price_data.product_data.name,
+        price_cents: item.price_data.unit_amount,
+        quantity: item.quantity,
+        image: item.price_data.product_data.images?.[0] || null,
+      }));
+
+      const subtotal_cents = session.amount_subtotal;
+      const tax_cents = session.amount_tax || 0;
+      const shipping_cents = session.shipping_cost?.amount_total || 0;
+      const total_cents = session.amount_total;
+
+      const { data, error } = await supabase
+        .from('orders')
+        .insert({
+          merchant_id: user.id,
+          customer_email: session.customer_email,
+          items,
+          subtotal_cents,
+          tax_cents,
+          shipping_cents,
+          total_cents,
+          status: 'paid',
+          stripe_session_id: session.id,
+        })
+        .select()
+        .single();
+
+      if (error) throw handleApiError(error);
+      return mapOrderRow(data);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async updateStatus(id: string, status: Order['status']): Promise<Order> {
+    try {
+      const { data, error } = await supabase
+        .from('orders')
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw handleApiError(error);
+      return mapOrderRow(data);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async getMetrics(dateRange: DateRange): Promise<DashboardMetrics> {
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error('Unauthorized');
+
+      // Use the database function for better performance
+      const { data, error } = await supabase.rpc('get_dashboard_metrics', {
+        p_merchant_id: user.id,
+        p_start_date: dateRange.from,
+        p_end_date: dateRange.to,
+      });
+
+      if (error) throw handleApiError(error);
+
+      const metrics = data?.[0] || {
+        total_revenue: 0,
+        order_count: 0,
+        avg_order_value: 0,
+        conversion_rate: 0,
+      };
+
+      return {
+        totalRevenueCents: Number(metrics.total_revenue),
+        orderCount: Number(metrics.order_count),
+        averageOrderValueCents: Number(metrics.avg_order_value),
+        conversionRate: Number(metrics.conversion_rate),
+      };
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async getFunnel(dateRange: DateRange): Promise<FunnelData[]> {
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw new Error('Unauthorized');
+
+      // In a real implementation, this would come from an analytics table
+      // For now, we'll derive from orders data
+      const { data: orders, error } = await supabase
+        .from('orders')
+        .select('status, created_at')
+        .eq('merchant_id', user.id)
+        .gte('created_at', dateRange.from)
+        .lte('created_at', dateRange.to);
+
+      if (error) throw handleApiError(error);
+
+      const totalVisitors = 1000; // Placeholder - would come from analytics
+      const cartAdditions = 300; // Placeholder
+      const checkoutStarted = orders?.filter(o => o.status !== 'pending').length || 0;
+      const purchases = orders?.filter(o => o.status === 'paid').length || 0;
+
+      const stages: FunnelData[] = [
+        { stage: 'visitors', count: totalVisitors, percentage: 100 },
+        {
+          stage: 'cart_additions',
+          count: cartAdditions,
+          percentage: totalVisitors > 0 ? (cartAdditions / totalVisitors) * 100 : 0,
+        },
+        {
+          stage: 'checkout_started',
+          count: checkoutStarted,
+          percentage: cartAdditions > 0 ? (checkoutStarted / cartAdditions) * 100 : 0,
+        },
+        {
+          stage: 'purchases',
+          count: purchases,
+          percentage: checkoutStarted > 0 ? (purchases / checkoutStarted) * 100 : 0,
+        },
+      ];
+
+      return stages;
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  // New unified dashboard endpoint
+  async getDashboard(
+    dateRange: DateRange,
+    compare?: 'previous' | 'year-over-year'
+  ): Promise<{
+    metrics: DashboardMetrics & {
+      comparison?: { revenuePct: number; ordersPct: number; aovPct: number; conversionPct: number };
+    };
+    funnel: FunnelData[];
+    revenueTrend: { date: string; revenue: number; orders: number }[];
+    recentOrders: {
+      id: string;
+      customer_email: string;
+      total_cents: number;
+      status: string;
+      created_at: string;
+    }[];
+  }> {
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) throw new Error('Unauthorized');
+
+      const supabaseUrl = getSupabaseUrl();
+      const functionUrl = `${supabaseUrl}/functions/v1/admin-analytics-dashboard`;
+
+      const params = new URLSearchParams({
+        from: dateRange.from,
+        to: dateRange.to,
+      });
+      if (compare) {
+        params.append('compare', compare);
+      }
+
+      const response = await fetch(`${functionUrl}?${params.toString()}`, {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      // Transform the response to match expected types
+      return {
+        metrics: {
+          totalRevenueCents: data.metrics?.totalRevenueCents || 0,
+          orderCount: data.metrics?.orderCount || 0,
+          averageOrderValueCents: data.metrics?.averageOrderValueCents || 0,
+          conversionRate: data.metrics?.conversionRate || 0,
+          comparison: data.comparison,
+        },
+        funnel: data.funnel || [],
+        revenueTrend: data.revenueTrend || [],
+        recentOrders: data.recentOrders || [],
+      };
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+};
