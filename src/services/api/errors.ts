@@ -22,11 +22,20 @@ export function handleApiError(error: unknown): ApiError {
       hint?: string;
       status?: number;
     };
+    // Log full details for debugging (client-side console)
+    console.error('[Supabase Error]', {
+      code: supabaseError.code,
+      message: supabaseError.message,
+      details: supabaseError.details,
+      hint: supabaseError.hint
+    });
+
+    // Return only safe info to UI
     return new ApiError(
       supabaseError.message || 'Error de base de datos',
       'SUPABASE_ERROR',
       supabaseError.status || 500,
-      { code: supabaseError.code, details: supabaseError.details, hint: supabaseError.hint }
+      { code: supabaseError.code } // Only non-sensitive code
     );
   }
 
