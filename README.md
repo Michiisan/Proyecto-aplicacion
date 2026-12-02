@@ -15,8 +15,8 @@
 
 | Ambiente | URL |
 |----------|-----|
-| **Production** | `https://tudominio.com` |
-| **Preview (PRs)** | `https://ecommerce-analytics-git-<branch>.vercel.app` |
+| **Production** | **https://ecommerce-analytics-dashboard-michiisan.vercel.app** |
+| **Preview (PRs)** | `https://ecommerce-analytics-dashboard-git-<branch>.vercel.app` |
 
 ---
 
