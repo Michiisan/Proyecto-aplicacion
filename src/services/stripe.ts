@@ -12,8 +12,22 @@ export function getStripe(): Promise<Stripe | null> {
 
 export async function redirectToCheckout(sessionId: string, checkoutUrl?: string): Promise<void> {
   // Modern Stripe.js no longer supports redirectToCheckout
-  // Redirect directly to the checkout URL
+  // Redirect directly to the checkout URL with validation
   if (checkoutUrl) {
+    try {
+      const url = new URL(checkoutUrl);
+      // Allow only Stripe checkout domains
+      const allowedHosts = ['checkout.stripe.com', 'pay.stripe.com'];
+      if (!allowedHosts.includes(url.hostname)) {
+        throw new Error('Invalid checkout URL host');
+      }
+      // Optionally verify it's a valid checkout session path
+      if (!url.pathname.startsWith('/pay/') && !url.pathname.startsWith('/session/')) {
+        throw new Error('Invalid checkout URL path');
+      }
+    } catch {
+      throw new Error('Invalid checkout URL');
+    }
     window.location.href = checkoutUrl;
     return;
   }

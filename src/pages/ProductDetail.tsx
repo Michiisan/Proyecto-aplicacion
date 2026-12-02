@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useProduct } from '@/hooks/useProducts';
 import { useCartStore } from '@/stores/cartStore';
@@ -7,19 +7,11 @@ import { formatCurrency } from '@/utils/format';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/Button';
-import { Spinner } from '@/components/ui/Spinner';
 
 export function ProductDetail() {
   const { id } = useParams<{ id: string }>();
   const { data: product, isLoading, error, refetch } = useProduct(id || '');
   const { addItem, openCart } = useCartStore();
-  const [mounted, setMounted] = useState(false);
-
-  // Use useEffect with empty deps - the rule is overly strict for this pattern
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Track product view when product data is available
   useEffect(() => {
@@ -27,18 +19,6 @@ export function ProductDetail() {
       trackProductView(product.id, product.name, product.price_cents, product.merchant_id);
     }
   }, [product]);
-
-  if (!mounted) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1 flex items-center justify-center">
-          <Spinner size="lg" />
-        </main>
-        <Footer />
-      </div>
-    );
-  }
 
   if (isLoading) {
     return (
