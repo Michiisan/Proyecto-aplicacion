@@ -30,8 +30,8 @@ export function Checkout() {
       }
 
       try {
-        const { sessionId } = await createCheckoutSession('customer@example.com');
-        await redirectToCheckout(sessionId);
+        const { sessionId, url } = await createCheckoutSession('customer@example.com');
+        await redirectToCheckout(sessionId, url);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Error al iniciar el pago');
         setLoading(false);

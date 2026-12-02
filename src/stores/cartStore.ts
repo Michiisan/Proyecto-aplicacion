@@ -91,7 +91,7 @@ export const useCartStore = create<CartState>()(
             image: item.image || undefined,
           }));
 
-          const { sessionId } = await createCheckoutSession({
+          const { sessionId, url } = await createCheckoutSession({
             items: stripeItems,
             customerEmail,
             successUrl: `${window.location.origin}/checkout/success`,
@@ -99,11 +99,11 @@ export const useCartStore = create<CartState>()(
             metadata: merchantId ? { merchant_id: merchantId } : {},
           });
 
-          return { sessionId, url: '' };
+          return { sessionId, url };
         },
 
-        redirectToCheckout: async (sessionId: string) => {
-          await redirectToCheckout(sessionId);
+        redirectToCheckout: async (sessionId: string, url?: string) => {
+          await redirectToCheckout(sessionId, url);
         },
       }),
       {

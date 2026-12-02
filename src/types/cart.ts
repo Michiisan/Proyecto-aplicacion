@@ -21,7 +21,7 @@ export interface CartState {
   getItemCount: () => number;
   // Stripe checkout integration
   createCheckoutSession: (customerEmail: string) => Promise<{ sessionId: string; url: string }>;
-  redirectToCheckout: (sessionId: string) => Promise<void>;
+  redirectToCheckout: (sessionId: string, url?: string) => Promise<void>;
 }
 
 export const CART_STORAGE_KEY = 'cart-storage';

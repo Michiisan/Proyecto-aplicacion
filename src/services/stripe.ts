@@ -10,7 +10,16 @@ export function getStripe(): Promise<Stripe | null> {
   return stripePromise;
 }
 
-export async function redirectToCheckout(sessionId: string): Promise<void> {
+export async function redirectToCheckout(sessionId: string, checkoutUrl?: string): Promise<void> {
+  // Modern Stripe.js no longer supports redirectToCheckout
+  // Redirect directly to the checkout URL
+  if (checkoutUrl) {
+    window.location.href = checkoutUrl;
+    return;
+  }
+
+  // Fallback: try to construct URL from sessionId (for real Stripe sessions)
+  // This would need a real backend to get the actual checkout URL
   const stripe = await getStripe();
   if (!stripe) {
     throw new Error('Failed to load Stripe');
