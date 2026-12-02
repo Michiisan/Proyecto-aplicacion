@@ -27,7 +27,7 @@ export function handleApiError(error: unknown): ApiError {
       code: supabaseError.code,
       message: supabaseError.message,
       details: supabaseError.details,
-      hint: supabaseError.hint
+      hint: supabaseError.hint,
     });
 
     // Return only safe info to UI

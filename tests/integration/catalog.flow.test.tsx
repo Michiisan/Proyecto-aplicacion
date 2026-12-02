@@ -197,6 +197,7 @@ describe('Catalog Components Integration', () => {
         name: 'Laptop Gaming',
         price_cents: 129999,
         image: 'https://example.com/laptop.jpg',
+        merchant_id: 'merchant-1',
       });
       expect(mockCartActions.openCart).toHaveBeenCalled();
     });

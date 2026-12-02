@@ -4,6 +4,7 @@ export interface CartItem {
   price_cents: number;
   quantity: number;
   image: string | null;
+  merchant_id: string;
 }
 
 export interface CartState {

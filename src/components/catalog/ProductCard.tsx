@@ -20,6 +20,7 @@ export function ProductCard({ product }: ProductCardProps) {
       name: product.name,
       price_cents: product.price_cents,
       image: product.images[0] || null,
+      merchant_id: product.merchant_id,
     });
     openCart();
   };

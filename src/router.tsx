@@ -21,6 +21,9 @@ const AdminOrders = lazy(() =>
   import('./pages/AdminOrders').then(m => ({ default: m.AdminOrders }))
 );
 const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
+const ProductDetail = lazy(() =>
+  import('./pages/ProductDetail').then(m => ({ default: m.ProductDetail }))
+);
 
 // Suspense fallback component
 function PageLoading() {
@@ -77,6 +80,14 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<PageLoading />}>
             <CheckoutSuccess />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'product/:id',
+        element: (
+          <Suspense fallback={<PageLoading />}>
+            <ProductDetail />
           </Suspense>
         ),
       },

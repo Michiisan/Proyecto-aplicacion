@@ -48,7 +48,8 @@ export function CheckoutSuccess() {
             name: item.name,
             price_cents: item.price_cents,
             quantity: item.quantity,
-          }))
+          })),
+          newOrder.merchant_id
         );
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Error al procesar el pedido');

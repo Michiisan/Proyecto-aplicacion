@@ -35,7 +35,7 @@ export const useCartStore = create<CartState>()(
               };
             }
             // Track new item added to cart
-            trackAddToCart(item.product_id, item.name, item.price_cents, 1);
+            trackAddToCart(item.product_id, item.name, item.price_cents, 1, item.merchant_id);
             return { items: [...state.items, { ...item, quantity: 1 }] };
           }),
 
@@ -43,7 +43,7 @@ export const useCartStore = create<CartState>()(
           set(state => {
             const item = state.items.find(i => i.product_id === productId);
             if (item) {
-              trackRemoveFromCart(productId, item.quantity);
+              trackRemoveFromCart(productId, item.quantity, item.merchant_id);
             }
             return {
               items: state.items.filter(i => i.product_id !== productId),
@@ -77,8 +77,11 @@ export const useCartStore = create<CartState>()(
           const totalCents = items.reduce((sum, item) => sum + item.price_cents * item.quantity, 0);
           const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
+          // Get merchant_id from first item (all items from same merchant in this simple flow)
+          const merchantId = items[0]?.merchant_id;
+
           // Track checkout start
-          trackCheckoutStart(totalCents, itemCount);
+          trackCheckoutStart(totalCents, itemCount, merchantId);
 
           const stripeItems = items.map(item => ({
             product_id: item.product_id,
@@ -93,6 +96,7 @@ export const useCartStore = create<CartState>()(
             customerEmail,
             successUrl: `${window.location.origin}/checkout/success`,
             cancelUrl: `${window.location.origin}/cart`,
+            metadata: merchantId ? { merchant_id: merchantId } : {},
           });
 
           return { sessionId, url: '' };

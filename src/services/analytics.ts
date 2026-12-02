@@ -14,6 +14,7 @@ interface AnalyticsEvent {
   event_type: AnalyticsEventType;
   session_id: string;
   user_id?: string;
+  merchant_id?: string;
   properties?: Record<string, unknown>;
 }
 
@@ -41,7 +42,8 @@ async function getCurrentUserId(): Promise<string | undefined> {
  */
 export async function trackEvent(
   eventType: AnalyticsEventType,
-  properties?: Record<string, unknown>
+  properties?: Record<string, unknown>,
+  merchantId?: string
 ): Promise<void> {
   try {
     const sessionId = getSessionId();
@@ -51,6 +53,7 @@ export async function trackEvent(
       event_type: eventType,
       session_id: sessionId,
       user_id: userId,
+      merchant_id: merchantId,
       properties,
     };
 
@@ -79,12 +82,21 @@ export function trackPageView(path: string): void {
 /**
  * Track product view
  */
-export function trackProductView(productId: string, productName: string, priceCents: number): void {
-  trackEvent('product_view', {
-    product_id: productId,
-    product_name: productName,
-    price_cents: priceCents,
-  });
+export function trackProductView(
+  productId: string,
+  productName: string,
+  priceCents: number,
+  merchantId: string
+): void {
+  trackEvent(
+    'product_view',
+    {
+      product_id: productId,
+      product_name: productName,
+      price_cents: priceCents,
+    },
+    merchantId
+  );
 }
 
 /**
@@ -94,35 +106,60 @@ export function trackAddToCart(
   productId: string,
   productName: string,
   priceCents: number,
-  quantity: number
+  quantity: number,
+  merchantId: string
 ): void {
-  trackEvent('add_to_cart', {
-    product_id: productId,
-    product_name: productName,
-    price_cents: priceCents,
-    quantity,
-  });
+  trackEvent(
+    'add_to_cart',
+    {
+      product_id: productId,
+      product_name: productName,
+      price_cents: priceCents,
+      quantity,
+    },
+    merchantId
+  );
 }
 
 /**
  * Track remove from cart
  */
-export function trackRemoveFromCart(productId: string, quantity: number): void {
-  trackEvent('remove_from_cart', { product_id: productId, quantity });
+export function trackRemoveFromCart(
+  productId: string,
+  quantity: number,
+  merchantId?: string
+): void {
+  trackEvent('remove_from_cart', { product_id: productId, quantity }, merchantId);
 }
 
 /**
  * Track checkout start
  */
-export function trackCheckoutStart(cartValueCents: number, itemCount: number): void {
-  trackEvent('checkout_start', { cart_value_cents: cartValueCents, item_count: itemCount });
+export function trackCheckoutStart(
+  cartValueCents: number,
+  itemCount: number,
+  merchantId?: string
+): void {
+  trackEvent(
+    'checkout_start',
+    { cart_value_cents: cartValueCents, item_count: itemCount },
+    merchantId
+  );
 }
 
 /**
  * Track checkout complete (before payment)
  */
-export function trackCheckoutComplete(cartValueCents: number, itemCount: number): void {
-  trackEvent('checkout_complete', { cart_value_cents: cartValueCents, item_count: itemCount });
+export function trackCheckoutComplete(
+  cartValueCents: number,
+  itemCount: number,
+  merchantId?: string
+): void {
+  trackEvent(
+    'checkout_complete',
+    { cart_value_cents: cartValueCents, item_count: itemCount },
+    merchantId
+  );
 }
 
 /**
@@ -132,17 +169,22 @@ export function trackPurchase(
   orderId: string,
   totalCents: number,
   itemCount: number,
-  items: Array<{ product_id: string; name: string; price_cents: number; quantity: number }>
+  items: Array<{ product_id: string; name: string; price_cents: number; quantity: number }>,
+  merchantId: string
 ): void {
-  trackEvent('purchase', {
-    order_id: orderId,
-    total_cents: totalCents,
-    item_count: itemCount,
-    items: items.map(i => ({
-      product_id: i.product_id,
-      name: i.name,
-      price_cents: i.price_cents,
-      quantity: i.quantity,
-    })),
-  });
+  trackEvent(
+    'purchase',
+    {
+      order_id: orderId,
+      total_cents: totalCents,
+      item_count: itemCount,
+      items: items.map(i => ({
+        product_id: i.product_id,
+        name: i.name,
+        price_cents: i.price_cents,
+        quantity: i.quantity,
+      })),
+    },
+    merchantId
+  );
 }
