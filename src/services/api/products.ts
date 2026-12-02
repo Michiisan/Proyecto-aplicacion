@@ -126,6 +126,9 @@ export const productsApi = {
       } = await getSupabase().auth.getUser();
       if (!user) throw new Error('Unauthorized');
 
+      // Filter out empty strings from images array
+      const filteredImages = (input.images || []).filter(img => img && img.trim() !== '');
+
       const { data, error } = await getSupabase()
         .from('products')
         .insert({
@@ -135,7 +138,7 @@ export const productsApi = {
           price_cents: input.price_cents,
           stock: input.stock || 0,
           category: input.category,
-          images: input.images || [],
+          images: filteredImages,
           active: input.active ?? true,
           archived: false,
         })
@@ -151,10 +154,16 @@ export const productsApi = {
 
   async update(id: string, input: UpdateProductInput): Promise<Product> {
     try {
+      // Filter out empty strings from images array if provided
+      const updateData = { ...input };
+      if (updateData.images) {
+        updateData.images = updateData.images.filter(img => img && img.trim() !== '');
+      }
+
       const { data, error } = await getSupabase()
         .from('products')
         .update({
-          ...input,
+          ...updateData,
           updated_at: new Date().toISOString(),
         })
         .eq('id', id)
