@@ -5,7 +5,11 @@ import {
   type SortingState,
   type PaginationState,
 } from '@tanstack/react-table';
-import { createColumnHelper, coreFeatures } from '@tanstack/table-core';
+import {
+  createColumnHelper,
+  rowSortingFeature,
+  columnVisibilityFeature,
+} from '@tanstack/table-core';
 import type { Product } from '@/types/product';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -117,7 +121,6 @@ export function ProductTable({
   const table = useTable({
     data: products,
     columns,
-    features: coreFeatures,
     state: {
       sorting,
       pagination: {
@@ -139,6 +142,10 @@ export function ProductTable({
     manualPagination: true,
     manualSorting: true,
     pageCount,
+    features: {
+      rowSortingFeature,
+      columnVisibilityFeature,
+    },
   });
 
   if (isLoading) {

@@ -34,9 +34,42 @@ const mockProducts = [
 
 test.describe('Admin CRUD - US2 (merchant)', () => {
   test.beforeEach(async ({ page }) => {
-    // Set up auth state in localStorage before page load
-    // Need to set BOTH Zustand's persist key AND Supabase client's auth key
+    // Capture all network requests
+    page.on('request', request => {
+      const url = request.url();
+      if (url.includes('supabase') || url.includes('auth') || url.includes('rest/v1')) {
+        console.log('REQUEST:', request.method(), url);
+      }
+    });
+
+    page.on('requestfailed', request => {
+      console.log('REQUEST FAILED:', request.method(), request.url(), request.failure()?.errorText);
+    });
+
+    // Capture console errors
+    page.on('console', msg => {
+      if (msg.type() === 'error') console.log('CONSOLE ERROR:', msg.text());
+    });
+
+    // Reset Supabase client so it picks up test env
     await page.addInitScript(() => {
+      if (window.resetSupabaseClientForTests) {
+        window.resetSupabaseClientForTests();
+      }
+    });
+
+    // Set up test env before Supabase client is created
+    await page.addInitScript(() => {
+      window.__TEST_ENV__ = {
+        VITE_SUPABASE_URL: 'https://test.supabase.co',
+        VITE_SUPABASE_ANON_KEY: 'test-anon-key',
+        VITE_STRIPE_PUBLISHABLE_KEY: 'pk_test_test-key',
+      };
+    });
+
+    // Set up auth state in localStorage before page load
+    await page.addInitScript(() => {
+      console.log('Setting up localStorage auth state');
       // Zustand persist key
       const authState = {
         state: {
@@ -51,97 +84,77 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
       localStorage.setItem('auth-storage', JSON.stringify(authState));
 
       // Supabase client's auth key (format: sb-<project-ref>-auth-token)
-      // This is what the Supabase JS client uses to persist session
-      const supabaseAuthState = {
-        currentSession: {
-          access_token: 'mock-token',
-          token_type: 'bearer',
-          expires_in: 3600,
-          expires_at: Math.floor(Date.now() / 1000) + 3600,
-          refresh_token: 'mock-refresh-token',
-          user: {
-            id: 'merchant-1',
-            email: 'merchant@test.com',
-            user_metadata: { role: 'merchant', business_name: 'Test Store' },
-            app_metadata: {},
-            aud: 'authenticated',
-            created_at: new Date().toISOString(),
-          },
+      // Project ref from VITE_SUPABASE_URL: https://test.supabase.co -> "test"
+      // The Supabase client stores the session object DIRECTLY, not wrapped in currentSession
+      const supabaseSession = {
+        access_token: 'mock-token',
+        token_type: 'bearer',
+        expires_in: 3600,
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        refresh_token: 'mock-refresh-token',
+        user: {
+          id: 'merchant-1',
+          email: 'merchant@test.com',
+          user_metadata: { role: 'merchant', business_name: 'Test Store' },
+          app_metadata: {},
+          aud: 'authenticated',
+          created_at: new Date().toISOString(),
         },
       };
-      // Try common Supabase localStorage key patterns
-      localStorage.setItem('sb-auth-token', JSON.stringify(supabaseAuthState));
-      localStorage.setItem('sb-localhost-auth-token', JSON.stringify(supabaseAuthState));
-      // Also set the generic key that some versions use
-      localStorage.setItem('supabase.auth.token', JSON.stringify(supabaseAuthState.currentSession));
+      // Use the correct key for the test project ref
+      localStorage.setItem('sb-test-auth-token', JSON.stringify(supabaseSession));
+      console.log('localStorage auth set up done');
     });
 
-    // Mock auth API calls - more specific routes for Supabase
-    await page.route('**/auth/v1/token*', async route => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          access_token: 'mock-token',
-          token_type: 'bearer',
-          expires_in: 3600,
-          refresh_token: 'mock-refresh-token',
-          user: {
-            id: 'merchant-1',
-            email: 'merchant@test.com',
-            user_metadata: { role: 'merchant', business_name: 'Test Store' },
-            app_metadata: {},
-            aud: 'authenticated',
-            created_at: new Date().toISOString(),
-          },
-        }),
-      });
-    });
+    // Mock Supabase auth API calls - intercept and return test session
+    // This needs to be done BEFORE the app initializes
+    await page.route('**/auth/v1/**', async route => {
+      const url = route.request().url();
+      console.log('Mocking auth request:', url);
 
-    await page.route('**/auth/v1/user*', async route => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          user: {
-            id: 'merchant-1',
-            email: 'merchant@test.com',
-            user_metadata: { role: 'merchant', business_name: 'Test Store' },
-            app_metadata: {},
-            aud: 'authenticated',
-            created_at: new Date().toISOString(),
-          },
-        }),
-      });
-    });
-
-    await page.route('**/auth/v1/session*', async route => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          session: {
-            access_token: 'mock-token',
-            token_type: 'bearer',
-            expires_in: 3600,
+      // Mock getSession
+      if (url.includes('/auth/v1/session') || url.includes('/auth/v1/user')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
             user: {
               id: 'merchant-1',
               email: 'merchant@test.com',
               user_metadata: { role: 'merchant', business_name: 'Test Store' },
+              app_metadata: {},
+              aud: 'authenticated',
+              created_at: new Date().toISOString(),
             },
-          },
-        }),
-      });
-    });
-
-    // Mock getSession call - this is called by initializeAuth()
-    await page.route('**/auth/v1/**', async route => {
-      // Check if it's a GET to /auth/v1/session or similar
-      const url = route.request().url();
-      if (url.includes('/auth/v1/session') || url.includes('/auth/v1/user')) {
-        // Already handled above
+          }),
+        });
         return;
       }
+
+      // Mock token refresh
+      if (url.includes('/auth/v1/token')) {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            access_token: 'mock-token',
+            token_type: 'bearer',
+            expires_in: 3600,
+            refresh_token: 'mock-refresh-token',
+            user: {
+              id: 'merchant-1',
+              email: 'merchant@test.com',
+              user_metadata: { role: 'merchant', business_name: 'Test Store' },
+              app_metadata: {},
+              aud: 'authenticated',
+              created_at: new Date().toISOString(),
+            },
+          }),
+        });
+        return;
+      }
+
+      // Fallback
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -182,7 +195,12 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
           body: JSON.stringify(newProduct),
         });
       } else if (method === 'PATCH') {
-        const productId = url.pathname.split('/').pop();
+        // Handle both path-based (products/prod-1) and query-based (products?id=eq.prod-1) URLs
+        let productId = url.pathname.split('/').pop();
+        if (productId === 'products' || productId === '') {
+          // Extract from query params: ?id=eq.prod-1
+          productId = url.searchParams.get('id')?.replace('eq.', '') || '';
+        }
         const patchData = route.request().postDataJSON();
         const index = mockProducts.findIndex(p => p.id === productId);
         if (index !== -1) {
@@ -196,7 +214,11 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
           await route.fulfill({ status: 404 });
         }
       } else if (method === 'DELETE') {
-        const productId = url.pathname.split('/').pop();
+        // Handle both path-based and query-based URLs
+        let productId = url.pathname.split('/').pop();
+        if (productId === 'products' || productId === '') {
+          productId = url.searchParams.get('id')?.replace('eq.', '') || '';
+        }
         const index = mockProducts.findIndex(p => p.id === productId);
         if (index !== -1) {
           mockProducts[index] = { ...mockProducts[index], archived: true };
@@ -218,14 +240,23 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
       });
     });
 
+    // Mock analytics events to prevent failed requests
+    await page.route('**/rest/v1/analytics_events*', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({}),
+      });
+    });
+
     await page.goto('/admin/products');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1000);
   });
 
   test('should load admin products page with table', async ({ page }) => {
-    // Check page title
-    await expect(page.locator('h1')).toContainText('Productos');
+    // Check page title - use the specific h1 for Productos
+    await expect(page.locator('h1:has-text("Productos")')).toBeVisible();
 
     // Check table is visible
     await expect(page.locator('[data-testid="test-product-grid"], table')).toBeVisible({ timeout: 10000 });
@@ -237,18 +268,18 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
 
   test('should open create product dialog', async ({ page }) => {
     // Click create button
-    const createButton = page.locator('button:has-text("Crear producto"), button:has-text("Nuevo producto"), button:has-text("Añadir producto")').first();
+    const createButton = page.locator('button:has-text("Nuevo producto")').first();
     await expect(createButton).toBeVisible({ timeout: 10000 });
     await createButton.click();
 
-    // Check dialog opens
+    // Check dialog opens with title "Nuevo producto"
     await expect(page.locator('[role="dialog"]')).toBeVisible({ timeout: 5000 });
-    await expect(page.locator('text=Crear producto, text=Nuevo producto').first()).toBeVisible();
+    await expect(page.locator('text=Nuevo producto').first()).toBeVisible();
   });
 
   test('should create new product', async ({ page }) => {
     // Open create dialog
-    const createButton = page.locator('button:has-text("Crear producto"), button:has-text("Nuevo producto"), button:has-text("Añadir producto")').first();
+    const createButton = page.locator('button:has-text("Nuevo producto")').first();
     await createButton.click();
 
     // Fill form
@@ -257,7 +288,8 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
     await page.fill('input#price_cents', '4999');
     await page.fill('input#stock', '25');
     await page.selectOption('select#category', 'Electrónica');
-    await page.fill('input[id="images.0"]', 'https://example.com/test.jpg');
+    // Image input uses name attribute, not id
+    await page.fill('input[name="images.0"]', 'https://example.com/test.jpg');
 
     // Submit
     await page.click('button[type="submit"]:has-text("Crear producto")');
@@ -296,31 +328,38 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
     // Find archive button for first product
     const archiveButton = page.locator('button:has-text("Archivar")').first();
     await expect(archiveButton).toBeVisible({ timeout: 10000 });
-    await archiveButton.click();
 
-    // Product should now show as archived
-    await expect(page.locator('text=Archivado').first()).toBeVisible({ timeout: 5000 });
+    // Click and wait for the PATCH request to complete
+    await Promise.all([
+      page.waitForResponse(response =>
+        response.url().includes('/rest/v1/products') && response.request().method() === 'PATCH'
+      ),
+      archiveButton.click()
+    ]);
+
+    // Wait for the mutation to complete and toast to appear
+    await expect(page.locator('text=Producto archivado').first()).toBeVisible({ timeout: 5000 });
   });
 
   test('should navigate between admin sections', async ({ page }) => {
-    // Check sidebar navigation
-    await expect(page.locator('text=Productos')).toBeVisible();
-    await expect(page.locator('text=Órdenes')).toBeVisible();
-    await expect(page.locator('text=Dashboard')).toBeVisible();
+    // Check sidebar navigation - use role='link' to be more specific
+    await expect(page.locator('a:has-text("Productos")').first()).toBeVisible();
+    await expect(page.locator('a:has-text("Órdenes")').first()).toBeVisible();
+    await expect(page.locator('a:has-text("Dashboard")').first()).toBeVisible();
 
     // Click Órdenes
     await page.click('a:has-text("Órdenes")');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('text=Órdenes')).toBeVisible();
+    await expect(page.locator('h1:has-text("Órdenes")')).toBeVisible();
 
     // Click Dashboard
     await page.click('a:has-text("Dashboard")');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('text=Dashboard')).toBeVisible();
+    await expect(page.locator('h1:has-text("Dashboard")')).toBeVisible();
 
     // Back to Productos
     await page.click('a:has-text("Productos")');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('text=Productos')).toBeVisible();
+    await expect(page.locator('h1:has-text("Productos")')).toBeVisible();
   });
 });

@@ -9,7 +9,7 @@ import type {
   ResetPasswordInput,
   UpdatePasswordInput,
 } from '@/types/user';
-import { supabase, getSession, onAuthStateChange } from '@/services/supabase';
+import { getSession, onAuthStateChange, getSupabase } from '@/services/supabase';
 
 interface PersistedAuthState {
   session: Session | null;
@@ -55,7 +55,7 @@ export const useAuthStore = create<
         signUp: async input => {
           set({ loading: true, error: null });
           try {
-            const { data, error } = await supabase.auth.signUp({
+            const { data, error } = await getSupabase().auth.signUp({
               email: input.email,
               password: input.password,
               options: {
@@ -80,7 +80,7 @@ export const useAuthStore = create<
         signIn: async input => {
           set({ loading: true, error: null });
           try {
-            const { data, error } = await supabase.auth.signInWithPassword({
+            const { data, error } = await getSupabase().auth.signInWithPassword({
               email: input.email,
               password: input.password,
             });
@@ -102,7 +102,7 @@ export const useAuthStore = create<
         signOut: async () => {
           set({ loading: true });
           try {
-            const { error } = await supabase.auth.signOut();
+            const { error } = await getSupabase().auth.signOut();
             if (error) throw error;
             set({ user: null, session: null, profile: null });
           } catch (error) {
@@ -117,7 +117,7 @@ export const useAuthStore = create<
         resetPassword: async input => {
           set({ loading: true, error: null });
           try {
-            const { error } = await supabase.auth.resetPasswordForEmail(input.email, {
+            const { error } = await getSupabase().auth.resetPasswordForEmail(input.email, {
               redirectTo: `${window.location.origin}/reset-password`,
             });
             if (error) throw error;
@@ -134,7 +134,7 @@ export const useAuthStore = create<
         updatePassword: async input => {
           set({ loading: true, error: null });
           try {
-            const { error } = await supabase.auth.updateUser({ password: input.password });
+            const { error } = await getSupabase().auth.updateUser({ password: input.password });
             if (error) throw error;
           } catch (error) {
             const message =
@@ -149,7 +149,7 @@ export const useAuthStore = create<
         loadProfile: async () => {
           const {
             data: { user },
-          } = await supabase.auth.getUser();
+          } = await getSupabase().auth.getUser();
           if (!user) {
             set({ profile: null });
             return;

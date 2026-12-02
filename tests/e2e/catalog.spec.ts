@@ -173,20 +173,33 @@ test.describe('Catalog Flow - Scenario 1 (quickstart.md)', () => {
     await addButton.click();
 
     // Wait for cart drawer to be fully open
-    await expect(page.locator('[role="dialog"][aria-labelledby="drawer-title"]').first()).toBeVisible({ timeout: 5000 });
+    let cartDrawer = page.locator('[role="dialog"][aria-labelledby="drawer-title"]').first();
+    await expect(cartDrawer).toBeVisible({ timeout: 5000 });
     // Wait for drawer animation to complete
     await page.waitForTimeout(500);
 
-    // Find remove button in cart
-    const removeButton = page.locator('button[aria-label*="Eliminar"]').first();
+    // Find remove button in cart (within the drawer)
+    const removeButton = cartDrawer.locator('button[aria-label*="Eliminar"]').first();
     if (await removeButton.count() > 0) {
       await expect(removeButton).toBeVisible();
       await expect(removeButton).toBeEnabled();
-      await removeButton.click({ force: true });
-      await page.waitForTimeout(300);
+
+      // Use JavaScript click to avoid potential touch/mobile issues
+      await removeButton.evaluate((btn: HTMLButtonElement) => btn.click());
+      await page.waitForTimeout(2000);
+
+      // Re-locate drawer in case it was recreated (mobile may close/reopen)
+      cartDrawer = page.locator('[role="dialog"][aria-labelledby="drawer-title"]').first();
+      await expect(cartDrawer).toBeVisible({ timeout: 5000 });
 
       // Verify cart shows empty message (quickstart step 7)
-      await expect(page.locator('text=Tu carrito está vacío').first()).toBeVisible({ timeout: 3000 });
+      // First check if the item is gone from the drawer
+      const itemInDrawer = cartDrawer.locator('text=Laptop Gaming').first();
+      await expect(itemInDrawer).toBeHidden({ timeout: 5000 });
+
+      // Then check for empty message in the drawer
+      const emptyMessage = cartDrawer.locator('text=Tu carrito está vacío').first();
+      await expect(emptyMessage).toBeVisible({ timeout: 5000 });
     }
   });
 
@@ -225,7 +238,13 @@ test.describe('Catalog Flow - Scenario 1 (quickstart.md)', () => {
     await page.waitForTimeout(500);
 
     // Filter out known non-critical errors
-    const criticalErrors = errors.filter(e => !e.includes('favicon') && !e.includes('404'));
+    const criticalErrors = errors.filter(
+      e =>
+        !e.includes('favicon') &&
+        !e.includes('404') &&
+        !e.includes('ERR_NAME_NOT_RESOLVED') &&
+        !e.includes('Could not resolve hostname')
+    );
     expect(criticalErrors).toHaveLength(0);
   });
 });

@@ -1,17 +1,35 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
+import { Suspense, lazy } from 'react';
 import Layout from './components/layout/Layout';
 import { Home } from './pages/Home';
 import { Cart } from './pages/Cart';
-import { Checkout } from './pages/Checkout';
-import { CheckoutSuccess } from './pages/CheckoutSuccess';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { AdminLayout } from './components/admin/AdminLayout';
-import { AdminProducts } from './pages/AdminProducts';
-import { AdminOrders } from './pages/AdminOrders';
-import { Dashboard } from './pages/Dashboard';
 import { ProtectedMerchantRoute } from './components/auth/ProtectedMerchantRoute';
+
+// Lazy load heavy pages for code splitting (named exports)
+const Checkout = lazy(() => import('./pages/Checkout').then(m => ({ default: m.Checkout })));
+const CheckoutSuccess = lazy(() =>
+  import('./pages/CheckoutSuccess').then(m => ({ default: m.CheckoutSuccess }))
+);
+const AdminProducts = lazy(() =>
+  import('./pages/AdminProducts').then(m => ({ default: m.AdminProducts }))
+);
+const AdminOrders = lazy(() =>
+  import('./pages/AdminOrders').then(m => ({ default: m.AdminOrders }))
+);
+const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
+
+// Suspense fallback component
+function PageLoading() {
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--color-primary)]" />
+    </div>
+  );
+}
 
 // Public route wrapper (redirects authenticated users away from login)
 function PublicRoute({ children }: { children: React.ReactNode }) {
@@ -48,11 +66,19 @@ export const router = createBrowserRouter([
       },
       {
         path: 'checkout',
-        element: <Checkout />,
+        element: (
+          <Suspense fallback={<PageLoading />}>
+            <Checkout />
+          </Suspense>
+        ),
       },
       {
         path: 'checkout/success',
-        element: <CheckoutSuccess />,
+        element: (
+          <Suspense fallback={<PageLoading />}>
+            <CheckoutSuccess />
+          </Suspense>
+        ),
       },
       {
         path: 'login',
@@ -84,25 +110,31 @@ export const router = createBrowserRouter([
       {
         path: 'products',
         element: (
-          <AdminLayout>
-            <AdminProducts />
-          </AdminLayout>
+          <Suspense fallback={<PageLoading />}>
+            <AdminLayout>
+              <AdminProducts />
+            </AdminLayout>
+          </Suspense>
         ),
       },
       {
         path: 'orders',
         element: (
-          <AdminLayout>
-            <AdminOrders />
-          </AdminLayout>
+          <Suspense fallback={<PageLoading />}>
+            <AdminLayout>
+              <AdminOrders />
+            </AdminLayout>
+          </Suspense>
         ),
       },
       {
         path: 'dashboard',
         element: (
-          <AdminLayout>
-            <Dashboard />
-          </AdminLayout>
+          <Suspense fallback={<PageLoading />}>
+            <AdminLayout>
+              <Dashboard />
+            </AdminLayout>
+          </Suspense>
         ),
       },
     ],

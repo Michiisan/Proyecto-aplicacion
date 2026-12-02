@@ -6,6 +6,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { router } from './router';
 import { initializeAuth } from './stores/authStore';
 import { trackPageView } from './services/analytics';
+import { ToastProvider } from './components/ui/ToastProvider';
 import './style.css';
 
 // Create a client
@@ -39,7 +40,9 @@ trackPageView(window.location.pathname);
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   </StrictMode>

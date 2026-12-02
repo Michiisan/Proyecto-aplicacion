@@ -1,4 +1,4 @@
-import { supabase } from '@/services/supabase';
+import { getSupabase } from '@/services/supabase';
 import type {
   CreateCheckoutInput,
   CheckoutSessionResponse,
@@ -9,7 +9,7 @@ import { handleApiError } from './errors';
 export const stripeApi = {
   async createCheckoutSession(input: CreateCheckoutInput): Promise<CheckoutSessionResponse> {
     try {
-      const { data, error } = await supabase.functions.invoke('create-checkout', {
+      const { data, error } = await getSupabase().functions.invoke('create-checkout', {
         body: input,
       });
       if (error) throw handleApiError(error);
@@ -21,7 +21,7 @@ export const stripeApi = {
 
   async verifySession(sessionId: string): Promise<StripeCheckoutSession | null> {
     try {
-      const { data, error } = await supabase.functions.invoke('verify-checkout', {
+      const { data, error } = await getSupabase().functions.invoke('verify-checkout', {
         body: { sessionId },
       });
       if (error) throw handleApiError(error);

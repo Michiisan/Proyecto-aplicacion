@@ -104,7 +104,7 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
     await page.waitForTimeout(500);
 
     // Click checkout button (quickstart step 2)
-    const checkoutButton = page.locator('button:has-text("Finalizar compra")');
+    const checkoutButton = page.locator('[role="dialog"] button:has-text("Finalizar compra")').first();
     await expect(checkoutButton).toBeVisible({ timeout: 5000 });
     await checkoutButton.click();
 
@@ -125,7 +125,7 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
     await addButton.click();
     await page.waitForTimeout(500);
 
-    const checkoutButton = page.locator('button:has-text("Finalizar compra")');
+    const checkoutButton = page.locator('[role="dialog"] button:has-text("Finalizar compra")').first();
     await checkoutButton.click();
 
     // Wait for Stripe redirect
@@ -141,7 +141,7 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
     await page.waitForLoadState('networkidle');
 
     // Verify success page elements (CheckoutSuccess page)
-    await expect(page.locator('h1:has-text("¡Gracias"), h1:has-text("Éxito"), text=/compra.*exitosa/i')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('h1:has-text("¡Gracias"), h1:has-text("Éxito"), :text-matches("compra.*exitosa", "i")')).toBeVisible({ timeout: 5000 });
   });
 
   test('empty cart disables checkout', async ({ page }) => {
@@ -196,7 +196,7 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
     await addButton.click();
     await page.waitForTimeout(500);
 
-    const checkoutButton = page.locator('button:has-text("Finalizar compra")');
+    const checkoutButton = page.locator('button:has-text("Finalizar compra")').first();
     await checkoutButton.click();
     await page.waitForTimeout(2000);
 

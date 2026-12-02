@@ -1,4 +1,4 @@
-import { supabase } from '@/services/supabase';
+import { getSupabase } from '@/services/supabase';
 import { v4 as uuidv4 } from 'uuid';
 
 type AnalyticsEventType =
@@ -31,7 +31,7 @@ function getSessionId(): string {
 async function getCurrentUserId(): Promise<string | undefined> {
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await getSupabase().auth.getUser();
   return user?.id;
 }
 
@@ -55,7 +55,7 @@ export async function trackEvent(
     };
 
     // Fire and forget - don't await to avoid blocking user interactions
-    supabase
+    getSupabase()
       .from('analytics_events')
       .insert(event)
       .then(({ error }) => {

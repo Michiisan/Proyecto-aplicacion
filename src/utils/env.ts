@@ -4,6 +4,13 @@ interface EnvConfig {
   VITE_STRIPE_PUBLISHABLE_KEY: string;
 }
 
+// Extend Window interface for test environment
+declare global {
+  interface Window {
+    __TEST_ENV__?: Partial<EnvConfig>;
+  }
+}
+
 // Allow overriding for tests
 let _testEnv: Partial<EnvConfig> | null = null;
 
@@ -16,9 +23,13 @@ export function clearTestEnv() {
 }
 
 function getEnvVar(key: keyof EnvConfig): string {
-  // Check test env first
+  // Check test env first (set via setTestEnv)
   if (_testEnv && _testEnv[key]) {
     return _testEnv[key]!;
+  }
+  // Check test env set via window (for Playwright tests)
+  if (typeof window !== 'undefined' && window.__TEST_ENV__ && window.__TEST_ENV__[key]) {
+    return window.__TEST_ENV__[key];
   }
   // Fall back to import.meta.env
   const value = import.meta.env[key];

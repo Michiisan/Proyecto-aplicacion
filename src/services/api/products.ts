@@ -1,4 +1,4 @@
-import { supabase } from '@/services/supabase';
+import { getSupabase } from '@/services/supabase';
 import type {
   Product,
   ProductFilters,
@@ -29,7 +29,7 @@ export const productsApi = {
   async list(filters?: ProductFilters): Promise<{ data: Product[]; count: number }> {
     try {
       // Build count query
-      let countQuery = supabase.from('products').select('*', { count: 'exact', head: true });
+      let countQuery = getSupabase().from('products').select('*', { count: 'exact', head: true });
 
       // Apply same filters to count
       if (filters?.activeOnly !== false) {
@@ -53,7 +53,7 @@ export const productsApi = {
       }
 
       // Build data query
-      let query = supabase.from('products').select('*');
+      let query = getSupabase().from('products').select('*');
 
       // Apply filters
       if (filters?.activeOnly !== false) {
@@ -103,7 +103,11 @@ export const productsApi = {
 
   async get(id: string): Promise<Product | null> {
     try {
-      const { data, error } = await supabase.from('products').select('*').eq('id', id).single();
+      const { data, error } = await getSupabase()
+        .from('products')
+        .select('*')
+        .eq('id', id)
+        .single();
 
       if (error) {
         if (error.code === 'PGRST116') return null; // Not found
@@ -119,10 +123,10 @@ export const productsApi = {
     try {
       const {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await getSupabase().auth.getUser();
       if (!user) throw new Error('Unauthorized');
 
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from('products')
         .insert({
           merchant_id: user.id,
@@ -147,7 +151,7 @@ export const productsApi = {
 
   async update(id: string, input: UpdateProductInput): Promise<Product> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from('products')
         .update({
           ...input,
@@ -166,7 +170,7 @@ export const productsApi = {
 
   async delete(id: string): Promise<void> {
     try {
-      const { error } = await supabase
+      const { error } = await getSupabase()
         .from('products')
         .update({ archived: true, updated_at: new Date().toISOString() })
         .eq('id', id);
@@ -179,7 +183,7 @@ export const productsApi = {
 
   async restore(id: string): Promise<Product> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from('products')
         .update({ archived: false, updated_at: new Date().toISOString() })
         .eq('id', id)

@@ -21,6 +21,17 @@ export function getSupabaseClient(): SupabaseClient {
   return supabaseInstance;
 }
 
+// Allow resetting the instance for tests
+export function resetSupabaseClientForTests(): void {
+  supabaseInstance = null;
+}
+
+// Expose reset function globally for Playwright tests
+if (typeof window !== 'undefined' && import.meta.env.MODE === 'test') {
+  (window as Window & { resetSupabaseClientForTests?: () => void }).resetSupabaseClientForTests =
+    resetSupabaseClientForTests;
+}
+
 // For SSR environments (if needed in future)
 export function createServerSupabaseClient(): SupabaseClient {
   return createClient(getSupabaseUrl(), getSupabaseAnonKey(), {
@@ -31,15 +42,17 @@ export function createServerSupabaseClient(): SupabaseClient {
   });
 }
 
-// Export singleton for direct use
-export const supabase = getSupabaseClient();
+// Export getter for direct use (lazy evaluation)
+export function getSupabase(): SupabaseClient {
+  return getSupabaseClient();
+}
 
 // Auth helpers
 export async function getSession() {
   const {
     data: { session },
     error,
-  } = await supabase.auth.getSession();
+  } = await getSupabase().auth.getSession();
   if (error) throw error;
   return session;
 }
@@ -48,7 +61,7 @@ export async function getUser() {
   const {
     data: { user },
     error,
-  } = await supabase.auth.getUser();
+  } = await getSupabase().auth.getUser();
   if (error) throw error;
   return user;
 }
@@ -56,5 +69,5 @@ export async function getUser() {
 export function onAuthStateChange(
   callback: (event: AuthChangeEvent, session: Session | null) => void
 ) {
-  return supabase.auth.onAuthStateChange(callback);
+  return getSupabase().auth.onAuthStateChange(callback);
 }

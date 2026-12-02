@@ -1,4 +1,4 @@
-import { supabase } from '@/services/supabase';
+import { getSupabase } from '@/services/supabase';
 import type {
   Order,
   OrderFilters,
@@ -32,7 +32,7 @@ function mapOrderRow(row: OrderRow): Order {
 export const ordersApi = {
   async list(filters?: OrderFilters): Promise<Order[]> {
     try {
-      let query = supabase.from('orders').select('*');
+      let query = getSupabase().from('orders').select('*');
 
       if (filters?.status?.length) {
         query = query.in('status', filters.status);
@@ -70,7 +70,7 @@ export const ordersApi = {
 
   async get(id: string): Promise<Order | null> {
     try {
-      const { data, error } = await supabase.from('orders').select('*').eq('id', id).single();
+      const { data, error } = await getSupabase().from('orders').select('*').eq('id', id).single();
 
       if (error) {
         if (error.code === 'PGRST116') return null;
@@ -86,7 +86,7 @@ export const ordersApi = {
     try {
       const {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await getSupabase().auth.getUser();
       if (!user) throw new Error('Unauthorized');
 
       const items = session.line_items.map(item => ({
@@ -102,7 +102,7 @@ export const ordersApi = {
       const shipping_cents = session.shipping_cost?.amount_total || 0;
       const total_cents = session.amount_total;
 
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from('orders')
         .insert({
           merchant_id: user.id,
@@ -127,7 +127,7 @@ export const ordersApi = {
 
   async updateStatus(id: string, status: Order['status']): Promise<Order> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await getSupabase()
         .from('orders')
         .update({ status, updated_at: new Date().toISOString() })
         .eq('id', id)
@@ -145,11 +145,11 @@ export const ordersApi = {
     try {
       const {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await getSupabase().auth.getUser();
       if (!user) throw new Error('Unauthorized');
 
       // Use the database function for better performance
-      const { data, error } = await supabase.rpc('get_dashboard_metrics', {
+      const { data, error } = await getSupabase().rpc('get_dashboard_metrics', {
         p_merchant_id: user.id,
         p_start_date: dateRange.from,
         p_end_date: dateRange.to,
@@ -179,12 +179,12 @@ export const ordersApi = {
     try {
       const {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await getSupabase().auth.getUser();
       if (!user) throw new Error('Unauthorized');
 
       // In a real implementation, this would come from an analytics table
       // For now, we'll derive from orders data
-      const { data: orders, error } = await supabase
+      const { data: orders, error } = await getSupabase()
         .from('orders')
         .select('status, created_at')
         .eq('merchant_id', user.id)
@@ -244,7 +244,7 @@ export const ordersApi = {
     try {
       const {
         data: { session },
-      } = await supabase.auth.getSession();
+      } = await getSupabase().auth.getSession();
       if (!session) throw new Error('Unauthorized');
 
       const supabaseUrl = getSupabaseUrl();
