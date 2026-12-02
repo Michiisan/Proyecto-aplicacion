@@ -12,6 +12,24 @@ export class ApiError extends Error {
 
 export function handleApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
+
+  // Supabase/PostgREST errors
+  if (error && typeof error === 'object' && 'code' in error) {
+    const supabaseError = error as {
+      code?: string;
+      message?: string;
+      details?: string;
+      hint?: string;
+      status?: number;
+    };
+    return new ApiError(
+      supabaseError.message || 'Error de base de datos',
+      'SUPABASE_ERROR',
+      supabaseError.status || 500,
+      { code: supabaseError.code, details: supabaseError.details, hint: supabaseError.hint }
+    );
+  }
+
   if (error instanceof Error) return new ApiError(error.message, 'UNKNOWN', 500);
   return new ApiError('Error desconocido', 'UNKNOWN', 500);
 }
