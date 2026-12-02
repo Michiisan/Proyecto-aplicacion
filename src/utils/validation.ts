@@ -9,7 +9,7 @@ export const productFormSchema = z.object({
   price_cents: z.number().int().positive('El precio debe ser mayor a 0'),
   stock: z.number().int().min(0, 'El stock no puede ser negativo'),
   category: z.string().optional(),
-  images: z.array(z.string().url('URL de imagen inválida')).optional(),
+  images: z.array(z.string().url('URL de imagen inválida').or(z.literal(''))).optional(),
   active: z.boolean().optional().default(true),
 });
 

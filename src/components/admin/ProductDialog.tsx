@@ -55,6 +55,7 @@ export function ProductDialog({
         <ProductForm
           defaultValues={defaultValues}
           onSubmit={onSubmit}
+          onClose={onClose}
           isLoading={isLoading}
           isEditing={isEditing}
         />

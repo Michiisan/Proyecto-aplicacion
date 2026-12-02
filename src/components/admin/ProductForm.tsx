@@ -13,6 +13,7 @@ type ProductFormInternal = ProductFormData & { active: boolean };
 interface ProductFormProps {
   defaultValues?: Partial<ProductFormInternal>;
   onSubmit: (data: ProductFormInternal) => Promise<void>;
+  onClose?: () => void;
   isLoading?: boolean;
   isEditing?: boolean;
 }
@@ -32,6 +33,7 @@ const categories = [
 export function ProductForm({
   defaultValues,
   onSubmit,
+  onClose,
   isLoading = false,
   isEditing = false,
 }: ProductFormProps) {
@@ -211,7 +213,10 @@ export function ProductForm({
         <Button
           type="button"
           variant="secondary"
-          onClick={() => form.reset(defaultValues)}
+          onClick={() => {
+            form.reset(defaultValues);
+            onClose?.();
+          }}
           disabled={isLoading}
         >
           Cancelar
