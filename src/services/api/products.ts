@@ -179,10 +179,7 @@ export const productsApi = {
 
   async delete(id: string): Promise<void> {
     try {
-      const { error } = await getSupabase()
-        .from('products')
-        .update({ archived: true, updated_at: new Date().toISOString() })
-        .eq('id', id);
+      const { error } = await getSupabase().from('products').delete().eq('id', id);
 
       if (error) throw handleApiError(error);
     } catch (error) {

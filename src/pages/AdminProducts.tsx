@@ -77,15 +77,15 @@ export function AdminProducts() {
     },
   });
 
-  // Delete product mutation (soft delete - archives)
+  // Delete product mutation (hard delete)
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => productsApi.update(id, { archived: true }),
+    mutationFn: (id: string) => productsApi.delete(id),
     onSuccess: () => {
-      showToast({ type: 'success', title: 'Producto archivado' });
+      showToast({ type: 'success', title: 'Producto eliminado correctamente' });
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
     },
     onError: (error: Error) => {
-      showToast({ type: 'error', title: error.message || 'Error al archivar producto' });
+      showToast({ type: 'error', title: error.message || 'Error al eliminar producto' });
     },
   });
 
@@ -120,10 +120,10 @@ export function AdminProducts() {
     [archiveMutation]
   );
 
-  // Handle delete (soft delete = archive)
+  // Handle delete (hard delete)
   const handleDelete = useCallback(
     (product: Product) => {
-      if (window.confirm(`¿Archivar "${product.name}"? Se ocultará del catálogo público.`)) {
+      if (window.confirm(`¿Eliminar definitivamente "${product.name}"? Esta acción no se puede deshacer.`)) {
         deleteMutation.mutate(product.id);
       }
     },
