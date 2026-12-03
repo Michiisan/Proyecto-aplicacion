@@ -95,6 +95,14 @@ export async function createCheckoutSession(
   input: CreateCheckoutInput
 ): Promise<CheckoutSessionResponse> {
   const supabaseClient = getSupabase();
+
+  // Verify user is authenticated before calling Edge Function
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error('Authentication required to create checkout session');
+  }
+
   const { data, error } = await supabaseClient.functions.invoke('create-checkout', {
     body: input,
   });
