@@ -89,12 +89,11 @@ export const ordersApi = {
       } = await getSupabase().auth.getUser();
       if (!user) throw new Error('Unauthorized');
 
-      // First, check if order already exists (created by webhook)
+      // First, check if order already exists (created by webhook) - search by session_id only
       const { data: existingOrder, error: fetchError } = await getSupabase()
         .from('orders')
         .select('*')
         .eq('stripe_session_id', session.id)
-        .eq('merchant_id', user.id)
         .single();
 
       if (!fetchError && existingOrder) {
@@ -132,10 +131,28 @@ export const ordersApi = {
       const shipping_cents = session.shipping_cost?.amount_total || 0;
       const total_cents = session.amount_total;
 
+      // Get merchant_id from session metadata (set during checkout creation in cartStore)
+      const merchantId = session.metadata?.merchant_id;
+      if (!merchantId) {
+        throw new Error('Cannot determine merchant_id for order creation');
+      }
+
+      // SECURITY: Validate that the authenticated user matches the customer_email
+      // This prevents users from creating orders for other customers
+      if (user.email && session.customer_email && user.email !== session.customer_email) {
+        throw new Error('Unauthorized: customer email mismatch');
+      }
+
+      // SECURITY: In fallback mode (webhook didn't fire), we should not allow creating orders
+      // for arbitrary merchants. The webhook (using service role) is the primary order creator.
+      // This fallback only runs when the webhook hasn't processed yet, so we verify the session
+      // belongs to the current user by checking the customer_email matches.
+      // The merchant_id comes from the cart at checkout time (validated in cartStore).
+
       const { data, error } = await getSupabase()
         .from('orders')
         .insert({
-          merchant_id: user.id,
+          merchant_id: merchantId,
           customer_email: session.customer_email,
           items,
           subtotal_cents,
