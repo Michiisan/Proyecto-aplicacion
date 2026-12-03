@@ -1,4 +1,5 @@
 import { useCartStore } from '@/stores/cartStore';
+import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/Button';
 import { CartItem } from './CartItem';
 import { CartSummary } from './CartSummary';
@@ -6,6 +7,7 @@ import { CartSummary } from './CartSummary';
 export function CartDrawerContent({ onClose }: { onClose: () => void }) {
   const { items, getTotalPrice, getItemCount, createCheckoutSession, redirectToCheckout } =
     useCartStore();
+  const { profile } = useAuthStore();
   const total = getTotalPrice();
   const itemCount = getItemCount();
 
@@ -13,8 +15,9 @@ export function CartDrawerContent({ onClose }: { onClose: () => void }) {
     if (itemCount === 0) return;
 
     try {
-      const { sessionId } = await createCheckoutSession('customer@example.com');
-      await redirectToCheckout(sessionId);
+      const customerEmail = profile?.email || 'customer@example.com';
+      const { sessionId, url } = await createCheckoutSession(customerEmail);
+      await redirectToCheckout(sessionId, url);
       onClose();
     } catch (error) {
       console.error('Checkout failed:', error);

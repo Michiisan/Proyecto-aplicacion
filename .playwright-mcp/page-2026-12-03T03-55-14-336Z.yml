@@ -1,0 +1,9 @@
+- generic [ref=f250e2]:
+  - generic [ref=f250e3]:
+    - banner [ref=f250e4]:
+      - link "E-commerce Analytics" [ref=f250e7] [cursor=pointer]:
+        - /url: /
+    - main [ref=f250e8]
+    - contentinfo [ref=f250e11]:
+      - paragraph [ref=f250e13]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones"

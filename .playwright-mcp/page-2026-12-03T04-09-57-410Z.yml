@@ -1,0 +1,165 @@
+- generic [ref=f262e1]:
+  - generic [ref=f262e2]:
+    - generic [ref=f262e39]:
+      - banner [ref=f262e40]:
+        - generic [ref=f262e42]:
+          - link "E-commerce Analytics" [ref=f262e43] [cursor=pointer]:
+            - /url: /
+          - navigation [ref=f262e44]:
+            - link "Catálogo" [ref=f262e45] [cursor=pointer]:
+              - /url: /
+            - link "Carrito 2" [active] [ref=f262e46] [cursor=pointer]:
+              - /url: /cart
+              - text: Carrito
+              - generic [ref=f262e47]: "2"
+            - link "Login" [ref=f262e48] [cursor=pointer]:
+              - /url: /login
+      - main [ref=f262e49]:
+        - generic [ref=f262e211]:
+          - navigation "Navegación principal" [ref=f262e213]:
+            - generic [ref=f262e214]:
+              - generic [ref=f262e215]:
+                - link "Ir al inicio" [ref=f262e216] [cursor=pointer]:
+                  - /url: /
+                  - text: E-Analytics
+                - link "Inicio" [ref=f262e218] [cursor=pointer]:
+                  - /url: /
+              - generic [ref=f262e219]:
+                - button "Carrito (2 items)" [ref=f262e220]:
+                  - generic [ref=f262e223]: "2"
+                - generic [ref=f262e224]:
+                  - generic [ref=f262e225]: customer@test.com
+                  - button "Cerrar sesión" [ref=f262e226]
+          - main [ref=f262e227]:
+            - generic [ref=f262e228]:
+              - heading "Carrito de compra" [level=1] [ref=f262e229]
+              - button "Vaciar carrito" [ref=f262e230]
+            - generic [ref=f262e231]:
+              - list [ref=f262e233]:
+                - listitem [ref=f262e234]:
+                  - generic [ref=f262e236]:
+                    - generic [ref=f262e237]:
+                      - heading "Producto Test Imagen 2" [level=4] [ref=f262e238]
+                      - paragraph [ref=f262e239]: 39,98 €
+                    - generic [ref=f262e240]:
+                      - generic [ref=f262e241]:
+                        - button "Disminuir cantidad de Producto Test Imagen 2" [ref=f262e242]
+                        - generic [ref=f262e244]: "2"
+                        - button "Aumentar cantidad de Producto Test Imagen 2" [ref=f262e245]
+                      - button "Eliminar Producto Test Imagen 2 del carrito" [ref=f262e248]
+              - generic [ref=f262e252]:
+                - generic [ref=f262e253]:
+                  - generic [ref=f262e254]:
+                    - term [ref=f262e255]: Subtotal (2 items)
+                    - definition [ref=f262e256]: 39,98 €
+                  - generic [ref=f262e257]:
+                    - term [ref=f262e258]: Total
+                    - definition [ref=f262e259]: 39,98 €
+                - generic [ref=f262e260]:
+                  - button "Finalizar compra" [ref=f262e261]
+                  - button "Seguir comprando" [ref=f262e262]
+                - paragraph [ref=f262e263]: Pago seguro con Stripe (modo prueba)
+          - generic [ref=f262e265]:
+            - generic [ref=f262e266]:
+              - generic [ref=f262e267]:
+                - heading "Producto" [level=3] [ref=f262e268]
+                - list [ref=f262e269]:
+                  - listitem [ref=f262e270]:
+                    - link "Catálogo" [ref=f262e271] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f262e272]:
+                    - link "Precios" [ref=f262e273] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e274]:
+                    - link "Características" [ref=f262e275] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e276]:
+                    - link "Integraciones" [ref=f262e277] [cursor=pointer]:
+                      - /url: /cart
+              - generic [ref=f262e278]:
+                - heading "Empresa" [level=3] [ref=f262e279]
+                - list [ref=f262e280]:
+                  - listitem [ref=f262e281]:
+                    - link "Sobre nosotros" [ref=f262e282] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e283]:
+                    - link "Blog" [ref=f262e284] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e285]:
+                    - link "Empleos" [ref=f262e286] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e287]:
+                    - link "Prensa" [ref=f262e288] [cursor=pointer]:
+                      - /url: /cart
+              - generic [ref=f262e289]:
+                - heading "Recursos" [level=3] [ref=f262e290]
+                - list [ref=f262e291]:
+                  - listitem [ref=f262e292]:
+                    - link "Documentación" [ref=f262e293] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e294]:
+                    - link "Ayuda" [ref=f262e295] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e296]:
+                    - link "Comunidad" [ref=f262e297] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e298]:
+                    - link "Estado del sistema" [ref=f262e299] [cursor=pointer]:
+                      - /url: /cart
+              - generic [ref=f262e300]:
+                - heading "Legal" [level=3] [ref=f262e301]
+                - list [ref=f262e302]:
+                  - listitem [ref=f262e303]:
+                    - link "Privacidad" [ref=f262e304] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e305]:
+                    - link "Términos" [ref=f262e306] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e307]:
+                    - link "Cookies" [ref=f262e308] [cursor=pointer]:
+                      - /url: /cart
+                  - listitem [ref=f262e309]:
+                    - link "Licencias" [ref=f262e310] [cursor=pointer]:
+                      - /url: /cart
+            - generic [ref=f262e311]:
+              - paragraph [ref=f262e312]: © 2026 E-Analytics Dashboard. Todos los derechos reservados.
+              - generic [ref=f262e313]:
+                - link "Twitter" [ref=f262e314] [cursor=pointer]:
+                  - /url: "#"
+                - link "GitHub" [ref=f262e317] [cursor=pointer]:
+                  - /url: "#"
+                - link "LinkedIn" [ref=f262e320] [cursor=pointer]:
+                  - /url: "#"
+      - contentinfo [ref=f262e208]:
+        - paragraph [ref=f262e210]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+    - generic "Notificaciones"
+  - dialog "Carrito" [ref=f262e323]:
+    - generic [ref=f262e325]:
+      - generic [ref=f262e326]:
+        - heading "Carrito" [level=2] [ref=f262e328]
+        - button "Cerrar panel lateral" [ref=f262e329]
+      - generic [ref=f262e333]:
+        - list [ref=f262e335]:
+          - listitem [ref=f262e336]:
+            - generic [ref=f262e338]:
+              - generic [ref=f262e339]:
+                - heading "Producto Test Imagen 2" [level=4] [ref=f262e340]
+                - paragraph [ref=f262e341]: 39,98 €
+              - generic [ref=f262e342]:
+                - generic [ref=f262e343]:
+                  - button "Disminuir cantidad de Producto Test Imagen 2" [ref=f262e344]
+                  - generic [ref=f262e346]: "2"
+                  - button "Aumentar cantidad de Producto Test Imagen 2" [ref=f262e347]
+                - button "Eliminar Producto Test Imagen 2 del carrito" [ref=f262e350]
+        - generic [ref=f262e353]:
+          - generic [ref=f262e354]:
+            - generic [ref=f262e355]:
+              - term [ref=f262e356]: Subtotal (2 items)
+              - definition [ref=f262e357]: 39,98 €
+            - generic [ref=f262e358]:
+              - term [ref=f262e359]: Total
+              - definition [ref=f262e360]: 39,98 €
+          - generic [ref=f262e361]:
+            - button "Finalizar compra" [ref=f262e362]
+            - button "Seguir comprando" [ref=f262e363]
+          - paragraph [ref=f262e364]: Pago seguro con Stripe (modo prueba)

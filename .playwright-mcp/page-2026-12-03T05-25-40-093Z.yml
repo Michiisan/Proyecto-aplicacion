@@ -1,0 +1,73 @@
+- generic [ref=f365e1]:
+  - generic [ref=f365e5]:
+    - link "Inicio de Stripe" [ref=f365e9] [cursor=pointer]:
+      - /url: https://stripe.com/
+    - generic [ref=f365e14]:
+      - main [ref=f365e20]:
+        - generic [ref=f365e22]:
+          - generic [ref=f365e23]: Inicia sesión en tu cuenta
+          - generic [ref=f365e26]:
+            - generic:
+              - generic:
+                - generic [ref=f365e27]:
+                  - generic:
+                    - generic:
+                      - generic [ref=f365e28]: Correo electrónico
+                      - generic [ref=f365e36]:
+                        - generic [ref=f365e37]: email input
+                        - textbox "email input" [active] [ref=f365e39]
+                - generic [ref=f365e42]:
+                  - generic [ref=f365e45]:
+                    - generic:
+                      - generic:
+                        - generic [ref=f365e49] [cursor=pointer]:
+                          - generic:
+                            - generic:
+                              - generic [ref=f365e50]: Contraseña
+                              - link "¿No recuerdas la contraseña?" [ref=f365e52]:
+                                - /url: /reset
+                        - generic [ref=f365e58]:
+                          - generic [ref=f365e59]: password input
+                          - textbox "password input" [ref=f365e61]
+                  - generic [ref=f365e67]:
+                    - generic [ref=f365e68]: Recuérdame en este dispositivo
+                    - checkbox "Recuérdame en este dispositivo" [checked] [ref=f365e71] [cursor=pointer]
+                - button "Iniciar sesión" [disabled] [ref=f365e76]
+                - generic [ref=f365e78]:
+                  - generic [ref=f365e79]:
+                    - separator [ref=f365e80]
+                    - generic [ref=f365e81]: O iniciar sesión con
+                  - generic [ref=f365e83]:
+                    - button "Google" [ref=f365e87] [cursor=pointer]
+                    - button "Clave de acceso" [ref=f365e96] [cursor=pointer]
+                    - button "SSO" [ref=f365e102] [cursor=pointer]
+      - generic [ref=f365e107]:
+        - text: ¿Eres nuevo en Stripe?
+        - link "Crea una cuenta" [ref=f365e108] [cursor=pointer]:
+          - /url: /register?redirect=%2Ftest%2Fwebhooks
+    - generic [ref=f365e113]:
+      - generic:
+        - generic:
+          - link "© Stripe" [ref=f365e115] [cursor=pointer]:
+            - /url: https://stripe.com/
+          - link "Privacidad y condiciones" [ref=f365e118] [cursor=pointer]:
+            - /url: https://stripe.com/privacy
+  - generic:
+    - iframe
+  - generic:
+    - iframe
+  - generic:
+    - iframe
+  - dialog "Usamos cookies para mejorar tu experiencia y con fines comerciales. Lee nuestra política de cookies o gestiona las cookies." [ref=f365e119]:
+    - generic [ref=f365e123]:
+      - generic [ref=f365e126]:
+        - text: Usamos cookies para mejorar tu experiencia y con fines comerciales. Lee nuestra
+        - link "política de cookies" [ref=f365e127] [cursor=pointer]:
+          - /url: https://stripe.com/cookies-policy/legal
+        - text: o
+        - link "gestiona las cookies" [ref=f365e128] [cursor=pointer]:
+          - /url: https://stripe.com/cookie-settings
+        - text: .
+      - generic [ref=f365e129]:
+        - button "Aceptar todo" [ref=f365e130] [cursor=pointer]
+        - button "Rechazar todo" [ref=f365e131] [cursor=pointer]

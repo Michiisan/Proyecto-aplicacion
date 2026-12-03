@@ -160,7 +160,7 @@ describe('Checkout Components Integration', () => {
       });
 
       await waitFor(() => {
-        expect(mockCartActions.redirectToCheckout).toHaveBeenCalledWith('cs_test_123');
+        expect(mockCartActions.redirectToCheckout).toHaveBeenCalledWith('cs_test_123', 'https://checkout.stripe.com/pay/cs_test_123');
       });
     });
   });

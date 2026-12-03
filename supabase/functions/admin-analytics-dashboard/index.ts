@@ -78,14 +78,20 @@ serve(async (req) => {
       });
     }
 
-    // Check if user is merchant
+    // Check if user is merchant - check profiles table first, then user_metadata as fallback
     const { data: profile } = await supabase
       .from('profiles')
       .select('role')
       .eq('id', user.id)
       .single();
 
-    if (!profile || profile.role !== 'merchant') {
+    // Also check user_metadata for role (set during signup)
+    const { data: { user: authUser } } = await supabase.auth.getUser(token);
+    const userMetadataRole = authUser?.user_metadata?.role;
+
+    const isMerchant = (profile?.role === 'merchant') || (userMetadataRole === 'merchant');
+
+    if (!isMerchant) {
       return new Response(JSON.stringify({ error: 'Forbidden: merchant access required' }), {
         status: 403,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

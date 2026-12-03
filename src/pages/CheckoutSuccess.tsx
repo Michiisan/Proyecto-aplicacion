@@ -19,8 +19,16 @@ export function CheckoutSuccess() {
   const [order, setOrder] = useState<Order | null>(null);
   const { clearCart } = useCartStore();
 
-  // Check for session_id in URL - compute initial state during render
-  const sessionId = useMemo(() => searchParams.get('session_id'), [searchParams]);
+  // Check for session_id in URL or sessionStorage (fallback for Stripe not appending it)
+  const sessionId = useMemo(() => {
+    const fromUrl = searchParams.get('session_id');
+    if (fromUrl) return fromUrl;
+    // Fallback: read from sessionStorage (set by cartStore before redirect)
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem('stripe_checkout_session_id');
+    }
+    return null;
+  }, [searchParams]);
 
   const verifyAndCreateOrder = useCallback(
     async (sessionId: string) => {
@@ -55,6 +63,10 @@ export function CheckoutSuccess() {
         setError(err instanceof Error ? err.message : 'Error al procesar el pedido');
       } finally {
         setLoading(false);
+        // Clear sessionStorage after use
+        if (typeof window !== 'undefined') {
+          sessionStorage.removeItem('stripe_checkout_session_id');
+        }
       }
     },
     [clearCart]
@@ -70,6 +82,10 @@ export function CheckoutSuccess() {
 
   // Handle missing sessionId by rendering error directly (no setState in effect)
   if (!sessionId && !loading && !error) {
+    // Clear stale sessionStorage
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem('stripe_checkout_session_id');
+    }
     return (
       <div className="min-h-screen flex flex-col">
         <Header />

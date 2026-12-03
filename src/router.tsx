@@ -107,6 +107,10 @@ export const router = createBrowserRouter([
           </PublicRoute>
         ),
       },
+      {
+        path: 'dashboard',
+        element: <Navigate to="/admin/dashboard" replace />,
+      },
     ],
   },
   {

@@ -18,11 +18,45 @@ const COMPARE_OPTIONS = [
   { value: 'year-over-year', label: 'Mismo período año anterior' },
 ];
 
+function getInitialDateRange(preset: DatePreset): { from: string; to: string } {
+  const now = new Date();
+  let rangeFrom: string;
+  const rangeTo: string = now.toISOString().split('T')[0];
+
+  switch (preset) {
+    case '7d': {
+      const d = new Date(now);
+      d.setDate(d.getDate() - 7);
+      rangeFrom = d.toISOString().split('T')[0];
+      break;
+    }
+    case '30d': {
+      const d = new Date(now);
+      d.setDate(d.getDate() - 30);
+      rangeFrom = d.toISOString().split('T')[0];
+      break;
+    }
+    case '90d': {
+      const d = new Date(now);
+      d.setDate(d.getDate() - 90);
+      rangeFrom = d.toISOString().split('T')[0];
+      break;
+    }
+    default:
+      rangeFrom = '';
+  }
+
+  return { from: rangeFrom, to: rangeTo };
+}
+
+const INITIAL_PRESET: DatePreset = '30d';
+const INITIAL_RANGE = getInitialDateRange(INITIAL_PRESET);
+
 export function Dashboard() {
   const [dateRange, setDateRange] = useState<DateRange & { preset: DatePreset }>({
-    from: '',
-    to: '',
-    preset: '30d',
+    from: INITIAL_RANGE.from,
+    to: INITIAL_RANGE.to,
+    preset: INITIAL_PRESET,
   });
   const [comparePeriod, setComparePeriod] = useState<'previous' | 'year-over-year' | undefined>();
 

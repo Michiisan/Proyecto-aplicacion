@@ -5,6 +5,7 @@ import Stripe from 'https://esm.sh/stripe@14.18.0';
 // Allowed origins for CORS
 const ALLOWED_ORIGINS = [
   'https://proyecto-aplicacion-five.vercel.app',
+  'https://aplicacion-wine.vercel.app',
   'http://localhost:5173',
   'http://localhost:3000',
 ];
@@ -15,6 +16,7 @@ const ALLOWED_IMAGE_HOSTS = ['vnsrszrtfonvzfrzswpf.supabase.co'];
 // Allowed redirect hosts for success/cancel URLs (prevent open redirect)
 const ALLOWED_REDIRECT_HOSTS = [
   'proyecto-aplicacion-five.vercel.app',
+  'aplicacion-wine.vercel.app',
   'localhost:5173',
   'localhost:3000',
 ];

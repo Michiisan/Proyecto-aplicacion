@@ -1,8 +1,10 @@
 import { useCartStore } from '@/stores/cartStore';
+import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/Button';
 
 export function CheckoutButton() {
   const { getTotalPrice, getItemCount, createCheckoutSession, redirectToCheckout } = useCartStore();
+  const { profile } = useAuthStore();
 
   const total = getTotalPrice();
   const itemCount = getItemCount();
@@ -12,7 +14,8 @@ export function CheckoutButton() {
     if (disabled) return;
 
     try {
-      const { sessionId } = await createCheckoutSession('customer@example.com');
+      const customerEmail = profile?.email || 'customer@example.com';
+      const { sessionId } = await createCheckoutSession(customerEmail);
       await redirectToCheckout(sessionId);
     } catch (error) {
       console.error('Checkout failed:', error);

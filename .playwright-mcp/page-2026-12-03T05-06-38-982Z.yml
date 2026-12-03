@@ -1,0 +1,19 @@
+- generic [ref=f332e2]:
+  - generic [ref=f332e3]:
+    - banner [ref=f332e4]:
+      - generic [ref=f332e6]:
+        - link "E-commerce Analytics" [ref=f332e7] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=f332e8]:
+          - link "Catálogo" [ref=f332e9] [cursor=pointer]:
+            - /url: /
+          - link "Carrito 3" [ref=f332e10] [cursor=pointer]:
+            - /url: /cart
+            - text: Carrito
+            - generic [ref=f332e11]: "3"
+          - link "Login" [ref=f332e12] [cursor=pointer]:
+            - /url: /login
+    - main [ref=f332e13]
+    - contentinfo [ref=f332e16]:
+      - paragraph [ref=f332e18]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones"

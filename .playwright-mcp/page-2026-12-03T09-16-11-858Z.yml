@@ -1,0 +1,101 @@
+- generic [ref=f660e2]:
+  - generic [ref=f660e37]:
+    - complementary [ref=f660e38]:
+      - generic [ref=f660e39]:
+        - heading "Admin Panel" [level=1] [ref=f660e41]
+        - navigation [ref=f660e42]:
+          - link "Productos" [ref=f660e43] [cursor=pointer]:
+            - /url: /admin/products
+          - link "Órdenes" [ref=f660e44] [cursor=pointer]:
+            - /url: /admin/orders
+          - link "Dashboard" [ref=f660e45] [cursor=pointer]:
+            - /url: /admin/dashboard
+        - generic [ref=f660e46]:
+          - generic [ref=f660e48]:
+            - paragraph [ref=f660e49]: merchant@test.com
+            - paragraph [ref=f660e50]: authenticated
+          - button "Cerrar sesión" [ref=f660e51]
+    - generic [ref=f660e52]:
+      - banner [ref=f660e53]:
+        - heading "Panel de Administración" [level=2] [ref=f660e55]
+      - main [ref=f660e56]:
+        - generic [ref=f660e57]:
+          - generic [ref=f660e58]:
+            - generic [ref=f660e59]:
+              - heading "Productos" [level=1] [ref=f660e60]
+              - paragraph [ref=f660e61]: Gestiona tu catálogo de productos
+            - button "Nuevo producto" [ref=f660e62]
+          - generic [ref=f660e64]:
+            - generic [ref=f660e65]:
+              - generic [ref=f660e66]: Buscar productos
+              - textbox "Buscar productos" [ref=f660e67]:
+                - /placeholder: Buscar por nombre...
+            - combobox [ref=f660e68]:
+              - option "Todas las categorías" [selected]
+              - option "Electrónica"
+              - option "Ropa"
+              - option "Hogar"
+              - option "Deportes"
+              - option "Libros"
+              - option "Juguetes"
+              - option "Salud y Belleza"
+              - option "Automóvil"
+              - option "Otro"
+            - combobox [ref=f660e69]:
+              - option "Todos los estados" [selected]
+              - option "Activos"
+              - option "Archivados"
+              - option "Inactivos"
+          - table [ref=f660e72]:
+            - rowgroup [ref=f660e73]:
+              - row [ref=f660e74]:
+                - columnheader "undefined" [ref=f660e75]
+                - columnheader "undefined" [ref=f660e76]
+                - columnheader "undefined" [ref=f660e77]
+                - columnheader "undefined" [ref=f660e78]
+                - columnheader "undefined" [ref=f660e79]
+                - columnheader "undefined" [ref=f660e80]
+                - columnheader "Acciones" [ref=f660e81]
+            - rowgroup [ref=f660e82]:
+              - row [ref=f660e83]:
+                - cell [ref=f660e84]
+                - cell [ref=f660e86]
+                - cell [ref=f660e88]
+                - cell [ref=f660e90]
+                - cell [ref=f660e92]
+                - cell [ref=f660e94]
+                - cell [ref=f660e96]
+              - row [ref=f660e98]:
+                - cell [ref=f660e99]
+                - cell [ref=f660e101]
+                - cell [ref=f660e103]
+                - cell [ref=f660e105]
+                - cell [ref=f660e107]
+                - cell [ref=f660e109]
+                - cell [ref=f660e111]
+              - row [ref=f660e113]:
+                - cell [ref=f660e114]
+                - cell [ref=f660e116]
+                - cell [ref=f660e118]
+                - cell [ref=f660e120]
+                - cell [ref=f660e122]
+                - cell [ref=f660e124]
+                - cell [ref=f660e126]
+              - row [ref=f660e128]:
+                - cell [ref=f660e129]
+                - cell [ref=f660e131]
+                - cell [ref=f660e133]
+                - cell [ref=f660e135]
+                - cell [ref=f660e137]
+                - cell [ref=f660e139]
+                - cell [ref=f660e141]
+              - row [ref=f660e143]:
+                - cell [ref=f660e144]
+                - cell [ref=f660e146]
+                - cell [ref=f660e148]
+                - cell [ref=f660e150]
+                - cell [ref=f660e152]
+                - cell [ref=f660e154]
+                - cell [ref=f660e156]
+          - paragraph [ref=f660e159]: Mostrando 0 a 0 de 0 productos
+  - generic "Notificaciones"

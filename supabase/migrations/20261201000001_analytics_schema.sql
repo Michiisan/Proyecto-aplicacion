@@ -97,12 +97,12 @@ begin
     'orderCount', count(*),
     'averageOrderValueCents', case when count(*) > 0
       then round(sum(o.total_cents)::numeric / count(*)) else 0 end,
-    'conversionRate', case when coalesce(funnel_visitors, 0) > 0
-      then round((coalesce(funnel_purchases, 0)::numeric / funnel_visitors) * 100, 2)
+    'conversionRate', case when coalesce(f.funnel_visitors, 0) > 0
+      then round((coalesce(f.funnel_purchases, 0)::numeric / f.funnel_visitors) * 100, 2)
       else 0 end
   ) into v_metrics
   from public.orders o
-  left join (
+  cross join lateral (
     select
       count(distinct case when event_type = 'page_view' then session_id end) as funnel_visitors,
       count(distinct case when event_type = 'purchase' then session_id end) as funnel_purchases
@@ -110,11 +110,11 @@ begin
     where merchant_id = p_merchant_id
       and created_at >= p_from_date
       and created_at <= p_to_date + interval '1 day'
-  ) f on true
+  ) f
   where o.merchant_id = p_merchant_id
     and o.created_at >= p_from_date
     and o.created_at <= p_to_date + interval '1 day'
-    and o.status in ('delivered', 'processing', 'shipped');
+    and o.status in ('delivered', 'processing', 'shipped', 'paid');
 
   -- Funnel data
   select jsonb_agg(
@@ -233,7 +233,7 @@ begin
         0 as prev_conversion
       from public.orders o
       where o.merchant_id = p_merchant_id
-        and o.status in ('delivered', 'processing', 'shipped')
+        and o.status in ('delivered', 'processing', 'shipped', 'paid')
     ) sub;
   end if;
 

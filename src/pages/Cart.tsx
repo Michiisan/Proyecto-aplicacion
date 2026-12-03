@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useCartStore } from '@/stores/cartStore';
+import { useAuthStore } from '@/stores/authStore';
 import { CartItem } from '@/components/cart/CartItem';
 import { CartSummary } from '@/components/cart/CartSummary';
 import { Header } from '@/components/layout/Header';
@@ -15,6 +16,7 @@ export function Cart() {
     createCheckoutSession,
     redirectToCheckout,
   } = useCartStore();
+  const { profile } = useAuthStore();
   const total = getTotalPrice();
   const itemCount = getItemCount();
 
@@ -22,7 +24,8 @@ export function Cart() {
     if (itemCount === 0) return;
 
     try {
-      const { sessionId, url } = await createCheckoutSession('customer@example.com');
+      const customerEmail = profile?.email || 'customer@example.com';
+      const { sessionId, url } = await createCheckoutSession(customerEmail);
       await redirectToCheckout(sessionId, url);
     } catch (error) {
       console.error('Checkout failed:', error);

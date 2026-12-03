@@ -89,13 +89,25 @@ export const ordersApi = {
       } = await getSupabase().auth.getUser();
       if (!user) throw new Error('Unauthorized');
 
-      const items = session.line_items.map(item => ({
-        product_id: item.price_data.product_data.name, // This would be the product_id in real implementation
-        name: item.price_data.product_data.name,
-        price_cents: item.price_data.unit_amount,
-        quantity: item.quantity,
-        image: item.price_data.product_data.images?.[0] || null,
-      }));
+      // Use session.items from verify-checkout (already transformed) or fallback to line_items
+      const sourceItems = session.items || session.line_items || [];
+
+      const items = sourceItems.map((item: Record<string, unknown>) => {
+        // Handle both formats: verified items (with product_id, name, price_cents) and raw line_items
+        const hasDirectProps = 'product_id' in item || 'name' in item || 'price_cents' in item;
+        const priceData = item.price_data as
+          | { unit_amount?: number; product_data?: { name?: string; images?: string[] } }
+          | undefined;
+        return {
+          product_id: hasDirectProps ? (String(item.product_id || '') || priceData?.product_data?.name || '') : priceData?.product_data?.name || '',
+          name: hasDirectProps ? (String(item.name || '') || priceData?.product_data?.name || 'Unknown Product') : priceData?.product_data?.name || 'Unknown Product',
+          price_cents: hasDirectProps ? (Number(item.price_cents || 0) || priceData?.unit_amount || 0) : priceData?.unit_amount || 0,
+          quantity: Number(item.quantity || 1),
+          image: hasDirectProps
+            ? (String(item.image || '') || priceData?.product_data?.images?.[0] || null)
+            : priceData?.product_data?.images?.[0] || null,
+        };
+      });
 
       const subtotal_cents = session.amount_subtotal;
       const tax_cents = session.amount_tax || 0;
@@ -112,7 +124,7 @@ export const ordersApi = {
           tax_cents,
           shipping_cents,
           total_cents,
-          status: 'paid',
+          status: 'processing',
           stripe_session_id: session.id,
         })
         .select()

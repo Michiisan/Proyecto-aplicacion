@@ -94,10 +94,13 @@ export const useCartStore = create<CartState>()(
           const { sessionId, url } = await createCheckoutSession({
             items: stripeItems,
             customerEmail,
-            successUrl: `${window.location.origin}/checkout/success`,
+            successUrl: `${window.location.origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
             cancelUrl: `${window.location.origin}/cart`,
             metadata: merchantId ? { merchant_id: merchantId } : {},
           });
+
+          // Store sessionId in sessionStorage as fallback since Stripe doesn't always append it
+          sessionStorage.setItem('stripe_checkout_session_id', sessionId);
 
           return { sessionId, url };
         },

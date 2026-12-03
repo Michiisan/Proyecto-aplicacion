@@ -1,0 +1,74 @@
+- generic [ref=f536e2]:
+  - generic [ref=f536e216]:
+    - complementary [ref=f536e217]:
+      - generic [ref=f536e218]:
+        - heading "Admin Panel" [level=1] [ref=f536e220]
+        - navigation [ref=f536e221]:
+          - link "Productos" [ref=f536e222] [cursor=pointer]:
+            - /url: /admin/products
+          - link "Órdenes" [ref=f536e223] [cursor=pointer]:
+            - /url: /admin/orders
+          - link "Dashboard" [active] [ref=f536e224] [cursor=pointer]:
+            - /url: /admin/dashboard
+        - generic [ref=f536e225]:
+          - generic [ref=f536e227]:
+            - paragraph [ref=f536e228]: merchant@test.com
+            - paragraph [ref=f536e229]: authenticated
+          - button "Cerrar sesión" [ref=f536e230]
+    - generic [ref=f536e231]:
+      - banner [ref=f536e232]:
+        - heading "Panel de Administración" [level=2] [ref=f536e234]
+      - main [ref=f536e235]:
+        - generic [ref=f536e327]:
+          - generic [ref=f536e328]:
+            - generic [ref=f536e329]:
+              - heading "Dashboard" [level=1] [ref=f536e330]
+              - paragraph [ref=f536e331]: Métricas de tu tienda en tiempo real
+            - generic [ref=f536e333]:
+              - generic [ref=f536e334]: Comparar con
+              - combobox "Comparar con" [ref=f536e335]:
+                - option "Seleccionar comparación" [disabled] [selected]
+                - option "Sin comparación"
+                - option "Período anterior"
+                - option "Mismo período año anterior"
+          - generic [ref=f536e336]:
+            - heading "Rango de fechas" [level=3] [ref=f536e338]
+            - generic [ref=f536e341]:
+              - generic [ref=f536e342]: Período
+              - combobox "Período" [ref=f536e343]:
+                - option "Seleccionar período" [disabled]
+                - option "Últimos 7 días"
+                - option "Últimos 30 días" [selected]
+                - option "Últimos 90 días"
+                - option "Personalizado"
+            - generic [ref=f536e344]: "Mostrando: 2/11/2026 - 2/12/2026Últimos 30 días"
+          - region "Indicadores clave" [ref=f536e345]:
+            - region "Ingresos Totales" [ref=f536e346]:
+              - generic [ref=f536e348]:
+                - paragraph [ref=f536e349]: Ingresos Totales
+                - paragraph [ref=f536e350]: 0,00 €
+            - region "Órdenes" [ref=f536e354]:
+              - generic [ref=f536e356]:
+                - paragraph [ref=f536e357]: Órdenes
+                - paragraph [ref=f536e358]: "0"
+            - region "Valor Promedio (AOV)" [ref=f536e362]:
+              - generic [ref=f536e364]:
+                - paragraph [ref=f536e365]: Valor Promedio (AOV)
+                - paragraph [ref=f536e366]: 0,00 €
+            - region "Tasa de Conversión" [ref=f536e370]:
+              - generic [ref=f536e372]:
+                - paragraph [ref=f536e373]: Tasa de Conversión
+                - paragraph [ref=f536e374]: 0.0%
+          - generic [ref=f536e378]:
+            - generic [ref=f536e380]:
+              - paragraph [ref=f536e383]: No hay datos para el embudo
+              - paragraph [ref=f536e384]: Selecciona un rango de fechas con datos
+            - generic [ref=f536e386]:
+              - paragraph [ref=f536e389]: No hay datos de ingresos
+              - paragraph [ref=f536e390]: Selecciona un rango de fechas con datos
+          - generic [ref=f536e391]:
+            - generic [ref=f536e392]:
+              - heading "Órdenes Recientes" [level=2] [ref=f536e393]
+              - button "Ver todas →" [ref=f536e394]
+            - paragraph [ref=f536e398]: No hay órdenes recientes
+  - generic "Notificaciones"

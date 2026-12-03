@@ -1,0 +1,62 @@
+- generic [ref=f259e2]:
+  - generic [ref=f259e3]:
+    - banner [ref=f259e4]:
+      - generic [ref=f259e6]:
+        - link "E-commerce Analytics" [ref=f259e7] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=f259e37]:
+          - link "Catálogo" [ref=f259e38] [cursor=pointer]:
+            - /url: /
+          - link "Carrito 2" [ref=f259e39] [cursor=pointer]:
+            - /url: /cart
+            - text: Carrito
+            - generic [ref=f259e40]: "2"
+          - link "Login" [ref=f259e41] [cursor=pointer]:
+            - /url: /login
+    - main [ref=f259e8]:
+      - generic [ref=f259e68]:
+        - generic [ref=f259e69]:
+          - link "E-Analytics" [ref=f259e70] [cursor=pointer]:
+            - /url: /
+          - heading "Crear cuenta" [level=2] [ref=f259e71]
+          - paragraph [ref=f259e72]:
+            - text: ¿Ya tienes cuenta?
+            - link "Inicia sesión" [ref=f259e73] [cursor=pointer]:
+              - /url: /login
+        - generic [ref=f259e74]:
+          - generic [ref=f259e75]:
+            - generic [ref=f259e76]:
+              - generic [ref=f259e77]: Correo electrónico
+              - textbox "Correo electrónico" [ref=f259e78]
+            - generic [ref=f259e79]:
+              - generic [ref=f259e80]: Contraseña
+              - textbox "Contraseña" [ref=f259e81]
+            - generic [ref=f259e82]:
+              - generic [ref=f259e83]: Confirmar contraseña
+              - textbox "Confirmar contraseña" [ref=f259e84]
+            - generic [ref=f259e85]:
+              - generic [ref=f259e86]: Tipo de cuenta
+              - combobox "Tipo de cuenta" [ref=f259e87]:
+                - option "Cliente" [selected]
+                - option "Comerciante (panel admin)"
+          - button "Crear cuenta" [ref=f259e88]
+        - paragraph [ref=f259e89]:
+          - text: Al registrarte, aceptas nuestros
+          - link "Términos de servicio" [ref=f259e90] [cursor=pointer]:
+            - /url: /terms
+          - text: "y"
+          - link "Política de privacidad" [ref=f259e91] [cursor=pointer]:
+            - /url: /privacy
+    - contentinfo [ref=f259e34]:
+      - paragraph [ref=f259e36]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones":
+    - alert [ref=f259e92]:
+      - generic [ref=f259e96]:
+        - paragraph [ref=f259e97]: Error
+        - paragraph [ref=f259e98]: User already registered
+      - button "Cerrar notificación" [ref=f259e99]
+    - alert [ref=f259e102]:
+      - generic [ref=f259e106]:
+        - paragraph [ref=f259e107]: Error
+        - paragraph [ref=f259e108]: User already registered
+      - button "Cerrar notificación" [ref=f259e109]

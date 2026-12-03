@@ -1,0 +1,256 @@
+- generic [ref=f539e1]:
+  - generic [ref=f539e2]:
+    - generic [ref=f539e3]:
+      - banner [ref=f539e4]:
+        - generic [ref=f539e6]:
+          - link "E-commerce Analytics" [ref=f539e7] [cursor=pointer]:
+            - /url: /
+          - navigation [ref=f539e8]:
+            - link "Catálogo" [ref=f539e9] [cursor=pointer]:
+              - /url: /
+            - link "Carrito 1" [ref=f539e216] [cursor=pointer]:
+              - /url: /cart
+              - text: Carrito
+              - generic [ref=f539e217]: "1"
+            - link "Login" [ref=f539e11] [cursor=pointer]:
+              - /url: /login
+      - main [ref=f539e12]:
+        - generic [ref=f539e13]:
+          - navigation "Navegación principal" [ref=f539e15]:
+            - generic [ref=f539e16]:
+              - generic [ref=f539e17]:
+                - link "Ir al inicio" [ref=f539e18] [cursor=pointer]:
+                  - /url: /
+                  - text: E-Analytics
+                - generic [ref=f539e19]:
+                  - link "Inicio" [ref=f539e20] [cursor=pointer]:
+                    - /url: /
+                  - link "Dashboard" [ref=f539e21] [cursor=pointer]:
+                    - /url: /dashboard
+                  - link "Admin" [ref=f539e22] [cursor=pointer]:
+                    - /url: /admin
+              - generic [ref=f539e23]:
+                - button "Carrito (1 items)" [ref=f539e218]:
+                  - generic [ref=f539e219]: "1"
+                - generic [ref=f539e27]:
+                  - generic [ref=f539e28]: merchant@test.com
+                  - button "Cerrar sesión" [ref=f539e29]
+          - main [ref=f539e30]:
+            - generic [ref=f539e31]:
+              - heading "Catálogo de Productos" [level=1] [ref=f539e32]
+              - paragraph [ref=f539e33]: Explora nuestra selección de productos. Usa los filtros para encontrar exactamente lo que buscas.
+            - generic [ref=f539e34]:
+              - heading "Filtros" [level=2] [ref=f539e36]
+              - generic [ref=f539e37]:
+                - generic [ref=f539e39]:
+                  - generic [ref=f539e40]: Buscar
+                  - textbox "Buscar productos" [ref=f539e41]:
+                    - /placeholder: Nombre del producto...
+                - generic [ref=f539e43]:
+                  - generic [ref=f539e44]: Categoría
+                  - combobox "Categoría" [ref=f539e45]:
+                    - option "Todas las categorías" [disabled] [selected]
+                    - option "Todas"
+                    - option "Electrónica"
+                    - option "Hogar"
+                - generic [ref=f539e47]:
+                  - generic [ref=f539e48]:
+                    - generic [ref=f539e49]: Rango de precio (€)
+                    - generic [ref=f539e50]: 0 - 100000
+                  - slider "Rango de precio (€)" [ref=f539e51] [cursor=pointer]: "50000"
+                  - generic [ref=f539e52]:
+                    - generic [ref=f539e53]: "0"
+                    - generic [ref=f539e54]: "100000"
+                - generic [ref=f539e56]:
+                  - generic [ref=f539e57]: Ordenar por
+                  - combobox "Ordenar por" [ref=f539e58]:
+                    - option "Más recientes" [selected]
+                    - option "Nombre (A-Z)"
+                    - 'option "Precio: menor a mayor"'
+                    - option "Actualizados recientemente"
+            - list [ref=f539e162]:
+              - listitem [ref=f539e163]:
+                - generic [ref=f539e164]:
+                  - link "Producto Test Imagen 2 Electrónica" [ref=f539e165] [cursor=pointer]:
+                    - /url: /product/1b63fcb5-ca07-4e74-84ce-09c3e7cff8f0
+                    - generic [ref=f539e166]:
+                      - img "Producto Test Imagen 2" [ref=f539e167]
+                      - generic [ref=f539e168]: Electrónica
+                  - generic [ref=f539e169]:
+                    - link [ref=f539e170] [cursor=pointer]:
+                      - /url: /product/1b63fcb5-ca07-4e74-84ce-09c3e7cff8f0
+                      - heading "Producto Test Imagen 2" [level=3] [ref=f539e171]
+                    - paragraph [ref=f539e172]: Producto de prueba con imagen subida
+                    - generic [ref=f539e173]:
+                      - generic [ref=f539e174]: 19,99 €
+                      - button "Añadir Producto Test Imagen 2 al carrito" [ref=f539e175]: Añadir
+              - listitem [ref=f539e176]:
+                - generic [ref=f539e177]:
+                  - link "Hogar" [ref=f539e178] [cursor=pointer]:
+                    - /url: /product/e62f70c1-6e9b-4168-bb9a-46abba40f2fc
+                  - generic [ref=f539e184]:
+                    - link [ref=f539e185] [cursor=pointer]:
+                      - /url: /product/e62f70c1-6e9b-4168-bb9a-46abba40f2fc
+                      - heading "Michii" [level=3] [ref=f539e186]
+                    - generic [ref=f539e187]:
+                      - generic [ref=f539e188]: 0,05 €
+                      - button "Añadir Michii al carrito" [ref=f539e189]: Añadir
+              - listitem [ref=f539e190]:
+                - generic [ref=f539e191]:
+                  - link "Electrónica" [ref=f539e192] [cursor=pointer]:
+                    - /url: /product/bb8ba520-6749-4e16-804a-dc19d5bd16cf
+                  - generic [ref=f539e198]:
+                    - link [ref=f539e199] [cursor=pointer]:
+                      - /url: /product/bb8ba520-6749-4e16-804a-dc19d5bd16cf
+                      - heading "auriculares" [level=3] [ref=f539e200]
+                    - generic [ref=f539e201]:
+                      - generic [ref=f539e202]: 0,05 €
+                      - button "Añadir auriculares al carrito" [ref=f539e203]: Añadir
+              - listitem [ref=f539e204]:
+                - generic [ref=f539e205]:
+                  - link "Test Product Electrónica" [ref=f539e206] [cursor=pointer]:
+                    - /url: /product/27582966-7052-47c1-850b-04f19ff600f7
+                    - generic [ref=f539e207]:
+                      - img "Test Product" [ref=f539e208]
+                      - generic [ref=f539e209]: Electrónica
+                  - generic [ref=f539e210]:
+                    - link [ref=f539e211] [cursor=pointer]:
+                      - /url: /product/27582966-7052-47c1-850b-04f19ff600f7
+                      - heading "Test Product" [level=3] [ref=f539e212]
+                    - generic [ref=f539e213]:
+                      - generic [ref=f539e214]: 29,99 €
+                      - button "Añadir Test Product al carrito" [ref=f539e215]: Añadir
+          - generic [ref=f539e101]:
+            - generic [ref=f539e102]:
+              - generic [ref=f539e103]:
+                - heading "Producto" [level=3] [ref=f539e104]
+                - list [ref=f539e105]:
+                  - listitem [ref=f539e106]:
+                    - link "Catálogo" [ref=f539e107] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e108]:
+                    - link "Precios" [ref=f539e109] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e110]:
+                    - link "Características" [ref=f539e111] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e112]:
+                    - link "Integraciones" [ref=f539e113] [cursor=pointer]:
+                      - /url: /
+              - generic [ref=f539e114]:
+                - heading "Empresa" [level=3] [ref=f539e115]
+                - list [ref=f539e116]:
+                  - listitem [ref=f539e117]:
+                    - link "Sobre nosotros" [ref=f539e118] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e119]:
+                    - link "Blog" [ref=f539e120] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e121]:
+                    - link "Empleos" [ref=f539e122] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e123]:
+                    - link "Prensa" [ref=f539e124] [cursor=pointer]:
+                      - /url: /
+              - generic [ref=f539e125]:
+                - heading "Recursos" [level=3] [ref=f539e126]
+                - list [ref=f539e127]:
+                  - listitem [ref=f539e128]:
+                    - link "Documentación" [ref=f539e129] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e130]:
+                    - link "Ayuda" [ref=f539e131] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e132]:
+                    - link "Comunidad" [ref=f539e133] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e134]:
+                    - link "Estado del sistema" [ref=f539e135] [cursor=pointer]:
+                      - /url: /
+              - generic [ref=f539e136]:
+                - heading "Legal" [level=3] [ref=f539e137]
+                - list [ref=f539e138]:
+                  - listitem [ref=f539e139]:
+                    - link "Privacidad" [ref=f539e140] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e141]:
+                    - link "Términos" [ref=f539e142] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e143]:
+                    - link "Cookies" [ref=f539e144] [cursor=pointer]:
+                      - /url: /
+                  - listitem [ref=f539e145]:
+                    - link "Licencias" [ref=f539e146] [cursor=pointer]:
+                      - /url: /
+            - generic [ref=f539e147]:
+              - paragraph [ref=f539e148]: © 2026 E-Analytics Dashboard. Todos los derechos reservados.
+              - generic [ref=f539e149]:
+                - link "Twitter" [ref=f539e150] [cursor=pointer]:
+                  - /url: "#"
+                - link "GitHub" [ref=f539e153] [cursor=pointer]:
+                  - /url: "#"
+                - link "LinkedIn" [ref=f539e156] [cursor=pointer]:
+                  - /url: "#"
+      - contentinfo [ref=f539e159]:
+        - paragraph [ref=f539e161]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+    - generic "Notificaciones"
+  - dialog "Carrito" [ref=f539e220]:
+    - generic [ref=f539e222]:
+      - generic [ref=f539e223]:
+        - heading "Carrito" [level=2] [ref=f539e225]
+        - button "Cerrar panel lateral" [ref=f539e226]
+      - generic [ref=f539e230]:
+        - list [ref=f539e232]:
+          - listitem [ref=f539e233]:
+            - generic [ref=f539e235]:
+              - generic [ref=f539e236]:
+                - heading "Test Product" [level=4] [ref=f539e237]
+                - paragraph [ref=f539e238]: 29,99 €
+              - generic [ref=f539e239]:
+                - generic [ref=f539e240]:
+                  - button "Disminuir cantidad de Test Product" [ref=f539e241]
+                  - generic [ref=f539e243]: "1"
+                  - button "Aumentar cantidad de Test Product" [ref=f539e244]
+                - button "Eliminar Test Product del carrito" [ref=f539e247]
+        - generic [ref=f539e250]:
+          - generic [ref=f539e251]:
+            - generic [ref=f539e252]:
+              - term [ref=f539e253]: Subtotal (1 items)
+              - definition [ref=f539e254]: 29,99 €
+            - generic [ref=f539e255]:
+              - term [ref=f539e256]: Total
+              - definition [ref=f539e257]: 29,99 €
+          - generic [ref=f539e258]:
+            - button "Finalizar compra" [ref=f539e259]
+            - button "Seguir comprando" [ref=f539e260]
+          - paragraph [ref=f539e261]: Pago seguro con Stripe (modo prueba)
+  - dialog "Carrito" [ref=f539e262]:
+    - generic [ref=f539e264]:
+      - generic [ref=f539e265]:
+        - heading "Carrito de compra" [level=2] [ref=f539e267]
+        - button "Cerrar panel lateral" [ref=f539e268]
+      - generic [ref=f539e272]:
+        - list [ref=f539e274]:
+          - listitem [ref=f539e275]:
+            - generic [ref=f539e277]:
+              - generic [ref=f539e278]:
+                - heading "Test Product" [level=4] [ref=f539e279]
+                - paragraph [ref=f539e280]: 29,99 €
+              - generic [ref=f539e281]:
+                - generic [ref=f539e282]:
+                  - button "Disminuir cantidad de Test Product" [ref=f539e283]
+                  - generic [ref=f539e285]: "1"
+                  - button "Aumentar cantidad de Test Product" [ref=f539e286]
+                - button "Eliminar Test Product del carrito" [ref=f539e289]
+        - generic [ref=f539e292]:
+          - generic [ref=f539e293]:
+            - generic [ref=f539e294]:
+              - term [ref=f539e295]: Subtotal (1 items)
+              - definition [ref=f539e296]: 29,99 €
+            - generic [ref=f539e297]:
+              - term [ref=f539e298]: Total
+              - definition [ref=f539e299]: 29,99 €
+          - generic [ref=f539e300]:
+            - button "Finalizar compra" [active] [ref=f539e301]
+            - button "Seguir comprando" [ref=f539e302]
+          - paragraph [ref=f539e303]: Pago seguro con Stripe (modo prueba)

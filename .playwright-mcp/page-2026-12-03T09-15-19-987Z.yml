@@ -1,0 +1,148 @@
+- generic [ref=f657e2]:
+  - generic [ref=f657e3]:
+    - banner [ref=f657e4]:
+      - generic [ref=f657e6]:
+        - link "E-commerce Analytics" [ref=f657e7] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=f657e8]:
+          - link "Catálogo" [ref=f657e9] [cursor=pointer]:
+            - /url: /
+          - link "Carrito" [ref=f657e10] [cursor=pointer]:
+            - /url: /cart
+          - link "Login" [ref=f657e11] [cursor=pointer]:
+            - /url: /login
+    - main [ref=f657e12]:
+      - generic [ref=f657e13]:
+        - navigation "Navegación principal" [ref=f657e15]:
+          - generic [ref=f657e16]:
+            - generic [ref=f657e17]:
+              - link "Ir al inicio" [ref=f657e18] [cursor=pointer]:
+                - /url: /
+                - text: E-Analytics
+              - link "Inicio" [ref=f657e20] [cursor=pointer]:
+                - /url: /
+            - generic [ref=f657e21]:
+              - button "Carrito (0 items)" [ref=f657e22]
+              - generic [ref=f657e25]:
+                - generic [ref=f657e26]: customer@test.com
+                - button "Cerrar sesión" [ref=f657e27]
+        - main [ref=f657e28]:
+          - generic [ref=f657e29]:
+            - generic [ref=f657e30]:
+              - heading "¡Pago completado!" [level=1] [ref=f657e34]
+              - paragraph [ref=f657e35]: Tu pedido ha sido confirmado y está siendo procesado
+            - generic [ref=f657e36]:
+              - generic [ref=f657e37]:
+                - heading "Detalles del pedido" [level=2] [ref=f657e38]
+                - generic [ref=f657e41]:
+                  - generic [ref=f657e42]:
+                    - term [ref=f657e43]: Número de pedido
+                    - definition [ref=f657e44]: 979E3AF4
+                  - generic [ref=f657e45]:
+                    - term [ref=f657e46]: Fecha
+                    - definition [ref=f657e47]: 03/12/2026, 06:15
+                  - generic [ref=f657e48]:
+                    - term [ref=f657e49]: Email
+                    - definition [ref=f657e50]: customer@test.com
+                  - generic [ref=f657e51]:
+                    - term [ref=f657e52]: Estado
+                    - definition [ref=f657e53]: Pagado
+              - generic [ref=f657e54]:
+                - heading "Productos" [level=2] [ref=f657e55]
+                - list [ref=f657e58]:
+                  - listitem [ref=f657e59]:
+                    - generic [ref=f657e60]:
+                      - paragraph [ref=f657e61]: Producto Test Imagen 2
+                      - paragraph [ref=f657e62]: "Cantidad: 1"
+                    - paragraph [ref=f657e63]: 19,99 €
+              - generic [ref=f657e65]:
+                - generic [ref=f657e66]:
+                  - term [ref=f657e67]: Subtotal
+                  - definition [ref=f657e68]: 19,99 €
+                - generic [ref=f657e69]:
+                  - term [ref=f657e70]: Total
+                  - definition [ref=f657e71]: 19,99 €
+              - paragraph [ref=f657e72]:
+                - text: Se ha enviado una confirmación a
+                - strong [ref=f657e73]: customer@test.com
+            - generic [ref=f657e74]:
+              - link [ref=f657e75] [cursor=pointer]:
+                - /url: /
+                - button "Volver al inicio" [ref=f657e76]
+              - link [ref=f657e77] [cursor=pointer]:
+                - /url: /dashboard
+                - button "Ver en Dashboard" [ref=f657e78]
+        - generic [ref=f657e80]:
+          - generic [ref=f657e81]:
+            - generic [ref=f657e82]:
+              - heading "Producto" [level=3] [ref=f657e83]
+              - list [ref=f657e84]:
+                - listitem [ref=f657e85]:
+                  - link "Catálogo" [ref=f657e86] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f657e87]:
+                  - link "Precios" [ref=f657e88] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e89]:
+                  - link "Características" [ref=f657e90] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e91]:
+                  - link "Integraciones" [ref=f657e92] [cursor=pointer]:
+                    - /url: /checkout/success
+            - generic [ref=f657e93]:
+              - heading "Empresa" [level=3] [ref=f657e94]
+              - list [ref=f657e95]:
+                - listitem [ref=f657e96]:
+                  - link "Sobre nosotros" [ref=f657e97] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e98]:
+                  - link "Blog" [ref=f657e99] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e100]:
+                  - link "Empleos" [ref=f657e101] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e102]:
+                  - link "Prensa" [ref=f657e103] [cursor=pointer]:
+                    - /url: /checkout/success
+            - generic [ref=f657e104]:
+              - heading "Recursos" [level=3] [ref=f657e105]
+              - list [ref=f657e106]:
+                - listitem [ref=f657e107]:
+                  - link "Documentación" [ref=f657e108] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e109]:
+                  - link "Ayuda" [ref=f657e110] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e111]:
+                  - link "Comunidad" [ref=f657e112] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e113]:
+                  - link "Estado del sistema" [ref=f657e114] [cursor=pointer]:
+                    - /url: /checkout/success
+            - generic [ref=f657e115]:
+              - heading "Legal" [level=3] [ref=f657e116]
+              - list [ref=f657e117]:
+                - listitem [ref=f657e118]:
+                  - link "Privacidad" [ref=f657e119] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e120]:
+                  - link "Términos" [ref=f657e121] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e122]:
+                  - link "Cookies" [ref=f657e123] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f657e124]:
+                  - link "Licencias" [ref=f657e125] [cursor=pointer]:
+                    - /url: /checkout/success
+          - generic [ref=f657e126]:
+            - paragraph [ref=f657e127]: © 2026 E-Analytics Dashboard. Todos los derechos reservados.
+            - generic [ref=f657e128]:
+              - link "Twitter" [ref=f657e129] [cursor=pointer]:
+                - /url: "#"
+              - link "GitHub" [ref=f657e132] [cursor=pointer]:
+                - /url: "#"
+              - link "LinkedIn" [ref=f657e135] [cursor=pointer]:
+                - /url: "#"
+    - contentinfo [ref=f657e138]:
+      - paragraph [ref=f657e140]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones"

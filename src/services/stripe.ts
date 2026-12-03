@@ -24,7 +24,7 @@ export async function redirectToCheckout(sessionId: string, checkoutUrl?: string
       }
       // Optionally verify it's a valid checkout session path
       // Stripe Checkout URLs can have paths like /pay/, /session/, /g/pay/, etc.
-      if (!url.pathname.includes('/pay/') && !url.pathname.includes('/session/')) {
+      if (!url.pathname.includes('/pay/') && !url.pathname.includes('/session/') && !url.pathname.includes('/g/pay/')) {
         throw new Error('Invalid checkout URL path');
       }
     } catch {
@@ -69,13 +69,20 @@ export interface CheckoutSessionResponse {
 export interface StripeCheckoutSession {
   id: string;
   customer_email: string;
-  line_items: Array<{
+  line_items?: Array<{
     price_data: {
       unit_amount: number;
       currency: string;
       product_data: { name: string; images?: string[] };
     };
     quantity: number;
+  }>;
+  items?: Array<{
+    product_id: string;
+    name: string;
+    price_cents: number;
+    quantity: number;
+    image?: string;
   }>;
   amount_total: number;
   amount_subtotal: number;

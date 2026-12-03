@@ -1,0 +1,137 @@
+- generic [ref=f426e2]:
+  - generic [ref=f426e3]:
+    - banner [ref=f426e4]:
+      - generic [ref=f426e6]:
+        - link "E-commerce Analytics" [ref=f426e7] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=f426e8]:
+          - link "Catálogo" [ref=f426e9] [cursor=pointer]:
+            - /url: /
+          - link "Carrito 1" [ref=f426e10] [cursor=pointer]:
+            - /url: /cart
+            - text: Carrito
+            - generic [ref=f426e11]: "1"
+          - link "Login" [ref=f426e12] [cursor=pointer]:
+            - /url: /login
+    - main [ref=f426e13]:
+      - generic [ref=f426e14]:
+        - navigation "Navegación principal" [ref=f426e16]:
+          - generic [ref=f426e17]:
+            - generic [ref=f426e18]:
+              - link "Ir al inicio" [ref=f426e19] [cursor=pointer]:
+                - /url: /
+                - text: E-Analytics
+              - link "Inicio" [ref=f426e21] [cursor=pointer]:
+                - /url: /
+            - generic [ref=f426e22]:
+              - button "Carrito (1 items)" [ref=f426e23]:
+                - generic [ref=f426e26]: "1"
+              - generic [ref=f426e27]:
+                - generic [ref=f426e28]: customer@test.com
+                - button "Cerrar sesión" [ref=f426e29]
+        - main [ref=f426e30]:
+          - generic [ref=f426e31]:
+            - heading "Catálogo de Productos" [level=1] [ref=f426e32]
+            - paragraph [ref=f426e33]: Explora nuestra selección de productos. Usa los filtros para encontrar exactamente lo que buscas.
+          - generic [ref=f426e34]:
+            - heading "Filtros" [level=2] [ref=f426e36]
+            - generic [ref=f426e37]:
+              - generic [ref=f426e39]:
+                - generic [ref=f426e40]: Buscar
+                - textbox "Buscar productos" [ref=f426e41]:
+                  - /placeholder: Nombre del producto...
+              - generic [ref=f426e43]:
+                - generic [ref=f426e44]: Categoría
+                - combobox "Categoría" [ref=f426e45]:
+                  - option "Todas las categorías" [disabled] [selected]
+                  - option "Todas"
+              - generic [ref=f426e47]:
+                - generic [ref=f426e48]:
+                  - generic [ref=f426e49]: Rango de precio (€)
+                  - generic [ref=f426e50]: 0 - 100000
+                - slider "Rango de precio (€)" [ref=f426e51] [cursor=pointer]: "50000"
+                - generic [ref=f426e52]:
+                  - generic [ref=f426e53]: "0"
+                  - generic [ref=f426e54]: "100000"
+              - generic [ref=f426e56]:
+                - generic [ref=f426e57]: Ordenar por
+                - combobox "Ordenar por" [ref=f426e58]:
+                  - option "Más recientes" [selected]
+                  - option "Nombre (A-Z)"
+                  - 'option "Precio: menor a mayor"'
+                  - option "Actualizados recientemente"
+          - status "Cargando productos" [ref=f426e59]
+        - generic [ref=f426e101]:
+          - generic [ref=f426e102]:
+            - generic [ref=f426e103]:
+              - heading "Producto" [level=3] [ref=f426e104]
+              - list [ref=f426e105]:
+                - listitem [ref=f426e106]:
+                  - link "Catálogo" [ref=f426e107] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e108]:
+                  - link "Precios" [ref=f426e109] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e110]:
+                  - link "Características" [ref=f426e111] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e112]:
+                  - link "Integraciones" [ref=f426e113] [cursor=pointer]:
+                    - /url: /
+            - generic [ref=f426e114]:
+              - heading "Empresa" [level=3] [ref=f426e115]
+              - list [ref=f426e116]:
+                - listitem [ref=f426e117]:
+                  - link "Sobre nosotros" [ref=f426e118] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e119]:
+                  - link "Blog" [ref=f426e120] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e121]:
+                  - link "Empleos" [ref=f426e122] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e123]:
+                  - link "Prensa" [ref=f426e124] [cursor=pointer]:
+                    - /url: /
+            - generic [ref=f426e125]:
+              - heading "Recursos" [level=3] [ref=f426e126]
+              - list [ref=f426e127]:
+                - listitem [ref=f426e128]:
+                  - link "Documentación" [ref=f426e129] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e130]:
+                  - link "Ayuda" [ref=f426e131] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e132]:
+                  - link "Comunidad" [ref=f426e133] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e134]:
+                  - link "Estado del sistema" [ref=f426e135] [cursor=pointer]:
+                    - /url: /
+            - generic [ref=f426e136]:
+              - heading "Legal" [level=3] [ref=f426e137]
+              - list [ref=f426e138]:
+                - listitem [ref=f426e139]:
+                  - link "Privacidad" [ref=f426e140] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e141]:
+                  - link "Términos" [ref=f426e142] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e143]:
+                  - link "Cookies" [ref=f426e144] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f426e145]:
+                  - link "Licencias" [ref=f426e146] [cursor=pointer]:
+                    - /url: /
+          - generic [ref=f426e147]:
+            - paragraph [ref=f426e148]: © 2026 E-Analytics Dashboard. Todos los derechos reservados.
+            - generic [ref=f426e149]:
+              - link "Twitter" [ref=f426e150] [cursor=pointer]:
+                - /url: "#"
+              - link "GitHub" [ref=f426e153] [cursor=pointer]:
+                - /url: "#"
+              - link "LinkedIn" [ref=f426e156] [cursor=pointer]:
+                - /url: "#"
+    - contentinfo [ref=f426e159]:
+      - paragraph [ref=f426e161]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones"
