@@ -94,6 +94,7 @@ export const ordersApi = {
         .from('orders')
         .select('*')
         .eq('stripe_session_id', session.id)
+        .eq('merchant_id', user.id)
         .single();
 
       if (!fetchError && existingOrder) {
