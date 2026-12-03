@@ -219,23 +219,6 @@ serve(async (req) => {
     // Validate items against database - fetch products, verify ownership, use DB price/stock
     const productIds = (items as CartItem[]).map((item) => item.product_id);
     console.log('Querying products with service role:', { productIds, merchantId });
-    // Test simple query first
-    const { data: testProducts, error: testError } = await supabase
-      .from('products')
-      .select('id, name')
-      .limit(1);
-    console.log('Test query result:', { testProducts, testError });
-    if (testError) {
-      return new Response(JSON.stringify({
-        error: 'Test query failed',
-        details: testError.message,
-        code: testError.code,
-        hint: testError.hint
-      }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
 
     const { data: products, error: productsError } = await supabase
       .from('products')
@@ -244,16 +227,11 @@ serve(async (req) => {
       .eq('merchant_id', merchantId)
       .eq('active', true);
 
-    console.log('Products validation:', { productIds, found: products?.length || 0, error: productsError?.message, productsErrorCode: productsError?.code, productsErrorDetails: productsError?.details, productsErrorHint: productsError?.hint });
+    console.log('Products validation:', { productIds, found: products?.length || 0, error: productsError?.message });
 
     if (productsError) {
-      console.error('Products query error:', productsError.message, productsError);
-      return new Response(JSON.stringify({
-        error: 'Server error validating products',
-        details: productsError.message,
-        code: productsError.code,
-        hint: productsError.hint
-      }), {
+      console.error('Products query error:', productsError);
+      return new Response(JSON.stringify({ error: 'Internal server error' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
