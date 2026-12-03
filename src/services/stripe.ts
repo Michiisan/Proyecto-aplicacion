@@ -95,18 +95,8 @@ export async function createCheckoutSession(
   input: CreateCheckoutInput
 ): Promise<CheckoutSessionResponse> {
   const supabaseClient = getSupabase();
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  const accessToken = session?.access_token;
-
-  if (!accessToken) {
-    throw new Error('No authentication token available');
-  }
-
   const { data, error } = await supabaseClient.functions.invoke('create-checkout', {
     body: input,
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
   });
 
   if (error) {
