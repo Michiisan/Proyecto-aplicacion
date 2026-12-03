@@ -1,0 +1,80 @@
+- generic [ref=f868e2]:
+  - generic [ref=f868e3]:
+    - complementary [ref=f868e4]:
+      - generic [ref=f868e5]:
+        - heading "Admin Panel" [level=1] [ref=f868e7]
+        - navigation [ref=f868e8]:
+          - link "Productos" [ref=f868e9] [cursor=pointer]:
+            - /url: /admin/products
+          - link "Órdenes" [ref=f868e10] [cursor=pointer]:
+            - /url: /admin/orders
+          - link "Dashboard" [ref=f868e11] [cursor=pointer]:
+            - /url: /admin/dashboard
+        - generic [ref=f868e12]:
+          - generic [ref=f868e14]:
+            - paragraph [ref=f868e15]: merchant@test.com
+            - paragraph [ref=f868e16]: authenticated
+          - button "Cerrar sesión" [ref=f868e17]
+    - generic [ref=f868e18]:
+      - banner [ref=f868e19]:
+        - heading "Panel de Administración" [level=2] [ref=f868e21]
+      - main [ref=f868e22]:
+        - generic [ref=f868e23]:
+          - generic [ref=f868e25]:
+            - heading "Órdenes" [level=1] [ref=f868e26]
+            - paragraph [ref=f868e27]: Gestiona las órdenes de tu tienda
+          - generic [ref=f868e29]:
+            - generic [ref=f868e31]:
+              - generic [ref=f868e32]: Buscar por email
+              - textbox "Buscar por email" [ref=f868e33]:
+                - /placeholder: cliente@ejemplo.com
+            - generic [ref=f868e35]:
+              - generic [ref=f868e36]: Estado
+              - combobox "Estado" [ref=f868e37]:
+                - option "Todos los estados" [disabled] [selected]
+                - option "Todos los estados"
+                - option "Pendiente"
+                - option "Procesando"
+                - option "Enviado"
+                - option "Entregado"
+                - option "Cancelado"
+            - generic [ref=f868e38]:
+              - generic [ref=f868e39]:
+                - generic [ref=f868e40]: Desde
+                - textbox "Desde" [ref=f868e41]
+              - generic [ref=f868e42]:
+                - generic [ref=f868e43]: Hasta
+                - textbox "Hasta" [ref=f868e44]
+          - table [ref=f868e47]:
+            - rowgroup [ref=f868e48]:
+              - row [ref=f868e49]:
+                - columnheader "ID" [ref=f868e50] [cursor=pointer]
+                - columnheader "Cliente" [ref=f868e52] [cursor=pointer]
+                - columnheader "Total" [ref=f868e54] [cursor=pointer]
+                - columnheader "Estado" [ref=f868e56] [cursor=pointer]
+                - columnheader "Fecha ↓" [ref=f868e58] [cursor=pointer]
+                - columnheader "Acciones" [ref=f868e60] [cursor=pointer]
+            - rowgroup [ref=f868e62]:
+              - row [ref=f868e63]:
+                - cell "15cef34a..." [ref=f868e64]
+                - cell "merchant@test.com" [ref=f868e66]
+                - cell "19,99 €" [ref=f868e67]
+                - cell "Procesando" [ref=f868e68]
+                - cell "03/12/2026, 11:14" [ref=f868e70]
+                - cell [ref=f868e71]:
+                  - generic [ref=f868e72]:
+                    - button "Ver" [ref=f868e73]
+                    - combobox [ref=f868e74]:
+                      - option "Cambiar estado" [disabled] [selected]
+                      - option "Enviado"
+                      - option "Cancelado"
+              - row [ref=f868e75]:
+                - cell "b8bb995e..." [ref=f868e76]
+                - cell "customer@example.com" [ref=f868e78]
+                - cell "29,99 €" [ref=f868e79]
+                - cell [ref=f868e80]
+                - cell "03/12/2026, 04:13" [ref=f868e82]
+                - cell [ref=f868e83]:
+                  - button "Ver" [ref=f868e85]
+          - paragraph [ref=f868e87]: Mostrando 1 a 2 de 2 órdenes
+  - generic "Notificaciones"

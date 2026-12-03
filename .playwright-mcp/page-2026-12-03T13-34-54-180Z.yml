@@ -1,0 +1,46 @@
+- generic [ref=f745e1]:
+  - link "Skip to content":
+    - /url: "#geist-skip-nav"
+  - generic [ref=f745e3]:
+    - banner [ref=f745e4]:
+      - link "Vercel logo":
+        - /url: /home
+        - button [ref=f745e5] [cursor=pointer]:
+          - img "Vercel Logo" [ref=f745e6]
+      - navigation [ref=f745e8]:
+        - navigation [ref=f745e9]:
+          - link [ref=f745e10] [cursor=pointer]:
+            - /url: /signup?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Fecommerce-analytics-dashboard-hu6uhbgdl-michiisan.vercel.app%252Fcart%26nonce%3De0926f4db77b4df037062d878be239a84a5826798256a235684a2550329e150c
+            - paragraph [ref=f745e12]: Sign Up
+    - main [ref=f745e13]:
+      - generic [ref=f745e15]:
+        - heading "Log in to Vercel" [level=1] [ref=f745e18]
+        - generic [ref=f745e19]:
+          - generic [ref=f745e20]:
+            - textbox "Email Address" [ref=f745e23]
+            - button "Continue with Email" [ref=f745e26] [cursor=pointer]
+          - generic [ref=f745e29]:
+            - button "Continue with Google" [ref=f745e30] [cursor=pointer]:
+              - generic [ref=f745e34]:
+                - generic [ref=f745e35]: Continue with
+                - text: Google
+            - button "Continue with GitHub" [ref=f745e36] [cursor=pointer]:
+              - generic [ref=f745e40]:
+                - generic [ref=f745e41]: Continue with
+                - text: GitHub
+            - button "Continue with ChatGPT" [ref=f745e42] [cursor=pointer]:
+              - generic [ref=f745e46]:
+                - generic [ref=f745e47]: Continue with
+                - text: ChatGPT
+            - button "Continue with SAML SSO" [ref=f745e49] [cursor=pointer]
+            - button "Continue with Passkey" [ref=f745e54] [cursor=pointer]
+            - button "Show other options" [ref=f745e59] [cursor=pointer]
+        - paragraph [ref=f745e62]:
+          - text: Don't have an account?
+          - link "Sign Up" [ref=f745e63] [cursor=pointer]:
+            - /url: /signup?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Fecommerce-analytics-dashboard-hu6uhbgdl-michiisan.vercel.app%252Fcart%26nonce%3De0926f4db77b4df037062d878be239a84a5826798256a235684a2550329e150c
+      - generic [ref=f745e66]:
+        - link "Terms" [ref=f745e67] [cursor=pointer]:
+          - /url: /legal/terms
+        - link "Privacy Policy" [ref=f745e68] [cursor=pointer]:
+          - /url: /legal/privacy-notice

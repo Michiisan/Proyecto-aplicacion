@@ -26,6 +26,10 @@ export const useCartStore = create<CartState>()(
 
         addItem: item =>
           set(state => {
+            // Prevent adding items from different merchants
+            if (state.items.length > 0 && state.items[0].merchant_id !== item.merchant_id) {
+              throw new Error('No se pueden mezclar productos de diferentes vendedores. Vacía el carrito primero.');
+            }
             const existing = state.items.find(i => i.product_id === item.product_id);
             if (existing) {
               return {

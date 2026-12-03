@@ -1,0 +1,34 @@
+- generic [ref=f929e2]:
+  - generic [ref=f929e6]:
+    - banner [ref=f929e7]:
+      - link "E-commerce Analytics" [ref=f929e10] [cursor=pointer]:
+        - /url: /
+    - main [ref=f929e15]:
+      - generic [ref=f929e168]:
+        - generic [ref=f929e169]:
+          - link "E-Analytics" [ref=f929e170] [cursor=pointer]:
+            - /url: /
+          - heading "Iniciar sesión" [level=2] [ref=f929e171]
+          - paragraph [ref=f929e172]:
+            - text: ¿No tienes cuenta?
+            - link "Regístrate" [ref=f929e173] [cursor=pointer]:
+              - /url: /register
+        - generic [ref=f929e174]:
+          - generic [ref=f929e175]:
+            - generic [ref=f929e176]:
+              - generic [ref=f929e177]: Correo electrónico
+              - textbox "Correo electrónico" [ref=f929e178]: customer@test.com
+            - generic [ref=f929e179]:
+              - generic [ref=f929e180]:
+                - generic [ref=f929e181]: Contraseña
+                - textbox "Contraseña" [ref=f929e182]: password123
+              - link "¿Olvidaste tu contraseña?" [ref=f929e183] [cursor=pointer]:
+                - /url: /forgot-password
+            - generic [ref=f929e186]:
+              - checkbox "Recordarme" [ref=f929e188]
+              - generic [ref=f929e189]: Recordarme
+          - button "Iniciar sesión" [ref=f929e190]
+        - paragraph [ref=f929e191]: "Demo: usa cualquier email/contraseña (mín. 8 chars) para probar"
+    - contentinfo [ref=f929e159]:
+      - paragraph [ref=f929e161]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones"

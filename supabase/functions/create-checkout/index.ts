@@ -4,6 +4,8 @@ import Stripe from 'https://esm.sh/stripe@14.18.0';
 
 // Allowed origins for CORS
 const ALLOWED_ORIGINS = [
+  'https://ecommerce-analytics-dashboard-michiisan.vercel.app',
+  'https://ecommerce-analytics-dashboard-git-master-michiisan.vercel.app',
   'https://proyecto-aplicacion-five.vercel.app',
   'https://aplicacion-wine.vercel.app',
   'http://localhost:5173',
@@ -15,6 +17,8 @@ const ALLOWED_IMAGE_HOSTS = ['vnsrszrtfonvzfrzswpf.supabase.co'];
 
 // Allowed redirect hosts for success/cancel URLs (prevent open redirect)
 const ALLOWED_REDIRECT_HOSTS = [
+  'ecommerce-analytics-dashboard-michiisan.vercel.app',
+  'ecommerce-analytics-dashboard-git-master-michiisan.vercel.app',
   'proyecto-aplicacion-five.vercel.app',
   'aplicacion-wine.vercel.app',
   'localhost:5173',
@@ -239,24 +243,43 @@ serve(async (req) => {
       });
     }
 
-    if (!products || products.length !== items.length) {
-      return new Response(JSON.stringify({ error: 'Some products not found or not available' }), {
+    const productMap = new Map((products || []).map((p) => [p.id, p]));
+
+    // Filter items to only include available products
+    const validItems: CartItem[] = [];
+    const unavailableProducts: string[] = [];
+
+    for (const item of items as CartItem[]) {
+      const product = productMap.get(item.product_id);
+      if (!product) {
+        unavailableProducts.push(item.product_id);
+        continue;
+      }
+      if (item.quantity > product.stock) {
+        unavailableProducts.push(item.product_id);
+        continue;
+      }
+      validItems.push(item);
+    }
+
+    if (validItems.length === 0) {
+      return new Response(JSON.stringify({
+        error: 'No valid products available for checkout',
+        unavailableProducts
+      }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    const productMap = new Map(products.map((p) => [p.id, p]));
+    // Log warning if some products were filtered out
+    if (unavailableProducts.length > 0) {
+      console.warn('Some products unavailable, filtered out:', { unavailableProducts, validCount: validItems.length });
+    }
 
     // Build validated line items using DB data
-    const lineItems = (items as CartItem[]).map((item) => {
-      const product = productMap.get(item.product_id);
-      if (!product) {
-        throw new Error(`Product ${item.product_id} not found or not yours`);
-      }
-      if (item.quantity > product.stock) {
-        throw new Error(`Insufficient stock for ${product.name}`);
-      }
+    const lineItems = validItems.map((item) => {
+      const product = productMap.get(item.product_id)!;
 
       // Use validated image URL from database
       const validImage = product.images?.[0] ? validateImageUrl(product.images[0]) : null;
@@ -284,7 +307,7 @@ serve(async (req) => {
       customer_email: customerEmail,
       metadata: {
         merchant_id: merchantId,
-        items: JSON.stringify(items),
+        items: JSON.stringify(validItems),
         customer_email: customerEmail,
       },
     });

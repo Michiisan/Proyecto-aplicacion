@@ -89,6 +89,23 @@ export const ordersApi = {
       } = await getSupabase().auth.getUser();
       if (!user) throw new Error('Unauthorized');
 
+      // First, check if order already exists (created by webhook)
+      const { data: existingOrder, error: fetchError } = await getSupabase()
+        .from('orders')
+        .select('*')
+        .eq('stripe_session_id', session.id)
+        .single();
+
+      if (!fetchError && existingOrder) {
+        // Order already exists (created by webhook), return it
+        return mapOrderRow(existingOrder);
+      }
+
+      // If not found (PGRST116 = no rows), create it as fallback
+      if (fetchError && fetchError.code !== 'PGRST116') {
+        throw handleApiError(fetchError);
+      }
+
       // Use session.items from verify-checkout (already transformed) or fallback to line_items
       const sourceItems = session.items || session.line_items || [];
 

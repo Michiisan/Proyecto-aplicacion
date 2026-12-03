@@ -1,0 +1,127 @@
+- generic [active] [ref=f932e1]:
+  - generic [ref=f932e2]:
+    - generic [ref=f932e6]:
+      - complementary [ref=f932e7]:
+        - generic [ref=f932e8]:
+          - heading "Admin Panel" [level=1] [ref=f932e10]
+          - navigation [ref=f932e11]:
+            - link "Productos" [ref=f932e12] [cursor=pointer]:
+              - /url: /admin/products
+            - link "Órdenes" [ref=f932e13] [cursor=pointer]:
+              - /url: /admin/orders
+            - link "Dashboard" [ref=f932e14] [cursor=pointer]:
+              - /url: /admin/dashboard
+          - generic [ref=f932e15]:
+            - generic [ref=f932e17]:
+              - paragraph [ref=f932e18]: merchant@test.com
+              - paragraph [ref=f932e19]: authenticated
+            - button "Cerrar sesión" [ref=f932e20]
+      - generic [ref=f932e21]:
+        - banner [ref=f932e22]:
+          - heading "Panel de Administración" [level=2] [ref=f932e24]
+        - main [ref=f932e25]:
+          - generic [ref=f932e26]:
+            - generic [ref=f932e28]:
+              - heading "Órdenes" [level=1] [ref=f932e29]
+              - paragraph [ref=f932e30]: Gestiona las órdenes de tu tienda
+            - generic [ref=f932e32]:
+              - generic [ref=f932e34]:
+                - generic [ref=f932e35]: Buscar por email
+                - textbox "Buscar por email" [ref=f932e36]:
+                  - /placeholder: cliente@ejemplo.com
+              - generic [ref=f932e38]:
+                - generic [ref=f932e39]: Estado
+                - combobox "Estado" [ref=f932e40]:
+                  - option "Todos los estados" [disabled] [selected]
+                  - option "Todos los estados"
+                  - option "Pendiente"
+                  - option "Procesando"
+                  - option "Enviado"
+                  - option "Entregado"
+                  - option "Cancelado"
+              - generic [ref=f932e41]:
+                - generic [ref=f932e42]:
+                  - generic [ref=f932e43]: Desde
+                  - textbox "Desde" [ref=f932e44]
+                - generic [ref=f932e45]:
+                  - generic [ref=f932e46]: Hasta
+                  - textbox "Hasta" [ref=f932e47]
+            - table [ref=f932e50]:
+              - rowgroup [ref=f932e51]:
+                - row [ref=f932e52]:
+                  - columnheader "ID" [ref=f932e53] [cursor=pointer]
+                  - columnheader "Cliente" [ref=f932e55] [cursor=pointer]
+                  - columnheader "Total" [ref=f932e57] [cursor=pointer]
+                  - columnheader "Estado" [ref=f932e59] [cursor=pointer]
+                  - columnheader "Fecha ↓" [ref=f932e61] [cursor=pointer]
+                  - columnheader "Acciones" [ref=f932e63] [cursor=pointer]
+              - rowgroup [ref=f932e65]:
+                - row [ref=f932e66]:
+                  - cell "15cef34a..." [ref=f932e67]
+                  - cell "merchant@test.com" [ref=f932e69]
+                  - cell "19,99 €" [ref=f932e70]
+                  - cell "Procesando" [ref=f932e71]
+                  - cell "03/12/2026, 11:14" [ref=f932e73]
+                  - cell [ref=f932e74]:
+                    - generic [ref=f932e165]:
+                      - button "Ver" [ref=f932e166]
+                      - combobox [ref=f932e167]:
+                        - option "Cambiar estado" [disabled] [selected]
+                        - option "Enviado"
+                        - option "Cancelado"
+                - row [ref=f932e78]:
+                  - cell "b8bb995e..." [ref=f932e79]
+                  - cell "customer@example.com" [ref=f932e81]
+                  - cell "29,99 €" [ref=f932e82]
+                  - cell [ref=f932e83]
+                  - cell "03/12/2026, 04:13" [ref=f932e85]
+                  - cell [ref=f932e86]:
+                    - button "Ver" [ref=f932e171]
+            - paragraph [ref=f932e90]: Mostrando 1 a 2 de 2 órdenes
+    - generic "Notificaciones"
+  - dialog [ref=f932e172]:
+    - generic [ref=f932e176]:
+      - 'heading "Detalles de la orden #15cef34a" [level=2] [ref=f932e178]'
+      - generic [ref=f932e179]:
+        - generic [ref=f932e180]:
+          - generic [ref=f932e181]:
+            - paragraph [ref=f932e182]: ID de la orden
+            - paragraph [ref=f932e183]: 15cef34a-2cb1-41d3-b647-a84f21e948ba
+          - generic [ref=f932e184]:
+            - paragraph [ref=f932e185]: Cliente
+            - paragraph [ref=f932e186]: merchant@test.com
+          - generic [ref=f932e187]:
+            - paragraph [ref=f932e188]: Estado
+            - generic [ref=f932e189]: Procesando
+          - generic [ref=f932e190]:
+            - paragraph [ref=f932e191]: Fecha
+            - paragraph [ref=f932e192]: 03/12/2026, 11:14
+          - generic [ref=f932e193]:
+            - paragraph [ref=f932e194]: Stripe Session
+            - paragraph [ref=f932e195]: cs_test_a0M8LKyHr0en...
+          - generic [ref=f932e196]:
+            - paragraph [ref=f932e197]: Última actualización
+            - paragraph [ref=f932e198]: 03/12/2026, 11:14
+        - generic [ref=f932e199]:
+          - heading "Productos" [level=3] [ref=f932e200]
+          - table [ref=f932e202]:
+            - rowgroup [ref=f932e203]:
+              - row [ref=f932e204]:
+                - columnheader "Producto" [ref=f932e205]
+                - columnheader "Precio unit." [ref=f932e206]
+                - columnheader "Cantidad" [ref=f932e207]
+                - columnheader "Subtotal" [ref=f932e208]
+            - rowgroup [ref=f932e209]:
+              - row [ref=f932e210]:
+                - cell "Producto Test Imagen 2" [ref=f932e211]
+                - cell "19,99 €" [ref=f932e214]
+                - cell "1" [ref=f932e215]
+                - cell "19,99 €" [ref=f932e216]
+        - generic [ref=f932e217]:
+          - generic [ref=f932e218]:
+            - generic [ref=f932e219]: Subtotal
+            - generic [ref=f932e220]: 19,99 €
+          - generic [ref=f932e221]:
+            - generic [ref=f932e222]: Total
+            - generic [ref=f932e223]: 19,99 €
+        - button "Cerrar" [ref=f932e225]

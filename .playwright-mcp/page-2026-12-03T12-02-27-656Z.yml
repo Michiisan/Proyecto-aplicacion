@@ -1,0 +1,191 @@
+- generic [ref=f718e2]:
+  - generic [ref=f718e14]:
+    - banner [ref=f718e15]:
+      - generic [ref=f718e17]:
+        - link "E-commerce Analytics" [ref=f718e18] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=f718e19]:
+          - link "Catálogo" [ref=f718e20] [cursor=pointer]:
+            - /url: /
+          - link "Carrito 6" [ref=f718e21] [cursor=pointer]:
+            - /url: /cart
+            - text: Carrito
+            - generic [ref=f718e22]: "6"
+          - link "Login" [ref=f718e23] [cursor=pointer]:
+            - /url: /login
+    - main [ref=f718e24]:
+      - generic [ref=f718e25]:
+        - navigation "Navegación principal" [ref=f718e27]:
+          - generic [ref=f718e28]:
+            - generic [ref=f718e29]:
+              - link "Ir al inicio" [ref=f718e30] [cursor=pointer]:
+                - /url: /
+                - text: E-Analytics
+              - link "Inicio" [ref=f718e32] [cursor=pointer]:
+                - /url: /
+            - generic [ref=f718e186]:
+              - link [ref=f718e187] [cursor=pointer]:
+                - /url: /login
+                - button "Iniciar sesión" [ref=f718e188]
+              - link [ref=f718e189] [cursor=pointer]:
+                - /url: /register
+                - button "Registrarse" [ref=f718e190]
+        - main [ref=f718e41]:
+          - generic [ref=f718e42]:
+            - heading "Catálogo de Productos" [level=1] [ref=f718e43]
+            - paragraph [ref=f718e44]: Explora nuestra selección de productos. Usa los filtros para encontrar exactamente lo que buscas.
+          - generic [ref=f718e45]:
+            - heading "Filtros" [level=2] [ref=f718e47]
+            - generic [ref=f718e48]:
+              - generic [ref=f718e50]:
+                - generic [ref=f718e51]: Buscar
+                - textbox "Buscar productos" [ref=f718e52]:
+                  - /placeholder: Nombre del producto...
+              - generic [ref=f718e54]:
+                - generic [ref=f718e55]: Categoría
+                - combobox "Categoría" [ref=f718e56]:
+                  - option "Todas las categorías" [disabled] [selected]
+                  - option "Todas"
+                  - option "Electrónica"
+                  - option "Hogar"
+              - generic [ref=f718e58]:
+                - generic [ref=f718e59]:
+                  - generic [ref=f718e60]: Rango de precio (€)
+                  - generic [ref=f718e61]: 0 - 100000
+                - slider "Rango de precio (€)" [ref=f718e62] [cursor=pointer]: "50000"
+                - generic [ref=f718e63]:
+                  - generic [ref=f718e64]: "0"
+                  - generic [ref=f718e65]: "100000"
+              - generic [ref=f718e67]:
+                - generic [ref=f718e68]: Ordenar por
+                - combobox "Ordenar por" [ref=f718e69]:
+                  - option "Más recientes" [selected]
+                  - option "Nombre (A-Z)"
+                  - 'option "Precio: menor a mayor"'
+                  - option "Actualizados recientemente"
+          - list [ref=f718e70]:
+            - listitem [ref=f718e71]:
+              - generic [ref=f718e72]:
+                - link "Producto Test Imagen 2 Electrónica" [ref=f718e73] [cursor=pointer]:
+                  - /url: /product/1b63fcb5-ca07-4e74-84ce-09c3e7cff8f0
+                  - generic [ref=f718e74]:
+                    - img "Producto Test Imagen 2" [ref=f718e75]
+                    - generic [ref=f718e76]: Electrónica
+                - generic [ref=f718e77]:
+                  - link [ref=f718e78] [cursor=pointer]:
+                    - /url: /product/1b63fcb5-ca07-4e74-84ce-09c3e7cff8f0
+                    - heading "Producto Test Imagen 2" [level=3] [ref=f718e79]
+                  - paragraph [ref=f718e80]: Producto de prueba con imagen subida
+                  - generic [ref=f718e81]:
+                    - generic [ref=f718e82]: 19,99 €
+                    - button "Añadir Producto Test Imagen 2 al carrito" [ref=f718e83]: Añadir
+            - listitem [ref=f718e84]:
+              - generic [ref=f718e85]:
+                - link "Hogar" [ref=f718e86] [cursor=pointer]:
+                  - /url: /product/e62f70c1-6e9b-4168-bb9a-46abba40f2fc
+                - generic [ref=f718e92]:
+                  - link [ref=f718e93] [cursor=pointer]:
+                    - /url: /product/e62f70c1-6e9b-4168-bb9a-46abba40f2fc
+                    - heading "Michii" [level=3] [ref=f718e94]
+                  - generic [ref=f718e95]:
+                    - generic [ref=f718e96]: 0,05 €
+                    - button "Añadir Michii al carrito" [ref=f718e97]: Añadir
+            - listitem [ref=f718e98]:
+              - generic [ref=f718e99]:
+                - link "Electrónica" [ref=f718e100] [cursor=pointer]:
+                  - /url: /product/bb8ba520-6749-4e16-804a-dc19d5bd16cf
+                - generic [ref=f718e106]:
+                  - link [ref=f718e107] [cursor=pointer]:
+                    - /url: /product/bb8ba520-6749-4e16-804a-dc19d5bd16cf
+                    - heading "auriculares" [level=3] [ref=f718e108]
+                  - generic [ref=f718e109]:
+                    - generic [ref=f718e110]: 0,05 €
+                    - button "Añadir auriculares al carrito" [ref=f718e111]: Añadir
+            - listitem [ref=f718e112]:
+              - generic [ref=f718e113]:
+                - link "Test Product Electrónica" [ref=f718e114] [cursor=pointer]:
+                  - /url: /product/27582966-7052-47c1-850b-04f19ff600f7
+                  - generic [ref=f718e115]:
+                    - img "Test Product" [ref=f718e116]
+                    - generic [ref=f718e117]: Electrónica
+                - generic [ref=f718e118]:
+                  - link [ref=f718e119] [cursor=pointer]:
+                    - /url: /product/27582966-7052-47c1-850b-04f19ff600f7
+                    - heading "Test Product" [level=3] [ref=f718e120]
+                  - generic [ref=f718e121]:
+                    - generic [ref=f718e122]: 29,99 €
+                    - button "Añadir Test Product al carrito" [ref=f718e123]: Añadir
+        - generic [ref=f718e125]:
+          - generic [ref=f718e126]:
+            - generic [ref=f718e127]:
+              - heading "Producto" [level=3] [ref=f718e128]
+              - list [ref=f718e129]:
+                - listitem [ref=f718e130]:
+                  - link "Catálogo" [ref=f718e131] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e132]:
+                  - link "Precios" [ref=f718e133] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e134]:
+                  - link "Características" [ref=f718e135] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e136]:
+                  - link "Integraciones" [ref=f718e137] [cursor=pointer]:
+                    - /url: /
+            - generic [ref=f718e138]:
+              - heading "Empresa" [level=3] [ref=f718e139]
+              - list [ref=f718e140]:
+                - listitem [ref=f718e141]:
+                  - link "Sobre nosotros" [ref=f718e142] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e143]:
+                  - link "Blog" [ref=f718e144] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e145]:
+                  - link "Empleos" [ref=f718e146] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e147]:
+                  - link "Prensa" [ref=f718e148] [cursor=pointer]:
+                    - /url: /
+            - generic [ref=f718e149]:
+              - heading "Recursos" [level=3] [ref=f718e150]
+              - list [ref=f718e151]:
+                - listitem [ref=f718e152]:
+                  - link "Documentación" [ref=f718e153] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e154]:
+                  - link "Ayuda" [ref=f718e155] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e156]:
+                  - link "Comunidad" [ref=f718e157] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e158]:
+                  - link "Estado del sistema" [ref=f718e159] [cursor=pointer]:
+                    - /url: /
+            - generic [ref=f718e160]:
+              - heading "Legal" [level=3] [ref=f718e161]
+              - list [ref=f718e162]:
+                - listitem [ref=f718e163]:
+                  - link "Privacidad" [ref=f718e164] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e165]:
+                  - link "Términos" [ref=f718e166] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e167]:
+                  - link "Cookies" [ref=f718e168] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f718e169]:
+                  - link "Licencias" [ref=f718e170] [cursor=pointer]:
+                    - /url: /
+          - generic [ref=f718e171]:
+            - paragraph [ref=f718e172]: © 2026 E-Analytics Dashboard. Todos los derechos reservados.
+            - generic [ref=f718e173]:
+              - link "Twitter" [ref=f718e174] [cursor=pointer]:
+                - /url: "#"
+              - link "GitHub" [ref=f718e177] [cursor=pointer]:
+                - /url: "#"
+              - link "LinkedIn" [ref=f718e180] [cursor=pointer]:
+                - /url: "#"
+    - contentinfo [ref=f718e183]:
+      - paragraph [ref=f718e185]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones"

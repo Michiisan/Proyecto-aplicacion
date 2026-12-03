@@ -1,0 +1,156 @@
+- generic [ref=f763e2]:
+  - generic [ref=f763e3]:
+    - banner [ref=f763e4]:
+      - generic [ref=f763e6]:
+        - link "E-commerce Analytics" [ref=f763e7] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=f763e8]:
+          - link "Catálogo" [ref=f763e9] [cursor=pointer]:
+            - /url: /
+          - link "Carrito 12" [ref=f763e10] [cursor=pointer]:
+            - /url: /cart
+            - text: Carrito
+            - generic [ref=f763e11]: "12"
+          - link "Login" [ref=f763e12] [cursor=pointer]:
+            - /url: /login
+    - main [ref=f763e13]:
+      - generic [ref=f763e14]:
+        - navigation "Navegación principal" [ref=f763e16]:
+          - generic [ref=f763e17]:
+            - generic [ref=f763e18]:
+              - link "Ir al inicio" [ref=f763e19] [cursor=pointer]:
+                - /url: /
+                - text: E-Analytics
+              - link "Inicio" [ref=f763e21] [cursor=pointer]:
+                - /url: /
+            - generic [ref=f763e22]:
+              - button "Carrito (12 items)" [ref=f763e23]:
+                - generic [ref=f763e26]: "12"
+              - generic [ref=f763e27]:
+                - generic [ref=f763e28]: customer@test.com
+                - button "Cerrar sesión" [ref=f763e29]
+        - main [ref=f763e30]:
+          - generic [ref=f763e31]:
+            - heading "Carrito de compra" [level=1] [ref=f763e32]
+            - button "Vaciar carrito" [ref=f763e33]
+          - generic [ref=f763e34]:
+            - list [ref=f763e36]:
+              - listitem [ref=f763e37]:
+                - generic [ref=f763e39]:
+                  - generic [ref=f763e40]:
+                    - heading "Producto Test Imagen 2" [level=4] [ref=f763e41]
+                    - paragraph [ref=f763e42]: 119,94 €
+                  - generic [ref=f763e43]:
+                    - generic [ref=f763e44]:
+                      - button "Disminuir cantidad de Producto Test Imagen 2" [ref=f763e45]
+                      - generic [ref=f763e47]: "6"
+                      - button "Aumentar cantidad de Producto Test Imagen 2" [ref=f763e48]
+                    - button "Eliminar Producto Test Imagen 2 del carrito" [ref=f763e51]
+              - listitem [ref=f763e54]:
+                - generic [ref=f763e59]:
+                  - generic [ref=f763e60]:
+                    - heading "auriculares" [level=4] [ref=f763e61]
+                    - paragraph [ref=f763e62]: 0,10 €
+                  - generic [ref=f763e63]:
+                    - generic [ref=f763e64]:
+                      - button "Disminuir cantidad de auriculares" [ref=f763e65]
+                      - generic [ref=f763e67]: "2"
+                      - button "Aumentar cantidad de auriculares" [ref=f763e68]
+                    - button "Eliminar auriculares del carrito" [ref=f763e71]
+              - listitem [ref=f763e74]:
+                - generic [ref=f763e76]:
+                  - generic [ref=f763e77]:
+                    - heading "Test Product" [level=4] [ref=f763e78]
+                    - paragraph [ref=f763e79]: 119,96 €
+                  - generic [ref=f763e80]:
+                    - generic [ref=f763e81]:
+                      - button "Disminuir cantidad de Test Product" [ref=f763e82]
+                      - generic [ref=f763e84]: "4"
+                      - button "Aumentar cantidad de Test Product" [ref=f763e85]
+                    - button "Eliminar Test Product del carrito" [ref=f763e88]
+            - generic [ref=f763e92]:
+              - generic [ref=f763e93]:
+                - generic [ref=f763e94]:
+                  - term [ref=f763e95]: Subtotal (12 items)
+                  - definition [ref=f763e96]: 240,00 €
+                - generic [ref=f763e97]:
+                  - term [ref=f763e98]: Total
+                  - definition [ref=f763e99]: 240,00 €
+              - generic [ref=f763e100]:
+                - button "Finalizar compra" [ref=f763e101]
+                - button "Seguir comprando" [ref=f763e102]
+              - paragraph [ref=f763e103]: Pago seguro con Stripe (modo prueba)
+        - generic [ref=f763e105]:
+          - generic [ref=f763e106]:
+            - generic [ref=f763e107]:
+              - heading "Producto" [level=3] [ref=f763e108]
+              - list [ref=f763e109]:
+                - listitem [ref=f763e110]:
+                  - link "Catálogo" [ref=f763e111] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f763e112]:
+                  - link "Precios" [ref=f763e113] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e114]:
+                  - link "Características" [ref=f763e115] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e116]:
+                  - link "Integraciones" [ref=f763e117] [cursor=pointer]:
+                    - /url: /cart
+            - generic [ref=f763e118]:
+              - heading "Empresa" [level=3] [ref=f763e119]
+              - list [ref=f763e120]:
+                - listitem [ref=f763e121]:
+                  - link "Sobre nosotros" [ref=f763e122] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e123]:
+                  - link "Blog" [ref=f763e124] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e125]:
+                  - link "Empleos" [ref=f763e126] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e127]:
+                  - link "Prensa" [ref=f763e128] [cursor=pointer]:
+                    - /url: /cart
+            - generic [ref=f763e129]:
+              - heading "Recursos" [level=3] [ref=f763e130]
+              - list [ref=f763e131]:
+                - listitem [ref=f763e132]:
+                  - link "Documentación" [ref=f763e133] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e134]:
+                  - link "Ayuda" [ref=f763e135] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e136]:
+                  - link "Comunidad" [ref=f763e137] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e138]:
+                  - link "Estado del sistema" [ref=f763e139] [cursor=pointer]:
+                    - /url: /cart
+            - generic [ref=f763e140]:
+              - heading "Legal" [level=3] [ref=f763e141]
+              - list [ref=f763e142]:
+                - listitem [ref=f763e143]:
+                  - link "Privacidad" [ref=f763e144] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e145]:
+                  - link "Términos" [ref=f763e146] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e147]:
+                  - link "Cookies" [ref=f763e148] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f763e149]:
+                  - link "Licencias" [ref=f763e150] [cursor=pointer]:
+                    - /url: /cart
+          - generic [ref=f763e151]:
+            - paragraph [ref=f763e152]: © 2026 E-Analytics Dashboard. Todos los derechos reservados.
+            - generic [ref=f763e153]:
+              - link "Twitter" [ref=f763e154] [cursor=pointer]:
+                - /url: "#"
+              - link "GitHub" [ref=f763e157] [cursor=pointer]:
+                - /url: "#"
+              - link "LinkedIn" [ref=f763e160] [cursor=pointer]:
+                - /url: "#"
+    - contentinfo [ref=f763e163]:
+      - paragraph [ref=f763e165]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones"
