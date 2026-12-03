@@ -1,0 +1,44 @@
+- generic [ref=f13e2]:
+  - generic [ref=f13e3]:
+    - banner [ref=f13e4]:
+      - link "E-commerce Analytics" [ref=f13e7] [cursor=pointer]:
+        - /url: /
+    - main [ref=f13e13]:
+      - generic [ref=f13e239]:
+        - generic [ref=f13e240]:
+          - link "E-Analytics" [ref=f13e241] [cursor=pointer]:
+            - /url: /
+          - heading "Iniciar sesión" [level=2] [ref=f13e242]
+          - paragraph [ref=f13e243]:
+            - text: ¿No tienes cuenta?
+            - link "Regístrate" [ref=f13e244] [cursor=pointer]:
+              - /url: /register
+        - generic [ref=f13e245]:
+          - generic [ref=f13e246]:
+            - generic [ref=f13e247]:
+              - generic [ref=f13e248]: Correo electrónico
+              - textbox "Correo electrónico" [ref=f13e249]
+            - generic [ref=f13e250]:
+              - generic [ref=f13e251]:
+                - generic [ref=f13e252]: Contraseña
+                - textbox "Contraseña" [ref=f13e253]
+              - link "¿Olvidaste tu contraseña?" [ref=f13e254] [cursor=pointer]:
+                - /url: /forgot-password
+            - generic [ref=f13e257]:
+              - checkbox "Recordarme" [ref=f13e259]
+              - generic [ref=f13e260]: Recordarme
+          - button "Iniciar sesión" [ref=f13e261]
+        - paragraph [ref=f13e262]: "Demo: usa cualquier email/contraseña (mín. 8 chars) para probar"
+    - contentinfo [ref=f13e157]:
+      - paragraph [ref=f13e159]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones":
+    - alert [ref=f13e263]:
+      - generic [ref=f13e267]:
+        - paragraph [ref=f13e268]: Error
+        - paragraph [ref=f13e269]: Invalid login credentials
+      - button "Cerrar notificación" [ref=f13e270]
+    - alert [ref=f13e273]:
+      - generic [ref=f13e277]:
+        - paragraph [ref=f13e278]: Error
+        - paragraph [ref=f13e279]: Invalid login credentials
+      - button "Cerrar notificación" [ref=f13e280]

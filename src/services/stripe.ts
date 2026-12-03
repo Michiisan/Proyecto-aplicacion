@@ -1,5 +1,6 @@
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { getStripePublishableKey } from '@/utils/env';
+import { getSupabase } from '@/services/supabase';
 
 let stripePromise: Promise<Stripe | null>;
 
@@ -22,7 +23,8 @@ export async function redirectToCheckout(sessionId: string, checkoutUrl?: string
         throw new Error('Invalid checkout URL host');
       }
       // Optionally verify it's a valid checkout session path
-      if (!url.pathname.startsWith('/pay/') && !url.pathname.startsWith('/session/')) {
+      // Stripe Checkout URLs can have paths like /pay/, /session/, /g/pay/, etc.
+      if (!url.pathname.includes('/pay/') && !url.pathname.includes('/session/')) {
         throw new Error('Invalid checkout URL path');
       }
     } catch {
@@ -82,22 +84,36 @@ export interface StripeCheckoutSession {
   metadata?: Record<string, string>;
 }
 
-// Note: In production, these would call Supabase Edge Functions
-// For now, we'll implement a client-side mock for development
 export async function createCheckoutSession(
   input: CreateCheckoutInput
 ): Promise<CheckoutSessionResponse> {
-  // TODO: Replace with actual Supabase Edge Function call
-  // const { data, error } = await supabase.functions.invoke('create-checkout', { body: input })
-  // if (error) throw error
-  // return data
+  const supabaseClient = getSupabase();
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  const accessToken = session?.access_token;
 
-  // Mock implementation for development
-  console.log('[Stripe] Creating checkout session (mock):', input);
-  const mockSessionId = `cs_test_${Date.now()}`;
+  if (!accessToken) {
+    throw new Error('No authentication token available');
+  }
+
+  const { data, error } = await supabaseClient.functions.invoke('create-checkout', {
+    body: input,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (error) {
+    console.error('[Stripe] Edge function error:', error);
+    throw new Error(error.message || 'Failed to create checkout session');
+  }
+
+  if (!data?.sessionId || !data?.url) {
+    throw new Error('Invalid response from checkout service');
+  }
+
   return {
-    sessionId: mockSessionId,
-    url: `https://checkout.stripe.com/pay/${mockSessionId}`,
+    sessionId: data.sessionId,
+    url: data.url,
   };
 }
 

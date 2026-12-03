@@ -1,0 +1,50 @@
+- generic [ref=f152e2]:
+  - generic [ref=f152e6]:
+    - complementary [ref=f152e7]:
+      - generic [ref=f152e8]:
+        - heading "Admin Panel" [level=1] [ref=f152e10]
+        - navigation [ref=f152e11]:
+          - link "Productos" [ref=f152e12] [cursor=pointer]:
+            - /url: /admin/products
+          - link "Órdenes" [ref=f152e13] [cursor=pointer]:
+            - /url: /admin/orders
+          - link "Dashboard" [ref=f152e14] [cursor=pointer]:
+            - /url: /admin/dashboard
+        - generic [ref=f152e15]:
+          - generic [ref=f152e17]:
+            - paragraph [ref=f152e18]: merchant@test.com
+            - paragraph [ref=f152e19]: authenticated
+          - button "Cerrar sesión" [ref=f152e20]
+    - generic [ref=f152e21]:
+      - banner [ref=f152e22]:
+        - heading "Panel de Administración" [level=2] [ref=f152e24]
+      - main [ref=f152e25]:
+        - generic [ref=f152e26]:
+          - generic [ref=f152e28]:
+            - heading "Órdenes" [level=1] [ref=f152e29]
+            - paragraph [ref=f152e30]: Gestiona las órdenes de tu tienda
+          - generic [ref=f152e32]:
+            - generic [ref=f152e34]:
+              - generic [ref=f152e35]: Buscar por email
+              - textbox "Buscar por email" [ref=f152e36]:
+                - /placeholder: cliente@ejemplo.com
+            - generic [ref=f152e38]:
+              - generic [ref=f152e39]: Estado
+              - combobox "Estado" [ref=f152e40]:
+                - option "Todos los estados" [disabled] [selected]
+                - option "Todos los estados"
+                - option "Pendiente"
+                - option "Procesando"
+                - option "Enviado"
+                - option "Entregado"
+                - option "Cancelado"
+            - generic [ref=f152e41]:
+              - generic [ref=f152e42]:
+                - generic [ref=f152e43]: Desde
+                - textbox "Desde" [ref=f152e44]
+              - generic [ref=f152e45]:
+                - generic [ref=f152e46]: Hasta
+                - textbox "Hasta" [ref=f152e47]
+          - paragraph [ref=f152e50]: No hay órdenes
+          - paragraph [ref=f152e52]: Mostrando 0 a 0 de 0 órdenes
+  - generic "Notificaciones"

@@ -1,0 +1,109 @@
+- generic [ref=f13e2]:
+  - generic [ref=f13e315]:
+    - complementary [ref=f13e316]:
+      - generic [ref=f13e317]:
+        - heading "Admin Panel" [level=1] [ref=f13e319]
+        - navigation [ref=f13e320]:
+          - link "Productos" [ref=f13e321] [cursor=pointer]:
+            - /url: /admin/products
+          - link "Órdenes" [ref=f13e322] [cursor=pointer]:
+            - /url: /admin/orders
+          - link "Dashboard" [ref=f13e323] [cursor=pointer]:
+            - /url: /admin/dashboard
+        - generic [ref=f13e324]:
+          - generic [ref=f13e326]:
+            - paragraph [ref=f13e327]: merchant@test.com
+            - paragraph [ref=f13e328]: authenticated
+          - button "Cerrar sesión" [ref=f13e329]
+    - generic [ref=f13e330]:
+      - banner [ref=f13e331]:
+        - heading "Panel de Administración" [level=2] [ref=f13e333]
+      - main [ref=f13e334]:
+        - generic [ref=f13e335]:
+          - generic [ref=f13e336]:
+            - generic [ref=f13e337]:
+              - heading "Productos" [level=1] [ref=f13e338]
+              - paragraph [ref=f13e339]: Gestiona tu catálogo de productos
+            - button "Nuevo producto" [ref=f13e340]
+          - generic [ref=f13e342]:
+            - generic [ref=f13e343]:
+              - generic [ref=f13e344]: Buscar productos
+              - textbox "Buscar productos" [ref=f13e345]:
+                - /placeholder: Buscar por nombre...
+            - combobox [ref=f13e346]:
+              - option "Todas las categorías" [selected]
+              - option "Electrónica"
+              - option "Ropa"
+              - option "Hogar"
+              - option "Deportes"
+              - option "Libros"
+              - option "Juguetes"
+              - option "Salud y Belleza"
+              - option "Automóvil"
+              - option "Otro"
+            - combobox [ref=f13e347]:
+              - option "Todos los estados" [selected]
+              - option "Activos"
+              - option "Archivados"
+              - option "Inactivos"
+          - table [ref=f13e350]:
+            - rowgroup [ref=f13e351]:
+              - row [ref=f13e352]:
+                - columnheader "Nombre" [ref=f13e353] [cursor=pointer]
+                - columnheader "Categoría" [ref=f13e355] [cursor=pointer]
+                - columnheader "Precio" [ref=f13e357] [cursor=pointer]
+                - columnheader "Stock" [ref=f13e359] [cursor=pointer]
+                - columnheader "Estado" [ref=f13e361] [cursor=pointer]
+                - columnheader "Archivado" [ref=f13e363] [cursor=pointer]
+                - columnheader "Acciones" [ref=f13e365] [cursor=pointer]
+            - rowgroup [ref=f13e367]:
+              - row [ref=f13e368]:
+                - cell "auriculares" [ref=f13e369]
+                - cell "Ropa" [ref=f13e370]
+                - cell "0,14 €" [ref=f13e371]
+                - cell "1" [ref=f13e372]
+                - cell "Activo" [ref=f13e373]
+                - cell "No" [ref=f13e375]
+                - cell [ref=f13e377]:
+                  - generic [ref=f13e378]:
+                    - button "Editar" [ref=f13e379]
+                    - button "Archivar" [ref=f13e380]
+                    - button "Eliminar" [ref=f13e381]
+              - row [ref=f13e382]:
+                - cell "Michii" [ref=f13e383]
+                - cell "Hogar" [ref=f13e384]
+                - cell "0,05 €" [ref=f13e385]
+                - cell "1" [ref=f13e386]
+                - cell "Activo" [ref=f13e387]
+                - cell "No" [ref=f13e389]
+                - cell [ref=f13e391]:
+                  - generic [ref=f13e392]:
+                    - button "Editar" [ref=f13e393]
+                    - button "Archivar" [ref=f13e394]
+                    - button "Eliminar" [ref=f13e395]
+              - row [ref=f13e396]:
+                - cell "auriculares" [ref=f13e397]
+                - cell "Electrónica" [ref=f13e398]
+                - cell "0,05 €" [ref=f13e399]
+                - cell "1" [ref=f13e400]
+                - cell "Activo" [ref=f13e401]
+                - cell "No" [ref=f13e403]
+                - cell [ref=f13e405]:
+                  - generic [ref=f13e406]:
+                    - button "Editar" [ref=f13e407]
+                    - button "Archivar" [ref=f13e408]
+                    - button "Eliminar" [ref=f13e409]
+              - row [ref=f13e410]:
+                - cell "Test Product" [ref=f13e411]
+                - cell "Electrónica" [ref=f13e412]
+                - cell "29,99 €" [ref=f13e413]
+                - cell "10" [ref=f13e414]
+                - cell "Activo" [ref=f13e415]
+                - cell "No" [ref=f13e417]
+                - cell [ref=f13e419]:
+                  - generic [ref=f13e420]:
+                    - button "Editar" [ref=f13e421]
+                    - button "Archivar" [ref=f13e422]
+                    - button "Eliminar" [ref=f13e423]
+          - paragraph [ref=f13e425]: Mostrando 1 a 4 de 4 productos
+  - generic "Notificaciones"

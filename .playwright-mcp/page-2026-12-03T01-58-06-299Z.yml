@@ -1,0 +1,16 @@
+- generic [active] [ref=f100e1]:
+  - main [ref=f100e2]:
+    - region "This page doesn’t exist" [ref=f100e3]:
+      - heading "This page doesn’t exist" [level=1] [ref=f100e4]
+      - paragraph [ref=f100e5]: It may have been moved, removed, or never existed.
+      - button "Go back" [ref=f100e6] [cursor=pointer]
+      - generic "HTTP status, error code, and request ID" [ref=f100e7]:
+        - paragraph [ref=f100e8]: 404 NOT_FOUND
+        - paragraph [ref=f100e9]: gru1::bxw8c-1796263086477-8a4bc4c609e4
+  - generic "Documentation, logs, and debugging actions" [ref=f100e10]:
+    - link "View NOT_FOUND documentation" [ref=f100e11] [cursor=pointer]:
+      - /url: https://vercel.com/docs/errors/not_found
+      - generic [ref=f100e12]: View Documentation
+    - button "Copy NOT_FOUND debugging instructions to clipboard" [ref=f100e15] [cursor=pointer]:
+      - generic [ref=f100e16]: Copy Debug Prompt
+    - status [ref=f100e17]

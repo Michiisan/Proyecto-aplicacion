@@ -1,0 +1,134 @@
+- generic [ref=f78e2]:
+  - generic [ref=f78e3]:
+    - banner [ref=f78e4]:
+      - generic [ref=f78e6]:
+        - link "E-commerce Analytics" [ref=f78e7] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=f78e8]:
+          - link "Catálogo" [ref=f78e9] [cursor=pointer]:
+            - /url: /
+          - link "Carrito 1" [ref=f78e10] [cursor=pointer]:
+            - /url: /cart
+            - text: Carrito
+            - generic [ref=f78e11]: "1"
+          - link "Login" [ref=f78e12] [cursor=pointer]:
+            - /url: /login
+    - main [ref=f78e13]:
+      - generic [ref=f78e14]:
+        - navigation "Navegación principal" [ref=f78e16]:
+          - generic [ref=f78e17]:
+            - generic [ref=f78e18]:
+              - link "Ir al inicio" [ref=f78e19] [cursor=pointer]:
+                - /url: /
+                - text: E-Analytics
+              - link "Inicio" [ref=f78e21] [cursor=pointer]:
+                - /url: /
+            - generic [ref=f78e22]:
+              - button "Carrito (1 items)" [ref=f78e23]:
+                - generic [ref=f78e26]: "1"
+              - generic [ref=f78e27]:
+                - generic [ref=f78e28]: customer@test.com
+                - button "Cerrar sesión" [ref=f78e29]
+        - main [ref=f78e30]:
+          - generic [ref=f78e31]:
+            - heading "Carrito de compra" [level=1] [ref=f78e32]
+            - button "Vaciar carrito" [ref=f78e33]
+          - generic [ref=f78e34]:
+            - list [ref=f78e36]:
+              - listitem [ref=f78e37]:
+                - generic [ref=f78e39]:
+                  - generic [ref=f78e40]:
+                    - heading "Producto Test Imagen 2" [level=4] [ref=f78e41]
+                    - paragraph [ref=f78e42]: 19,99 €
+                  - generic [ref=f78e43]:
+                    - generic [ref=f78e44]:
+                      - button "Disminuir cantidad de Producto Test Imagen 2" [ref=f78e45]
+                      - generic [ref=f78e47]: "1"
+                      - button "Aumentar cantidad de Producto Test Imagen 2" [ref=f78e48]
+                    - button "Eliminar Producto Test Imagen 2 del carrito" [ref=f78e51]
+            - generic [ref=f78e55]:
+              - generic [ref=f78e56]:
+                - generic [ref=f78e57]:
+                  - term [ref=f78e58]: Subtotal (1 items)
+                  - definition [ref=f78e59]: 19,99 €
+                - generic [ref=f78e60]:
+                  - term [ref=f78e61]: Total
+                  - definition [ref=f78e62]: 19,99 €
+              - generic [ref=f78e63]:
+                - button "Finalizar compra" [ref=f78e64]
+                - button "Seguir comprando" [ref=f78e65]
+              - paragraph [ref=f78e66]: Pago seguro con Stripe (modo prueba)
+        - generic [ref=f78e68]:
+          - generic [ref=f78e69]:
+            - generic [ref=f78e70]:
+              - heading "Producto" [level=3] [ref=f78e71]
+              - list [ref=f78e72]:
+                - listitem [ref=f78e73]:
+                  - link "Catálogo" [ref=f78e74] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f78e75]:
+                  - link "Precios" [ref=f78e76] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e77]:
+                  - link "Características" [ref=f78e78] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e79]:
+                  - link "Integraciones" [ref=f78e80] [cursor=pointer]:
+                    - /url: /cart
+            - generic [ref=f78e81]:
+              - heading "Empresa" [level=3] [ref=f78e82]
+              - list [ref=f78e83]:
+                - listitem [ref=f78e84]:
+                  - link "Sobre nosotros" [ref=f78e85] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e86]:
+                  - link "Blog" [ref=f78e87] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e88]:
+                  - link "Empleos" [ref=f78e89] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e90]:
+                  - link "Prensa" [ref=f78e91] [cursor=pointer]:
+                    - /url: /cart
+            - generic [ref=f78e92]:
+              - heading "Recursos" [level=3] [ref=f78e93]
+              - list [ref=f78e94]:
+                - listitem [ref=f78e95]:
+                  - link "Documentación" [ref=f78e96] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e97]:
+                  - link "Ayuda" [ref=f78e98] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e99]:
+                  - link "Comunidad" [ref=f78e100] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e101]:
+                  - link "Estado del sistema" [ref=f78e102] [cursor=pointer]:
+                    - /url: /cart
+            - generic [ref=f78e103]:
+              - heading "Legal" [level=3] [ref=f78e104]
+              - list [ref=f78e105]:
+                - listitem [ref=f78e106]:
+                  - link "Privacidad" [ref=f78e107] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e108]:
+                  - link "Términos" [ref=f78e109] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e110]:
+                  - link "Cookies" [ref=f78e111] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f78e112]:
+                  - link "Licencias" [ref=f78e113] [cursor=pointer]:
+                    - /url: /cart
+          - generic [ref=f78e114]:
+            - paragraph [ref=f78e115]: © 2026 E-Analytics Dashboard. Todos los derechos reservados.
+            - generic [ref=f78e116]:
+              - link "Twitter" [ref=f78e117] [cursor=pointer]:
+                - /url: "#"
+              - link "GitHub" [ref=f78e120] [cursor=pointer]:
+                - /url: "#"
+              - link "LinkedIn" [ref=f78e123] [cursor=pointer]:
+                - /url: "#"
+    - contentinfo [ref=f78e126]:
+      - paragraph [ref=f78e128]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones"

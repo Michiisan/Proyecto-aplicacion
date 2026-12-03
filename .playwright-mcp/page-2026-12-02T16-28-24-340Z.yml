@@ -1,0 +1,164 @@
+- generic [ref=f13e1]:
+  - generic [ref=f13e2]:
+    - generic [ref=f13e315]:
+      - complementary [ref=f13e316]:
+        - generic [ref=f13e317]:
+          - heading "Admin Panel" [level=1] [ref=f13e319]
+          - navigation [ref=f13e320]:
+            - link "Productos" [ref=f13e321] [cursor=pointer]:
+              - /url: /admin/products
+            - link "Órdenes" [ref=f13e322] [cursor=pointer]:
+              - /url: /admin/orders
+            - link "Dashboard" [ref=f13e323] [cursor=pointer]:
+              - /url: /admin/dashboard
+          - generic [ref=f13e324]:
+            - generic [ref=f13e326]:
+              - paragraph [ref=f13e327]: merchant@test.com
+              - paragraph [ref=f13e328]: authenticated
+            - button "Cerrar sesión" [ref=f13e329]
+      - generic [ref=f13e330]:
+        - banner [ref=f13e331]:
+          - heading "Panel de Administración" [level=2] [ref=f13e333]
+        - main [ref=f13e334]:
+          - generic [ref=f13e335]:
+            - generic [ref=f13e336]:
+              - generic [ref=f13e337]:
+                - heading "Productos" [level=1] [ref=f13e338]
+                - paragraph [ref=f13e339]: Gestiona tu catálogo de productos
+              - button "Nuevo producto" [ref=f13e340]
+            - generic [ref=f13e342]:
+              - generic [ref=f13e343]:
+                - generic [ref=f13e344]: Buscar productos
+                - textbox "Buscar productos" [ref=f13e345]:
+                  - /placeholder: Buscar por nombre...
+              - combobox [ref=f13e346]:
+                - option "Todas las categorías" [selected]
+                - option "Electrónica"
+                - option "Ropa"
+                - option "Hogar"
+                - option "Deportes"
+                - option "Libros"
+                - option "Juguetes"
+                - option "Salud y Belleza"
+                - option "Automóvil"
+                - option "Otro"
+              - combobox [ref=f13e347]:
+                - option "Todos los estados" [selected]
+                - option "Activos"
+                - option "Archivados"
+                - option "Inactivos"
+            - table [ref=f13e350]:
+              - rowgroup [ref=f13e351]:
+                - row [ref=f13e352]:
+                  - columnheader "Nombre" [ref=f13e353] [cursor=pointer]
+                  - columnheader "Categoría" [ref=f13e355] [cursor=pointer]
+                  - columnheader "Precio" [ref=f13e357] [cursor=pointer]
+                  - columnheader "Stock" [ref=f13e359] [cursor=pointer]
+                  - columnheader "Estado" [ref=f13e361] [cursor=pointer]
+                  - columnheader "Archivado" [ref=f13e363] [cursor=pointer]
+                  - columnheader "Acciones" [ref=f13e365] [cursor=pointer]
+              - rowgroup [ref=f13e367]:
+                - row [ref=f13e368]:
+                  - cell "auriculares" [ref=f13e369]
+                  - cell "Ropa" [ref=f13e370]
+                  - cell "0,14 €" [ref=f13e371]
+                  - cell "1" [ref=f13e372]
+                  - cell "Activo" [ref=f13e373]
+                  - cell "No" [ref=f13e375]
+                  - cell [ref=f13e377]:
+                    - generic [ref=f13e428]:
+                      - button "Editar" [ref=f13e429]
+                      - button "Archivar" [ref=f13e430]
+                      - button "Eliminar" [ref=f13e431]
+                - row [ref=f13e382]:
+                  - cell "Michii" [ref=f13e383]
+                  - cell "Hogar" [ref=f13e384]
+                  - cell "0,05 €" [ref=f13e385]
+                  - cell "1" [ref=f13e386]
+                  - cell "Activo" [ref=f13e387]
+                  - cell "No" [ref=f13e389]
+                  - cell [ref=f13e391]:
+                    - generic [ref=f13e434]:
+                      - button "Editar" [ref=f13e435]
+                      - button "Archivar" [ref=f13e436]
+                      - button "Eliminar" [ref=f13e437]
+                - row [ref=f13e396]:
+                  - cell "auriculares" [ref=f13e397]
+                  - cell "Electrónica" [ref=f13e398]
+                  - cell "0,05 €" [ref=f13e399]
+                  - cell "1" [ref=f13e400]
+                  - cell "Activo" [ref=f13e401]
+                  - cell "No" [ref=f13e403]
+                  - cell [ref=f13e405]:
+                    - generic [ref=f13e440]:
+                      - button "Editar" [ref=f13e441]
+                      - button "Archivar" [ref=f13e442]
+                      - button "Eliminar" [ref=f13e443]
+                - row [ref=f13e410]:
+                  - cell "Test Product" [ref=f13e411]
+                  - cell "Electrónica" [ref=f13e412]
+                  - cell "29,99 €" [ref=f13e413]
+                  - cell "10" [ref=f13e414]
+                  - cell "Activo" [ref=f13e415]
+                  - cell "No" [ref=f13e417]
+                  - cell [ref=f13e419]:
+                    - generic [ref=f13e446]:
+                      - button "Editar" [ref=f13e447]
+                      - button "Archivar" [ref=f13e448]
+                      - button "Eliminar" [ref=f13e449]
+            - paragraph [ref=f13e425]: Mostrando 1 a 4 de 4 productos
+    - generic "Notificaciones"
+  - dialog [ref=f13e450]:
+    - generic [ref=f13e454]:
+      - heading "Nuevo producto" [level=2] [ref=f13e456]
+      - generic [ref=f13e457]:
+        - generic [ref=f13e458]:
+          - generic [ref=f13e459]: Nombre del producto *
+          - textbox "Nombre del producto *" [ref=f13e461]:
+            - /placeholder: "Ej: Auriculares inalámbricos"
+            - text: Producto Test Imagen
+        - generic [ref=f13e462]:
+          - generic [ref=f13e463]: Descripción
+          - textbox "Descripción" [ref=f13e465]:
+            - /placeholder: Descripción del producto (opcional)
+            - text: Producto de prueba con imagen subida
+        - generic [ref=f13e466]:
+          - generic [ref=f13e467]:
+            - generic [ref=f13e468]: Precio (centavos) *
+            - spinbutton "Precio (centavos) *" [ref=f13e470]: "1999"
+            - paragraph [ref=f13e471]: "Ingrese el precio en centavos (ej: 2999 = $29.99)"
+          - generic [ref=f13e472]:
+            - generic [ref=f13e473]: Stock *
+            - spinbutton "Stock *" [active] [ref=f13e475]: "5"
+        - generic [ref=f13e476]:
+          - generic [ref=f13e477]: Categoría
+          - combobox "Categoría" [ref=f13e479]:
+            - option "Seleccionar categoría" [disabled]
+            - option "Electrónica" [selected]
+            - option "Ropa"
+            - option "Hogar"
+            - option "Deportes"
+            - option "Libros"
+            - option "Juguetes"
+            - option "Salud y Belleza"
+            - option "Automóvil"
+            - option "Otro"
+        - generic [ref=f13e480]:
+          - generic [ref=f13e481]: Imágenes (arrastra archivos o pega URLs)
+          - generic [ref=f13e482]:
+            - generic [ref=f13e483]:
+              - button "Arrastra imágenes aquí o haz clic para seleccionar Máx 5MB por imagen · JPG, PNG, WebP" [ref=f13e484] [cursor=pointer]
+              - generic [ref=f13e485] [cursor=pointer]:
+                - paragraph [ref=f13e488]: Arrastra imágenes aquí o haz clic para seleccionar
+                - paragraph [ref=f13e489]: Máx 5MB por imagen · JPG, PNG, WebP
+            - generic [ref=f13e490]:
+              - generic [ref=f13e491]:
+                - textbox "https://ejemplo.com/imagen1.jpg" [ref=f13e493]
+                - button "Eliminar" [ref=f13e494]
+              - button "+ Añadir URL manual" [ref=f13e495]
+        - generic [ref=f13e498]:
+          - checkbox "Producto activo (visible en catálogo)" [checked] [ref=f13e500]
+          - generic [ref=f13e501]: Producto activo (visible en catálogo)
+        - generic [ref=f13e502]:
+          - button "Cancelar" [ref=f13e503]
+          - button "Crear producto" [ref=f13e504]

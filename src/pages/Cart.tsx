@@ -22,8 +22,8 @@ export function Cart() {
     if (itemCount === 0) return;
 
     try {
-      const { sessionId } = await createCheckoutSession('customer@example.com');
-      await redirectToCheckout(sessionId);
+      const { sessionId, url } = await createCheckoutSession('customer@example.com');
+      await redirectToCheckout(sessionId, url);
     } catch (error) {
       console.error('Checkout failed:', error);
     }
