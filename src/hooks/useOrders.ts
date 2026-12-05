@@ -4,6 +4,14 @@ import type { Order, OrderFilters, DateRange } from '@/types/order';
 
 export function useOrders(filters?: OrderFilters) {
   return useQuery({
+    queryKey: ['customer-orders', filters],
+    queryFn: () => ordersApi.listCustomerOrders(filters),
+    staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+}
+
+export function useAdminOrders(filters?: OrderFilters) {
+  return useQuery({
     queryKey: ['admin-orders', filters],
     queryFn: () => ordersApi.list(filters),
     staleTime: 1000 * 60 * 5, // 5 minutes
