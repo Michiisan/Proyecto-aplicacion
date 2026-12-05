@@ -21,8 +21,7 @@ const ALLOWED_REDIRECT_HOSTS = [
   'ecommerce-analytics-dashboard-git-master-michiisan.vercel.app',
   'proyecto-aplicacion-five.vercel.app',
   'aplicacion-wine.vercel.app',
-  'localhost:5173',
-  'localhost:3000',
+  'localhost',
 ];
 
 function getCorsHeaders(req: Request): Record<string, string> {
@@ -57,7 +56,12 @@ function validateRedirectUrl(url: string): string | null {
     // Only allow HTTPS in production (HTTP allowed for localhost)
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
     if (parsed.protocol === 'http:' && !parsed.hostname.startsWith('localhost')) return null;
-    if (ALLOWED_REDIRECT_HOSTS.includes(parsed.hostname)) return url;
+
+    // Check against allowed hosts - use host (hostname:port) for localhost with port
+    const host = parsed.host; // includes port if non-standard
+    if (ALLOWED_REDIRECT_HOSTS.includes(parsed.hostname) || ALLOWED_REDIRECT_HOSTS.includes(host)) {
+      return url;
+    }
     return null;
   } catch {
     return null;

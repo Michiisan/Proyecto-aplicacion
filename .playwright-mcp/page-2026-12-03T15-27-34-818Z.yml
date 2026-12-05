@@ -1,0 +1,46 @@
+- generic [active] [ref=f950e1]:
+  - link "Skip to content":
+    - /url: "#geist-skip-nav"
+  - generic [ref=f950e3]:
+    - banner [ref=f950e4]:
+      - link "Vercel logo":
+        - /url: /home
+        - button [ref=f950e5] [cursor=pointer]:
+          - img "Vercel Logo" [ref=f950e6]
+      - navigation [ref=f950e8]:
+        - navigation [ref=f950e9]:
+          - link [ref=f950e10] [cursor=pointer]:
+            - /url: /signup?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Faplicacion-lsfdxiic5-michiisan.vercel.app%252F%26nonce%3D970d4a30f48d62f4a5b955665b24035b3acfaf3c8e4ea14520ddafd23f30aac2
+            - paragraph [ref=f950e12]: Sign Up
+    - main [ref=f950e13]:
+      - generic [ref=f950e15]:
+        - heading "Log in to Vercel" [level=1] [ref=f950e18]
+        - generic [ref=f950e19]:
+          - generic [ref=f950e20]:
+            - textbox "Email Address" [ref=f950e23]
+            - button "Continue with Email" [ref=f950e26] [cursor=pointer]
+          - generic [ref=f950e29]:
+            - button "Continue with Google" [ref=f950e30] [cursor=pointer]:
+              - generic [ref=f950e34]:
+                - generic [ref=f950e35]: Continue with
+                - text: Google
+            - button "Continue with GitHub" [ref=f950e36] [cursor=pointer]:
+              - generic [ref=f950e40]:
+                - generic [ref=f950e41]: Continue with
+                - text: GitHub
+            - button "Continue with ChatGPT" [ref=f950e42] [cursor=pointer]:
+              - generic [ref=f950e46]:
+                - generic [ref=f950e47]: Continue with
+                - text: ChatGPT
+            - button "Continue with SAML SSO" [ref=f950e49] [cursor=pointer]
+            - button "Continue with Passkey" [ref=f950e54] [cursor=pointer]
+            - button "Show other options" [ref=f950e59] [cursor=pointer]
+        - paragraph [ref=f950e62]:
+          - text: Don't have an account?
+          - link "Sign Up" [ref=f950e63] [cursor=pointer]:
+            - /url: /signup?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Faplicacion-lsfdxiic5-michiisan.vercel.app%252F%26nonce%3D970d4a30f48d62f4a5b955665b24035b3acfaf3c8e4ea14520ddafd23f30aac2
+      - generic [ref=f950e66]:
+        - link "Terms" [ref=f950e67] [cursor=pointer]:
+          - /url: /legal/terms
+        - link "Privacy Policy" [ref=f950e68] [cursor=pointer]:
+          - /url: /legal/privacy-notice

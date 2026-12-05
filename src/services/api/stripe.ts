@@ -5,6 +5,7 @@ import type {
   StripeCheckoutSession,
 } from '@/services/stripe';
 import { handleApiError } from './errors';
+import { mockVerifyCheckoutSession, isMockCheckoutEnabled } from '@/services/mockCheckout';
 
 export const stripeApi = {
   async createCheckoutSession(input: CreateCheckoutInput): Promise<CheckoutSessionResponse> {
@@ -20,6 +21,12 @@ export const stripeApi = {
   },
 
   async verifySession(sessionId: string): Promise<StripeCheckoutSession | null> {
+    // MOCK MODE
+    if (isMockCheckoutEnabled()) {
+      return mockVerifyCheckoutSession(sessionId);
+    }
+
+    // REAL MODE
     try {
       const { data, error } = await getSupabase().functions.invoke('verify-checkout', {
         body: { sessionId },

@@ -1,6 +1,11 @@
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { getStripePublishableKey } from '@/utils/env';
 import { getSupabase } from '@/services/supabase';
+import {
+  mockCreateCheckoutSession,
+  mockVerifyCheckoutSession,
+  isMockCheckoutEnabled,
+} from './mockCheckout';
 
 let stripePromise: Promise<Stripe | null>;
 
@@ -16,15 +21,27 @@ export async function redirectToCheckout(sessionId: string, checkoutUrl?: string
   // Redirect directly to the checkout URL with validation
   if (checkoutUrl) {
     try {
+      // Allow relative URLs (starting with / but not //) - used in mock mode
+      if (checkoutUrl.startsWith('/') && !checkoutUrl.startsWith('//')) {
+        window.location.href = checkoutUrl;
+        return;
+      }
+
       const url = new URL(checkoutUrl);
-      // Allow only Stripe checkout domains
-      const allowedHosts = ['checkout.stripe.com', 'pay.stripe.com'];
-      if (!allowedHosts.includes(url.hostname)) {
+      // Allow only Stripe checkout domains OR localhost for development
+      const allowedHosts = ['checkout.stripe.com', 'pay.stripe.com', 'localhost'];
+      if (!allowedHosts.includes(url.hostname) && !url.hostname.startsWith('127.0.0.1')) {
         throw new Error('Invalid checkout URL host');
       }
       // Optionally verify it's a valid checkout session path
       // Stripe Checkout URLs can have paths like /pay/, /session/, /g/pay/, etc.
-      if (!url.pathname.includes('/pay/') && !url.pathname.includes('/session/') && !url.pathname.includes('/g/pay/')) {
+      // Also allow /checkout/success for mock mode
+      if (
+        !url.pathname.includes('/pay/') &&
+        !url.pathname.includes('/session/') &&
+        !url.pathname.includes('/g/pay/') &&
+        !url.pathname.startsWith('/checkout/success')
+      ) {
         throw new Error('Invalid checkout URL path');
       }
     } catch {
@@ -94,10 +111,20 @@ export interface StripeCheckoutSession {
 export async function createCheckoutSession(
   input: CreateCheckoutInput
 ): Promise<CheckoutSessionResponse> {
+  // MOCK MODE: Simular checkout sin backend
+  if (isMockCheckoutEnabled()) {
+    console.log('[MOCK] Creating checkout session...');
+    return mockCreateCheckoutSession(input);
+  }
+
+  // REAL MODE: Usar Supabase Edge Function
   const supabaseClient = getSupabase();
 
   // Verify user is authenticated and get session for Authorization header
-  const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+  const {
+    data: { session },
+    error: sessionError,
+  } = await supabaseClient.auth.getSession();
 
   if (sessionError || !session?.access_token) {
     throw new Error('Authentication required to create checkout session');
@@ -128,7 +155,12 @@ export async function createCheckoutSession(
 export async function verifyCheckoutSession(
   sessionId: string
 ): Promise<StripeCheckoutSession | null> {
-  // TODO: Replace with actual Supabase Edge Function call
+  // MOCK MODE
+  if (isMockCheckoutEnabled()) {
+    return mockVerifyCheckoutSession(sessionId);
+  }
+
+  // REAL MODE: TODO - Replace with actual Supabase Edge Function call
   // const { data, error } = await supabase.functions.invoke('verify-checkout', { body: { sessionId } })
   // if (error) throw error
   // return data

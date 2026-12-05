@@ -11,6 +11,7 @@ import type {
 } from '@/types/order';
 import { handleApiError } from './errors';
 import { getSupabaseUrl } from '@/utils/env';
+import { mockCreateOrderFromStripe, isMockCheckoutEnabled } from '@/services/mockCheckout';
 
 function mapOrderRow(row: OrderRow): Order {
   return {
@@ -83,6 +84,14 @@ export const ordersApi = {
   },
 
   async createFromStripe(session: StripeCheckoutSession): Promise<Order> {
+    // MOCK MODE: Simular creación de orden sin Supabase
+    if (isMockCheckoutEnabled()) {
+      return mockCreateOrderFromStripe(
+        session as unknown as import('@/services/mockCheckout').MockCheckoutSession
+      );
+    }
+
+    // REAL MODE: Usar Supabase
     try {
       const {
         data: { user },
@@ -113,15 +122,20 @@ export const ordersApi = {
         // Handle both formats: verified items (with product_id, name, price_cents) and raw line_items
         const hasDirectProps = 'product_id' in item || 'name' in item || 'price_cents' in item;
         const priceData = item.price_data as
-          | { unit_amount?: number; product_data?: { name?: string; images?: string[] } }
-          | undefined;
+          { unit_amount?: number; product_data?: { name?: string; images?: string[] } } | undefined;
         return {
-          product_id: hasDirectProps ? (String(item.product_id || '') || priceData?.product_data?.name || '') : priceData?.product_data?.name || '',
-          name: hasDirectProps ? (String(item.name || '') || priceData?.product_data?.name || 'Unknown Product') : priceData?.product_data?.name || 'Unknown Product',
-          price_cents: hasDirectProps ? (Number(item.price_cents || 0) || priceData?.unit_amount || 0) : priceData?.unit_amount || 0,
+          product_id: hasDirectProps
+            ? String(item.product_id || '') || priceData?.product_data?.name || ''
+            : priceData?.product_data?.name || '',
+          name: hasDirectProps
+            ? String(item.name || '') || priceData?.product_data?.name || 'Unknown Product'
+            : priceData?.product_data?.name || 'Unknown Product',
+          price_cents: hasDirectProps
+            ? Number(item.price_cents || 0) || priceData?.unit_amount || 0
+            : priceData?.unit_amount || 0,
           quantity: Number(item.quantity || 1),
           image: hasDirectProps
-            ? (String(item.image || '') || priceData?.product_data?.images?.[0] || null)
+            ? String(item.image || '') || priceData?.product_data?.images?.[0] || null
             : priceData?.product_data?.images?.[0] || null,
         };
       });

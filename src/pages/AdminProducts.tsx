@@ -123,7 +123,11 @@ export function AdminProducts() {
   // Handle delete (hard delete)
   const handleDelete = useCallback(
     (product: Product) => {
-      if (window.confirm(`¿Eliminar definitivamente "${product.name}"? Esta acción no se puede deshacer.`)) {
+      if (
+        window.confirm(
+          `¿Eliminar definitivamente "${product.name}"? Esta acción no se puede deshacer.`
+        )
+      ) {
         deleteMutation.mutate(product.id);
       }
     },

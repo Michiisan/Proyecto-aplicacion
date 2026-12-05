@@ -1,26 +1,4 @@
 {
-  "status": "failed",
-  "failedTests": [
-    "25ab1bfc84c57e3e3a45-ffaec08d71b4375d85c3",
-    "25ab1bfc84c57e3e3a45-fd1ea0727b9f48c62cc8",
-    "25ab1bfc84c57e3e3a45-7783de4e7b7934bc6bf0",
-    "25ab1bfc84c57e3e3a45-a0a5d4c2162c2cff9dac",
-    "25ab1bfc84c57e3e3a45-17aaed2ad8adbc675ff8",
-    "25ab1bfc84c57e3e3a45-f4c8cd1a1629e00e3c12",
-    "25ab1bfc84c57e3e3a45-11fd841937f6282e5314",
-    "25ab1bfc84c57e3e3a45-e010e627f1e27b6ec19e",
-    "25ab1bfc84c57e3e3a45-a97dc17726b3caa6b231",
-    "25ab1bfc84c57e3e3a45-c17b83c33e861cf364dc",
-    "25ab1bfc84c57e3e3a45-e70da3cbe79887d4379c",
-    "25ab1bfc84c57e3e3a45-f6b00b41fdd0138f9410",
-    "25ab1bfc84c57e3e3a45-ca0fa700cc213f84defd",
-    "25ab1bfc84c57e3e3a45-ef1393060c7736d55190",
-    "25ab1bfc84c57e3e3a45-17b0e24d55e20f55b4c6",
-    "25ab1bfc84c57e3e3a45-c3e06eccb7dfc6528e65",
-    "25ab1bfc84c57e3e3a45-574f485cd44e77a3cb9f",
-    "25ab1bfc84c57e3e3a45-1cca72115ef9ae944da5",
-    "25ab1bfc84c57e3e3a45-4d4b8b5b4afa61459a73",
-    "25ab1bfc84c57e3e3a45-c61e72ecd1f6c2bf35b2",
-    "25ab1bfc84c57e3e3a45-2bd5abb8fcd87ac81dde"
-  ]
+  "status": "passed",
+  "failedTests": []
 }

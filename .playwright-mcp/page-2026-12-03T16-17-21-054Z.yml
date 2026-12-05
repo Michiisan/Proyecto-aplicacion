@@ -1,0 +1,116 @@
+- generic [ref=f1086e2]:
+  - generic [ref=f1086e3]:
+    - banner [ref=f1086e4]:
+      - generic [ref=f1086e6]:
+        - link "E-commerce Analytics" [ref=f1086e7] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=f1086e8]:
+          - link "Catálogo" [ref=f1086e9] [cursor=pointer]:
+            - /url: /
+          - link "Carrito 2" [ref=f1086e10] [cursor=pointer]:
+            - /url: /cart
+            - text: Carrito
+            - generic [ref=f1086e11]: "2"
+          - link "Login" [ref=f1086e12] [cursor=pointer]:
+            - /url: /login
+    - main [ref=f1086e13]:
+      - generic [ref=f1086e14]:
+        - navigation "Navegación principal" [ref=f1086e16]:
+          - generic [ref=f1086e17]:
+            - generic [ref=f1086e18]:
+              - link "Ir al inicio" [ref=f1086e19] [cursor=pointer]:
+                - /url: /
+                - text: E-Analytics
+              - link "Inicio" [ref=f1086e21] [cursor=pointer]:
+                - /url: /
+            - generic [ref=f1086e22]:
+              - button "Carrito (2 items)" [ref=f1086e23]:
+                - generic [ref=f1086e26]: "2"
+              - generic [ref=f1086e27]:
+                - generic [ref=f1086e28]: customer@test.com
+                - button "Cerrar sesión" [ref=f1086e29]
+        - main [ref=f1086e30]:
+          - generic [ref=f1086e32]:
+            - heading "Error en el pago" [level=2] [ref=f1086e36]
+            - paragraph [ref=f1086e37]: new row violates row-level security policy for table "orders"
+            - generic [ref=f1086e38]:
+              - link [ref=f1086e39] [cursor=pointer]:
+                - /url: /cart
+                - button "Volver al carrito" [ref=f1086e40]
+              - link [ref=f1086e41] [cursor=pointer]:
+                - /url: /
+                - button "Ir al inicio" [ref=f1086e42]
+        - generic [ref=f1086e44]:
+          - generic [ref=f1086e45]:
+            - generic [ref=f1086e46]:
+              - heading "Producto" [level=3] [ref=f1086e47]
+              - list [ref=f1086e48]:
+                - listitem [ref=f1086e49]:
+                  - link "Catálogo" [ref=f1086e50] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f1086e51]:
+                  - link "Precios" [ref=f1086e52] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e53]:
+                  - link "Características" [ref=f1086e54] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e55]:
+                  - link "Integraciones" [ref=f1086e56] [cursor=pointer]:
+                    - /url: /checkout/success
+            - generic [ref=f1086e57]:
+              - heading "Empresa" [level=3] [ref=f1086e58]
+              - list [ref=f1086e59]:
+                - listitem [ref=f1086e60]:
+                  - link "Sobre nosotros" [ref=f1086e61] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e62]:
+                  - link "Blog" [ref=f1086e63] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e64]:
+                  - link "Empleos" [ref=f1086e65] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e66]:
+                  - link "Prensa" [ref=f1086e67] [cursor=pointer]:
+                    - /url: /checkout/success
+            - generic [ref=f1086e68]:
+              - heading "Recursos" [level=3] [ref=f1086e69]
+              - list [ref=f1086e70]:
+                - listitem [ref=f1086e71]:
+                  - link "Documentación" [ref=f1086e72] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e73]:
+                  - link "Ayuda" [ref=f1086e74] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e75]:
+                  - link "Comunidad" [ref=f1086e76] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e77]:
+                  - link "Estado del sistema" [ref=f1086e78] [cursor=pointer]:
+                    - /url: /checkout/success
+            - generic [ref=f1086e79]:
+              - heading "Legal" [level=3] [ref=f1086e80]
+              - list [ref=f1086e81]:
+                - listitem [ref=f1086e82]:
+                  - link "Privacidad" [ref=f1086e83] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e84]:
+                  - link "Términos" [ref=f1086e85] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e86]:
+                  - link "Cookies" [ref=f1086e87] [cursor=pointer]:
+                    - /url: /checkout/success
+                - listitem [ref=f1086e88]:
+                  - link "Licencias" [ref=f1086e89] [cursor=pointer]:
+                    - /url: /checkout/success
+          - generic [ref=f1086e90]:
+            - paragraph [ref=f1086e91]: © 2026 E-Analytics Dashboard. Todos los derechos reservados.
+            - generic [ref=f1086e92]:
+              - link "Twitter" [ref=f1086e93] [cursor=pointer]:
+                - /url: "#"
+              - link "GitHub" [ref=f1086e96] [cursor=pointer]:
+                - /url: "#"
+              - link "LinkedIn" [ref=f1086e99] [cursor=pointer]:
+                - /url: "#"
+    - contentinfo [ref=f1086e102]:
+      - paragraph [ref=f1086e104]: E-commerce Analytics Dashboard — Proyecto de aprendizaje
+  - generic "Notificaciones"

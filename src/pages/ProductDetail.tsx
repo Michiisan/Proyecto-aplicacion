@@ -4,8 +4,6 @@ import { useProduct } from '@/hooks/useProducts';
 import { useCartStore } from '@/stores/cartStore';
 import { trackProductView } from '@/services/analytics';
 import { formatCurrency } from '@/utils/format';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/Button';
 
 export function ProductDetail() {
@@ -22,8 +20,7 @@ export function ProductDetail() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
+      <div className="flex-1">
         <main className="flex-1 flex items-center justify-center px-4">
           <div className="max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="aspect-square bg-[var(--color-border)] rounded-lg animate-pulse" />
@@ -37,15 +34,13 @@ export function ProductDetail() {
             </div>
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
 
   if (error || !product) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
+      <div className="flex-1">
         <main className="flex-1 flex items-center justify-center px-4">
           <div className="max-w-md w-full text-center">
             <div
@@ -62,7 +57,6 @@ export function ProductDetail() {
             </Link>
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
@@ -79,8 +73,7 @@ export function ProductDetail() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
+    <div className="flex-1">
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
         <Link
           to="/"
@@ -184,7 +177,6 @@ export function ProductDetail() {
           </div>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

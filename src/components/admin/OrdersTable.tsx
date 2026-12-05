@@ -5,7 +5,12 @@ import {
   type SortingState,
   type PaginationState,
 } from '@tanstack/react-table';
-import { createColumnHelper, coreFeatures, rowSortingFeature, columnVisibilityFeature } from '@tanstack/table-core';
+import {
+  createColumnHelper,
+  coreFeatures,
+  rowSortingFeature,
+  columnVisibilityFeature,
+} from '@tanstack/table-core';
 import type { Order } from '@/types/order';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
