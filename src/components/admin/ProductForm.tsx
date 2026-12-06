@@ -214,7 +214,8 @@ export function ProductForm({
         </label>
         <Select
           id="category"
-          {...form.register('category')}
+          value={form.watch('category')}
+          onChangeEvent={form.register('category').onChange}
           options={categories.map(c => ({ value: c, label: c }))}
           placeholder="Seleccionar categoría"
           error={form.formState.errors.category?.message}

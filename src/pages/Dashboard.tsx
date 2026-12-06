@@ -112,7 +112,7 @@ export function Dashboard() {
             label="Comparar con"
             options={COMPARE_OPTIONS}
             value={comparePeriod || ''}
-            onChange={e => handleCompareChange(e.target.value as ComparePeriod)}
+            onChange={value => handleCompareChange(value as ComparePeriod)}
             placeholder="Seleccionar comparación"
           />
         </div>

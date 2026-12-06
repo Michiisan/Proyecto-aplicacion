@@ -8,7 +8,11 @@ export const CARRIER_TEMPLATES: CarrierTemplate[] = [
   { name: 'Correos', urlTemplate: 'https://www.correos.es/ssi/seguimiento/envio/{tracking}' },
   { name: 'MRW', urlTemplate: 'https://www.mrw.es/rastreo-envio/{tracking}' },
   { name: 'Seur', urlTemplate: 'https://www.seur.com/es/seguimiento-envio/{tracking}' },
-  { name: 'DHL', urlTemplate: 'https://www.dhl.com/es-es/home/tracking/tracking-express.html?submit=1&tracking-id={tracking}' },
+  {
+    name: 'DHL',
+    urlTemplate:
+      'https://www.dhl.com/es-es/home/tracking/tracking-express.html?submit=1&tracking-id={tracking}',
+  },
   { name: 'UPS', urlTemplate: 'https://www.ups.com/track?loc=es_ES&tracknum={tracking}' },
   { name: 'FedEx', urlTemplate: 'https://www.fedex.com/fedextrack/?trknbr={tracking}' },
   { name: 'GLS', urlTemplate: 'https://gls-group.eu/ES/es/seguimiento?match={tracking}' },
@@ -42,7 +46,10 @@ export function getCarrierNames(): string[] {
 /**
  * Validate tracking input for shipped status
  */
-export function validateTrackingInput(carrier: string, trackingNumber: string): { valid: boolean; error?: string } {
+export function validateTrackingInput(
+  carrier: string,
+  trackingNumber: string
+): { valid: boolean; error?: string } {
   if (!carrier) {
     return { valid: false, error: 'Transportista requerido' };
   }

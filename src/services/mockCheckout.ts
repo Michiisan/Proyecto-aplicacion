@@ -154,7 +154,20 @@ export async function mockCreateOrderFromStripe(session: MockCheckoutSession): P
     tax_cents,
     shipping_cents,
     total_cents,
+    // Legacy status (derived)
     status: 'processing',
+    // New dual status fields
+    payment_status: 'paid',
+    fulfillment_status: 'pending',
+    // Tracking fields (null for new orders)
+    tracking_number: null,
+    tracking_carrier: null,
+    tracking_url: null,
+    // Fulfillment timestamps (null for new orders)
+    shipped_at: null,
+    delivered_at: null,
+    processed_at: now, // Order is processed immediately in mock
+    packed_at: null,
     stripe_session_id: session.id,
     created_at: now,
     updated_at: now,

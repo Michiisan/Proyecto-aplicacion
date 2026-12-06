@@ -54,27 +54,7 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const stripe = new Stripe(stripeSecretKey, { apiVersion: '2023-10-16' });
 
-    // Get user from auth header
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Missing authorization header' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-
-    if (authError || !user) {
-      console.error('Auth error:', authError?.message);
-      return new Response(JSON.stringify({ error: 'Invalid or expired token' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Parse request body
+    // Parse request body FIRST
     const body = await req.json();
     const { sessionId } = body;
 
@@ -83,6 +63,25 @@ serve(async (req) => {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+    }
+
+    // Validate sessionId format (Stripe Checkout Session IDs start with cs_test_ or cs_live_)
+    if (!/^cs_(test|live)_/.test(sessionId)) {
+      return new Response(JSON.stringify({ error: 'Invalid sessionId format' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Optional: Verify user if auth header provided
+    let authenticatedUser: { id: string; email: string } | null = null;
+    const authHeader = req.headers.get('Authorization');
+    if (authHeader) {
+      const token = authHeader.replace('Bearer ', '');
+      const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+      if (!authError && user) {
+        authenticatedUser = { id: user.id, email: user.email || '' };
+      }
     }
 
     // Retrieve session from Stripe
@@ -98,13 +97,33 @@ serve(async (req) => {
       });
     }
 
-    // Return session data for order creation
+    // If authenticated, verify session ownership
+    if (authenticatedUser) {
+      const sessionEmail = session.customer_details?.email || session.metadata?.customer_email;
+      const sessionClientRef = session.client_reference_id;
+
+      // Check if session belongs to authenticated user
+      const ownsSession =
+        (sessionEmail && sessionEmail === authenticatedUser.email) ||
+        (sessionClientRef && sessionClientRef === authenticatedUser.id);
+
+      if (!ownsSession) {
+        console.warn('Auth user does not own this session, denying access');
+        return new Response(JSON.stringify({ error: 'Unauthorized: session does not belong to user' }), {
+          status: 403,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+    }
+
+    // For guest checkout (no auth), return minimal data - only what's needed for order creation
+    // Full session data (customer PII) is only returned to authenticated owners
+    const isGuest = !authenticatedUser;
+
     const lineItems = session.line_items?.data || [];
     const items = lineItems.map((item) => {
-      // Handle both price_data (from Checkout Sessions) and price (from Price objects)
       const priceData = item.price_data || item.price;
       const productData = priceData?.product_data;
-      // Use unit_amount (not amount_total which is unit * quantity)
       const unitAmount = priceData?.unit_amount || (item.amount_total && item.quantity ? Math.round(item.amount_total / item.quantity) : 0);
       return {
         product_id: item.metadata?.product_id || productData?.metadata?.product_id || '',
@@ -115,9 +134,9 @@ serve(async (req) => {
       };
     });
 
-    return new Response(JSON.stringify({
+    // Build response: minimal for guest, full for authenticated owner
+    const responseData: Record<string, unknown> = {
       id: session.id,
-      customer_email: session.customer_details?.email || session.metadata?.customer_email,
       amount_total: session.amount_total,
       amount_subtotal: session.amount_subtotal,
       amount_tax: session.total_details?.amount_tax || 0,
@@ -126,7 +145,14 @@ serve(async (req) => {
       items,
       payment_status: session.payment_status,
       created: session.created,
-    }), {
+    };
+
+    // Only include customer_email for authenticated owners (or if explicitly in metadata for guest)
+    if (!isGuest || session.metadata?.customer_email) {
+      responseData.customer_email = session.customer_details?.email || session.metadata?.customer_email;
+    }
+
+    return new Response(JSON.stringify(responseData), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

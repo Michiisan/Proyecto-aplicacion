@@ -115,7 +115,7 @@ serve(async (req) => {
 
     // Parse request body FIRST
     const body = await req.json();
-    const { items, customerEmail, successUrl, cancelUrl, metadata } = body;
+    const { items, customerEmail, successUrl, cancelUrl } = body;
 
     // Type for cart items
     interface CartItem {

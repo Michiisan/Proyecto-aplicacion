@@ -87,7 +87,7 @@ serve(async (req) => {
       global: { fetch: (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(10000) }) }
     });
 
-    // Handle checkout.session.completed
+    // Handle checkout.session.completed - Payment confirmed
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
       console.log('[WEBHOOK] Processing session:', session.id);
@@ -159,7 +159,7 @@ serve(async (req) => {
         });
       }
 
-      // Create order
+      // Create order with NEW dual status fields
       console.log('[WEBHOOK] Creating new order...', { merchantId, customerEmail, totalCents });
       const { data: order, error: orderError } = await supabase
         .from('orders')
@@ -171,7 +171,11 @@ serve(async (req) => {
           tax_cents: taxCents,
           shipping_cents: shippingCents,
           total_cents: totalCents,
-          status: 'paid',
+          // Legacy status (derived)
+          status: 'processing',
+          // New dual status fields
+          payment_status: 'paid',
+          fulfillment_status: 'pending',
           stripe_session_id: session.id,
         })
         .select()
@@ -192,7 +196,7 @@ serve(async (req) => {
 
       console.log('[WEBHOOK] Order created successfully:', order.id);
 
-      // Track purchase analytics event (non-blocking) - use separate try/catch
+      // Track purchase analytics event (non-blocking)
       try {
         console.log('[WEBHOOK] Recording analytics event...');
         const { error: analyticsError } = await supabase.from('analytics_events').insert({
@@ -219,9 +223,131 @@ serve(async (req) => {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
-    } else {
-      console.log('[WEBHOOK] Unhandled event type:', event.type);
     }
+
+    // Handle checkout.session.expired - Payment failed/abandoned
+    if (event.type === 'checkout.session.expired') {
+      const session = event.data.object as Stripe.Checkout.Session;
+      console.log('[WEBHOOK] Session expired:', session.id);
+
+      // Find and update order to payment_status = 'failed'
+      const { data: order, error } = await supabase
+        .from('orders')
+        .update({ payment_status: 'failed', status: 'pending', updated_at: new Date().toISOString() })
+        .eq('stripe_session_id', session.id)
+        .select()
+        .single();
+
+      if (error) {
+        console.warn('[WEBHOOK] No order found for expired session or update failed:', session.id, error);
+      } else {
+        console.log('[WEBHOOK] Order updated to payment_status=failed:', order.id);
+      }
+
+      return new Response(JSON.stringify({ received: true }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Handle payment_intent.payment_failed - Payment failed
+    if (event.type === 'payment_intent.payment_failed') {
+      const paymentIntent = event.data.object as Stripe.PaymentIntent;
+      console.log('[WEBHOOK] Payment failed:', paymentIntent.id);
+
+      // Find order by metadata or session
+      const sessionId = paymentIntent.metadata?.checkout_session_id;
+      if (sessionId) {
+        const { data: order, error } = await supabase
+          .from('orders')
+          .update({ payment_status: 'failed', status: 'pending', updated_at: new Date().toISOString() })
+          .eq('stripe_session_id', sessionId)
+          .select()
+          .single();
+
+        if (error) {
+          console.warn('[WEBHOOK] No order found for failed payment or update failed:', sessionId, error);
+        } else {
+          console.log('[WEBHOOK] Order updated to payment_status=failed:', order.id);
+        }
+      }
+
+      return new Response(JSON.stringify({ received: true }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Handle charge.refunded - Full or partial refund
+    if (event.type === 'charge.refunded') {
+      const charge = event.data.object as Stripe.Charge;
+      console.log('[WEBHOOK] Charge refunded:', charge.id, 'amount_refunded:', charge.amount_refunded, 'amount:', charge.amount);
+
+      const sessionId = charge.metadata?.checkout_session_id;
+      if (sessionId) {
+        const isPartial = charge.amount_refunded < charge.amount;
+        const newPaymentStatus = isPartial ? 'partially_refunded' : 'refunded';
+        const newLegacyStatus = isPartial ? 'paid' : 'refunded'; // Legacy: partially_refunded still shows as paid
+
+        const { data: order, error } = await supabase
+          .from('orders')
+          .update({
+            payment_status: newPaymentStatus,
+            status: newLegacyStatus,
+            updated_at: new Date().toISOString()
+          })
+          .eq('stripe_session_id', sessionId)
+          .select()
+          .single();
+
+        if (error) {
+          console.warn('[WEBHOOK] No order found for refund or update failed:', sessionId, error);
+        } else {
+          console.log('[WEBHOOK] Order updated to payment_status=' + newPaymentStatus + ':', order.id);
+        }
+      }
+
+      return new Response(JSON.stringify({ received: true }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Handle payment_intent.succeeded - Fallback for confirmed payments
+    if (event.type === 'payment_intent.succeeded') {
+      const paymentIntent = event.data.object as Stripe.PaymentIntent;
+      console.log('[WEBHOOK] Payment succeeded:', paymentIntent.id);
+
+      const sessionId = paymentIntent.metadata?.checkout_session_id;
+      if (sessionId) {
+        // Check if order exists and has payment_status = pending (webhook might have missed checkout.session.completed)
+        const { data: order, error } = await supabase
+          .from('orders')
+          .update({
+            payment_status: 'paid',
+            fulfillment_status: 'pending',
+            status: 'processing',
+            updated_at: new Date().toISOString()
+          })
+          .eq('stripe_session_id', sessionId)
+          .eq('payment_status', 'pending')
+          .select()
+          .single();
+
+        if (error) {
+          console.warn('[WEBHOOK] No pending order found for succeeded payment or already processed:', sessionId, error);
+        } else {
+          console.log('[WEBHOOK] Order updated to payment_status=paid:', order.id);
+        }
+      }
+
+      return new Response(JSON.stringify({ received: true }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    console.log('[WEBHOOK] Unhandled event type:', event.type);
 
     return new Response(JSON.stringify({ received: true }), {
       status: 200,

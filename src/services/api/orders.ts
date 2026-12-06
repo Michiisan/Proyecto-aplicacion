@@ -8,6 +8,8 @@ import type {
   OrderItem,
   StripeCheckoutSession,
   OrderRow,
+  FulfillmentUpdateRequest,
+  PaymentStatusUpdateRequest,
 } from '@/types/order';
 import { handleApiError } from './errors';
 import { getSupabaseUrl } from '@/utils/env';
@@ -24,6 +26,15 @@ function mapOrderRow(row: OrderRow): Order {
     shipping_cents: row.shipping_cents,
     total_cents: row.total_cents,
     status: row.status,
+    payment_status: row.payment_status,
+    fulfillment_status: row.fulfillment_status,
+    tracking_number: row.tracking_number,
+    tracking_carrier: row.tracking_carrier,
+    tracking_url: row.tracking_url,
+    shipped_at: row.shipped_at,
+    delivered_at: row.delivered_at,
+    processed_at: row.processed_at,
+    packed_at: row.packed_at,
     stripe_session_id: row.stripe_session_id,
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -346,6 +357,133 @@ export const ordersApi = {
         revenueTrend: data.revenueTrend || [],
         recentOrders: data.recentOrders || [],
       };
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  // Customer order history - uses RLS (customer_email = auth.email())
+  async listCustomerOrders(filters?: Omit<OrderFilters, 'customerEmail'>): Promise<Order[]> {
+    try {
+      let query = getSupabase().from('orders').select('*');
+
+      if (filters?.status?.length) {
+        query = query.in('status', filters.status);
+      }
+
+      if (filters?.payment_status?.length) {
+        query = query.in('payment_status', filters.payment_status);
+      }
+
+      if (filters?.fulfillment_status?.length) {
+        query = query.in('fulfillment_status', filters.fulfillment_status);
+      }
+
+      if (filters?.dateFrom) {
+        query = query.gte('created_at', filters.dateFrom);
+      }
+
+      if (filters?.dateTo) {
+        query = query.lte('created_at', filters.dateTo);
+      }
+
+      const sortBy = filters?.sortBy || 'created_at';
+      const sortOrder = filters?.sortOrder || 'desc';
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' });
+
+      const page = filters?.page || 1;
+      const pageSize = filters?.pageSize || 20;
+      const from = (page - 1) * pageSize;
+      const to = from + pageSize - 1;
+      query = query.range(from, to);
+
+      const { data, error } = await query;
+      if (error) throw handleApiError(error);
+      return (data || []).map(mapOrderRow);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  // Admin fulfillment update - calls DB function for validation + timestamps
+  async updateFulfillmentStatus(id: string, request: FulfillmentUpdateRequest): Promise<Order> {
+    try {
+      const { data, error } = await getSupabase()
+        .rpc('update_order_fulfillment', {
+          p_order_id: id,
+          p_new_fulfillment_status: request.fulfillment_status,
+          p_tracking_number: request.tracking_number,
+          p_tracking_carrier: request.tracking_carrier,
+          p_tracking_url: request.tracking_url,
+        })
+        .single();
+
+      if (error) throw handleApiError(error);
+      return mapOrderRow(data as OrderRow);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  // Payment status update (webhook use) - calls DB function
+  async updatePaymentStatus(id: string, request: PaymentStatusUpdateRequest): Promise<Order> {
+    try {
+      const { data, error } = await getSupabase()
+        .rpc('update_order_payment_status', {
+          p_order_id: id,
+          p_new_payment_status: request.payment_status,
+        })
+        .single();
+
+      if (error) throw handleApiError(error);
+      return mapOrderRow(data as OrderRow);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  // Admin orders list with full filters
+  async listAdminOrders(filters?: OrderFilters): Promise<Order[]> {
+    try {
+      let query = getSupabase().from('orders').select('*');
+
+      if (filters?.status?.length) {
+        query = query.in('status', filters.status);
+      }
+
+      if (filters?.payment_status?.length) {
+        query = query.in('payment_status', filters.payment_status);
+      }
+
+      if (filters?.fulfillment_status?.length) {
+        query = query.in('fulfillment_status', filters.fulfillment_status);
+      }
+
+      if (filters?.dateFrom) {
+        query = query.gte('created_at', filters.dateFrom);
+      }
+
+      if (filters?.dateTo) {
+        query = query.lte('created_at', filters.dateTo);
+      }
+
+      if (filters?.customerEmail) {
+        query = query.ilike('customer_email', `%${filters.customerEmail}%`);
+      }
+
+      const sortBy = filters?.sortBy || 'created_at';
+      const sortOrder = filters?.sortOrder || 'desc';
+      query = query.order(sortBy, { ascending: sortOrder === 'asc' });
+
+      const page = filters?.page || 1;
+      const pageSize = filters?.pageSize || 20;
+      const from = (page - 1) * pageSize;
+      const to = from + pageSize - 1;
+      query = query.range(from, to);
+
+      const { data, error } = await query;
+      if (error) throw handleApiError(error);
+      return (data || []).map(mapOrderRow);
     } catch (error) {
       throw handleApiError(error);
     }

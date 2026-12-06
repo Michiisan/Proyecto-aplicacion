@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   useTable,
   flexRender,
@@ -11,16 +11,28 @@ import {
   rowSortingFeature,
   columnVisibilityFeature,
 } from '@tanstack/table-core';
-import type { Order } from '@/types/order';
+import type { Order, PaymentStatus, FulfillmentStatus } from '@/types/order';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Select } from '@/components/ui/Select';
 import { formatCurrency } from '@/utils/format';
+import {
+  PAYMENT_STATUS_LABELS,
+  PAYMENT_STATUS_VARIANTS,
+  FULFILLMENT_STATUS_LABELS,
+  FULFILLMENT_STATUS_VARIANTS,
+} from '@/utils/fulfillment';
+import { TrackingModal } from './TrackingModal';
 
 interface OrdersTableProps {
   orders: Order[];
   isLoading: boolean;
   onViewDetails: (order: Order) => void;
-  onUpdateStatus: (order: Order, newStatus: Order['status']) => void;
+  onUpdateFulfillment: (
+    order: Order,
+    newStatus: FulfillmentStatus,
+    tracking?: { number: string; carrier: string }
+  ) => void;
   pageCount: number;
   currentPage: number;
   onPageChange: (page: number) => void;
@@ -28,46 +40,27 @@ interface OrdersTableProps {
   onPageSizeChange: (pageSize: number) => void;
   sorting: SortingState;
   onSortingChange: (sorting: SortingState) => void;
+  fulfillmentStatusFilter?: string;
+  onFulfillmentStatusFilterChange?: (status: string) => void;
 }
 
 const columnHelper = createColumnHelper();
 
-const STATUS_LABELS: Record<Order['status'], string> = {
-  pending: 'Pendiente',
-  processing: 'Procesando',
-  shipped: 'Enviado',
-  delivered: 'Entregado',
-  cancelled: 'Cancelado',
-  refunded: 'Reembolsado',
-};
-
-const STATUS_VARIANTS: Record<
-  Order['status'],
-  'default' | 'info' | 'warning' | 'success' | 'danger'
-> = {
-  pending: 'default',
-  processing: 'info',
-  shipped: 'warning',
-  delivered: 'success',
-  cancelled: 'danger',
-  refunded: 'default',
-};
-
-// Valid status transitions
-const VALID_TRANSITIONS: Record<Order['status'], Order['status'][]> = {
+// Valid fulfillment transitions (only when payment_status = paid)
+const VALID_FULFILLMENT_TRANSITIONS: Record<FulfillmentStatus, FulfillmentStatus[]> = {
   pending: ['processing', 'cancelled'],
-  processing: ['shipped', 'cancelled'],
+  processing: ['packed', 'cancelled'],
+  packed: ['shipped', 'cancelled'],
   shipped: ['delivered', 'cancelled'],
-  delivered: ['refunded'],
+  delivered: ['cancelled'],
   cancelled: [],
-  refunded: [],
 };
 
 export function OrdersTable({
   orders,
   isLoading,
   onViewDetails,
-  onUpdateStatus,
+  onUpdateFulfillment,
   pageCount,
   currentPage,
   onPageChange,
@@ -75,7 +68,41 @@ export function OrdersTable({
   onPageSizeChange,
   sorting,
   onSortingChange,
+  fulfillmentStatusFilter,
+  onFulfillmentStatusFilterChange,
 }: OrdersTableProps) {
+  const [trackingModalOpen, setTrackingModalOpen] = useState(false);
+  const [pendingOrder, setPendingOrder] = useState<Order | null>(null);
+  const [pendingStatus, setPendingStatus] = useState<FulfillmentStatus | null>(null);
+
+  const handleTrackingConfirm = (data: { carrier: string; trackingNumber: string }) => {
+    if (pendingOrder && pendingStatus) {
+      onUpdateFulfillment(pendingOrder, pendingStatus, {
+        number: data.trackingNumber,
+        carrier: data.carrier,
+      });
+    }
+    setTrackingModalOpen(false);
+    setPendingOrder(null);
+    setPendingStatus(null);
+  };
+
+  const handleTrackingCancel = () => {
+    setTrackingModalOpen(false);
+    setPendingOrder(null);
+    setPendingStatus(null);
+  };
+
+  const fulfillmentStatusOptions = [
+    { value: '', label: 'Todos los estados de envío' },
+    { value: 'pending', label: 'Pendiente' },
+    { value: 'processing', label: 'Procesando' },
+    { value: 'packed', label: 'Empaquetado' },
+    { value: 'shipped', label: 'Enviado' },
+    { value: 'delivered', label: 'Entregado' },
+    { value: 'cancelled', label: 'Cancelado' },
+  ];
+
   const columns = useMemo(
     () => [
       columnHelper.accessor('id', {
@@ -92,11 +119,24 @@ export function OrdersTable({
         header: 'Total',
         cell: info => formatCurrency(info.getValue()),
       }),
-      columnHelper.accessor('status', {
-        header: 'Estado',
+      columnHelper.accessor('payment_status', {
+        header: 'Estado de pago',
         cell: info => {
-          const status = info.getValue() as Order['status'];
-          return <Badge variant={STATUS_VARIANTS[status]}>{STATUS_LABELS[status]}</Badge>;
+          const status = info.getValue() as PaymentStatus;
+          return (
+            <Badge variant={PAYMENT_STATUS_VARIANTS[status]}>{PAYMENT_STATUS_LABELS[status]}</Badge>
+          );
+        },
+      }),
+      columnHelper.accessor('fulfillment_status', {
+        header: 'Estado de envío',
+        cell: info => {
+          const status = info.getValue() as FulfillmentStatus;
+          return (
+            <Badge variant={FULFILLMENT_STATUS_VARIANTS[status]}>
+              {FULFILLMENT_STATUS_LABELS[status]}
+            </Badge>
+          );
         },
       }),
       columnHelper.accessor('created_at', {
@@ -115,17 +155,29 @@ export function OrdersTable({
         header: 'Acciones',
         cell: info => {
           const order = info.row.original as Order;
-          const validNextStatuses = VALID_TRANSITIONS[order.status] || [];
+          const canFulfill = order.payment_status === 'paid';
+          const validNextStatuses = VALID_FULFILLMENT_TRANSITIONS[order.fulfillment_status] || [];
 
           return (
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={() => onViewDetails(order)}>
                 Ver
               </Button>
-              {validNextStatuses.length > 0 && (
+              {canFulfill && validNextStatuses.length > 0 && (
                 <select
                   className="text-sm border border-gray-300 rounded px-2 py-1 bg-white"
-                  onChange={e => onUpdateStatus(order, e.target.value as Order['status'])}
+                  onChange={e => {
+                    const newStatus = e.target.value as FulfillmentStatus;
+                    if (newStatus === 'shipped') {
+                      setPendingOrder(order);
+                      setPendingStatus(newStatus);
+                      setTrackingModalOpen(true);
+                    } else {
+                      onUpdateFulfillment(order, newStatus);
+                    }
+                    // Reset select
+                    e.target.value = '';
+                  }}
                   disabled={validNextStatuses.length === 0}
                 >
                   <option value="" disabled selected>
@@ -133,7 +185,7 @@ export function OrdersTable({
                   </option>
                   {validNextStatuses.map(s => (
                     <option key={s} value={s}>
-                      {STATUS_LABELS[s]}
+                      {FULFILLMENT_STATUS_LABELS[s]}
                     </option>
                   ))}
                 </select>
@@ -143,7 +195,7 @@ export function OrdersTable({
         },
       }),
     ],
-    [onViewDetails, onUpdateStatus]
+    [onViewDetails, onUpdateFulfillment]
   );
 
   const table = useTable({
@@ -218,42 +270,65 @@ export function OrdersTable({
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
-          {table.getHeaderGroups().map(headerGroup => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map(header => (
-                <th
-                  key={header.id}
-                  className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
-                  onClick={header.column.getToggleSortingHandler()}
-                  style={{ userSelect: 'none' }}
-                >
-                  <div className="flex items-center gap-1">
-                    {flexRender(header.column.columnDef.header, header.getContext())}
-                    {{
-                      asc: ' ↑',
-                      desc: ' ↓',
-                    }[header.column.getIsSorted() as string] ?? null}
-                  </div>
-                </th>
-              ))}
-            </tr>
-          ))}
-        </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
-          {table.getRowModel().rows.map(row => (
-            <tr key={row.id} className="hover:bg-gray-50">
-              {row.getVisibleCells().map(cell => (
-                <td key={cell.id} className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div className="space-y-4">
+      {/* Fulfillment Status Filter */}
+      {onFulfillmentStatusFilterChange && (
+        <div className="bg-white rounded-lg border border-gray-200 p-4">
+          <Select
+            label="Filtrar por estado de envío"
+            options={fulfillmentStatusOptions}
+            value={fulfillmentStatusFilter || ''}
+            onChange={onFulfillmentStatusFilterChange}
+            placeholder="Todos los estados de envío"
+            className="max-w-xs"
+          />
+        </div>
+      )}
+
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50">
+            {table.getHeaderGroups().map(headerGroup => (
+              <tr key={headerGroup.id}>
+                {headerGroup.headers.map(header => (
+                  <th
+                    key={header.id}
+                    className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 select-none"
+                    onClick={header.column.getToggleSortingHandler()}
+                    style={{ userSelect: 'none' }}
+                  >
+                    <div className="flex items-center gap-1">
+                      {flexRender(header.column.columnDef.header, header.getContext())}
+                      {{
+                        asc: ' ↑',
+                        desc: ' ↓',
+                      }[header.column.getIsSorted() as string] ?? null}
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            ))}
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {table.getRowModel().rows.map(row => (
+              <tr key={row.id} className="hover:bg-gray-50">
+                {row.getVisibleCells().map(cell => (
+                  <td key={cell.id} className="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Tracking Modal */}
+      <TrackingModal
+        isOpen={trackingModalOpen}
+        onConfirm={handleTrackingConfirm}
+        onCancel={handleTrackingCancel}
+      />
     </div>
   );
 }

@@ -3,7 +3,13 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { Order } from '@/types/order';
 import { Button } from '@/components/ui/Button';
-import { PAYMENT_STATUS_VARIANTS, FULFILLMENT_STATUS_VARIANTS, PAYMENT_STATUS_LABELS, FULFILLMENT_STATUS_LABELS, deriveLegacyStatus } from '@/utils/fulfillment';
+import {
+  PAYMENT_STATUS_VARIANTS,
+  FULFILLMENT_STATUS_VARIANTS,
+  PAYMENT_STATUS_LABELS,
+  FULFILLMENT_STATUS_LABELS,
+  deriveLegacyStatus,
+} from '@/utils/fulfillment';
 import { buildTrackingUrl } from '@/utils/tracking';
 
 interface OrderDetailDrawerProps {
@@ -36,13 +42,17 @@ export function OrderDetailDrawer({ isOpen, onClose, order }: OrderDetailDrawerP
   const fulfillmentStatusVariant = FULFILLMENT_STATUS_VARIANTS[order.fulfillment_status];
   const fulfillmentStatusLabel = FULFILLMENT_STATUS_LABELS[order.fulfillment_status];
   const legacyStatus = deriveLegacyStatus(order.payment_status, order.fulfillment_status);
-  const legacyStatusVariant = FULFILLMENT_STATUS_VARIANTS[legacyStatus as keyof typeof FULFILLMENT_STATUS_VARIANTS];
-  const legacyStatusLabel = FULFILLMENT_STATUS_LABELS[legacyStatus as keyof typeof FULFILLMENT_STATUS_LABELS];
+  const legacyStatusVariant =
+    FULFILLMENT_STATUS_VARIANTS[legacyStatus as keyof typeof FULFILLMENT_STATUS_VARIANTS];
+  const legacyStatusLabel =
+    FULFILLMENT_STATUS_LABELS[legacyStatus as keyof typeof FULFILLMENT_STATUS_LABELS];
 
-  const showTracking = order.fulfillment_status === 'shipped' || order.fulfillment_status === 'delivered';
-  const trackUrl = order.tracking_number && order.tracking_carrier
-    ? buildTrackingUrl(order.tracking_carrier, order.tracking_number)
-    : null;
+  const showTracking =
+    order.fulfillment_status === 'shipped' || order.fulfillment_status === 'delivered';
+  const trackUrl =
+    order.tracking_number && order.tracking_carrier
+      ? buildTrackingUrl(order.tracking_carrier, order.tracking_number)
+      : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4">
@@ -96,13 +106,17 @@ export function OrderDetailDrawer({ isOpen, onClose, order }: OrderDetailDrawerP
           <div className="flex flex-wrap gap-2">
             <div className="flex items-center gap-1.5">
               <span className="text-sm text-gray-500">Estado de pago:</span>
-              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${paymentStatusVariant}`}>
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${paymentStatusVariant}`}
+              >
                 {paymentStatusLabel}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-sm text-gray-500">Estado de envío:</span>
-              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${fulfillmentStatusVariant}`}>
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${fulfillmentStatusVariant}`}
+              >
                 {fulfillmentStatusLabel}
               </span>
             </div>
@@ -122,9 +136,7 @@ export function OrderDetailDrawer({ isOpen, onClose, order }: OrderDetailDrawerP
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-gray-900 truncate">{item.name}</p>
                     <p className="text-sm text-gray-500">Cantidad: {item.quantity}</p>
-                    <p className="text-sm text-gray-900">
-                      {formatCurrency(item.price_cents)} c/u
-                    </p>
+                    <p className="text-sm text-gray-900">{formatCurrency(item.price_cents)} c/u</p>
                   </div>
                   <div className="text-right">
                     <p className="font-semibold text-gray-900">
@@ -184,7 +196,8 @@ export function OrderDetailDrawer({ isOpen, onClose, order }: OrderDetailDrawerP
               </div>
               {order.shipped_at && (
                 <p className="text-sm text-blue-700 mt-2">
-                  Fecha de envío: <span className="font-medium">{formatDate(order.shipped_at)}</span>
+                  Fecha de envío:{' '}
+                  <span className="font-medium">{formatDate(order.shipped_at)}</span>
                 </p>
               )}
             </div>
@@ -202,9 +215,7 @@ export function OrderDetailDrawer({ isOpen, onClose, order }: OrderDetailDrawerP
                       <div className="absolute left-[-10px] top-0 flex h-5 w-5 items-center justify-center">
                         <div
                           className={`h-2.5 w-2.5 rounded-full border-2 ${
-                            isCompleted
-                              ? 'bg-blue-600 border-blue-600'
-                              : 'bg-white border-gray-300'
+                            isCompleted ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-300'
                           }`}
                         />
                       </div>
@@ -220,7 +231,9 @@ export function OrderDetailDrawer({ isOpen, onClose, order }: OrderDetailDrawerP
                         <div
                           className="absolute left-[-2px] top-5 h-full w-0.5"
                           style={{
-                            background: isCompleted ? 'linear-gradient(to bottom, #3b82f6, #3b82f6)' : 'linear-gradient(to bottom, #e5e7eb, #e5e7eb)',
+                            background: isCompleted
+                              ? 'linear-gradient(to bottom, #3b82f6, #3b82f6)'
+                              : 'linear-gradient(to bottom, #e5e7eb, #e5e7eb)',
                           }}
                         />
                       )}

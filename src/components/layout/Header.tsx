@@ -13,9 +13,7 @@ export function Header() {
 
   const navLinks = [
     { path: '/', label: 'Inicio' },
-    ...(isAuthenticated && !isMerchant
-      ? [{ path: '/orders', label: 'Mis Pedidos' }]
-      : []),
+    ...(isAuthenticated && !isMerchant ? [{ path: '/orders', label: 'Mis Pedidos' }] : []),
     ...(isMerchant
       ? [
           { path: '/dashboard', label: 'Dashboard' },

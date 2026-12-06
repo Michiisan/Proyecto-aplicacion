@@ -1,6 +1,7 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/components/ui/ToastContext';
 import { Button } from '@/components/ui/Button';
@@ -36,11 +37,13 @@ export function Login() {
     }
   };
 
-  // Show error from auth store if any
-  if (error) {
-    showToast({ type: 'error', title: 'Error', message: error });
-    clearError();
-  }
+  // Show error from auth store if any - use useEffect to avoid setState during render
+  useEffect(() => {
+    if (error) {
+      showToast({ type: 'error', title: 'Error', message: error });
+      clearError();
+    }
+  }, [error, showToast, clearError]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">

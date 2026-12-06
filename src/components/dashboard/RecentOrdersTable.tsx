@@ -1,33 +1,18 @@
 import type { Order } from '@/types/order';
 import { Badge } from '@/components/ui/Badge';
 import { formatCurrency } from '@/utils/format';
+import {
+  PAYMENT_STATUS_LABELS,
+  PAYMENT_STATUS_VARIANTS,
+  FULFILLMENT_STATUS_LABELS,
+  FULFILLMENT_STATUS_VARIANTS,
+} from '@/utils/fulfillment';
 
 interface RecentOrdersTableProps {
   orders: Order[];
   isLoading?: boolean;
   onViewDetails?: (order: Order) => void;
 }
-
-const STATUS_LABELS: Record<Order['status'], string> = {
-  pending: 'Pendiente',
-  processing: 'Procesando',
-  shipped: 'Enviado',
-  delivered: 'Entregado',
-  cancelled: 'Cancelado',
-  refunded: 'Reembolsado',
-};
-
-const STATUS_VARIANTS: Record<
-  Order['status'],
-  'default' | 'info' | 'warning' | 'success' | 'danger'
-> = {
-  pending: 'default',
-  processing: 'info',
-  shipped: 'warning',
-  delivered: 'success',
-  cancelled: 'danger',
-  refunded: 'default',
-};
 
 export function RecentOrdersTable({
   orders,
@@ -118,9 +103,20 @@ export function RecentOrdersTable({
             <span className="text-sm font-medium text-gray-900 whitespace-nowrap">
               {formatCurrency(order.total_cents)}
             </span>
-            <Badge variant={STATUS_VARIANTS[order.status]} className="whitespace-nowrap">
-              {STATUS_LABELS[order.status]}
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Badge
+                variant={PAYMENT_STATUS_VARIANTS[order.payment_status]}
+                className="whitespace-nowrap"
+              >
+                {PAYMENT_STATUS_LABELS[order.payment_status]}
+              </Badge>
+              <Badge
+                variant={FULFILLMENT_STATUS_VARIANTS[order.fulfillment_status]}
+                className="whitespace-nowrap"
+              >
+                {FULFILLMENT_STATUS_LABELS[order.fulfillment_status]}
+              </Badge>
+            </div>
             <span className="text-xs text-gray-500 whitespace-nowrap">
               {new Date(order.created_at).toLocaleDateString('es-ES', {
                 day: '2-digit',

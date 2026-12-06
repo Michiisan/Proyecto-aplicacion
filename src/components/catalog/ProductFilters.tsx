@@ -108,7 +108,7 @@ export function ProductFilters({ categories, initialFilters = {} }: ProductFilte
               ...categories.map(c => ({ value: c, label: c })),
             ]}
             value={category}
-            onChange={e => setCategory(e.target.value)}
+            onChange={setCategory}
             placeholder="Todas las categorías"
           />
         </div>
@@ -139,7 +139,7 @@ export function ProductFilters({ categories, initialFilters = {} }: ProductFilte
               { value: 'updated_at', label: 'Actualizados recientemente' },
             ]}
             value={sortBy}
-            onChange={e => setSortBy(e.target.value)}
+            onChange={setSortBy}
           />
         </div>
       </div>

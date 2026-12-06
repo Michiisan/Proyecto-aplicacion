@@ -95,7 +95,7 @@ export function DateRangePicker({
             label="Período"
             options={PRESETS}
             value={preset}
-            onChange={e => handlePresetChange(e.target.value as DatePreset)}
+            onChange={value => handlePresetChange(value as DatePreset)}
             placeholder="Seleccionar período"
           />
         </div>

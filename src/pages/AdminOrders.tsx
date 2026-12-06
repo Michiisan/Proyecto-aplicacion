@@ -6,7 +6,7 @@ import { OrderDetailsDialog } from '@/components/admin/OrderDetailsDialog';
 import { Select } from '@/components/ui/Select';
 import { Input } from '@/components/ui/Input';
 import { ordersApi } from '@/services/api/orders';
-import type { Order, OrderFilters } from '@/types/order';
+import type { Order, OrderFilters, FulfillmentStatus } from '@/types/order';
 import type { SortingState } from '@tanstack/react-table';
 
 const PAGE_SIZE = 20;
@@ -20,27 +20,51 @@ export function AdminOrders() {
     sortBy: 'created_at',
     sortOrder: 'desc',
   });
+  const [fulfillmentStatusFilter, setFulfillmentStatusFilter] = useState('');
   const [sorting, setSorting] = useState<SortingState>([{ id: 'created_at', desc: true }]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   // Fetch orders
   const { data, isLoading } = useQuery({
-    queryKey: ['admin-orders', filters],
-    queryFn: () => ordersApi.list(filters),
+    queryKey: ['admin-orders', filters, fulfillmentStatusFilter],
+    queryFn: () =>
+      ordersApi.list({
+        ...filters,
+        fulfillment_status: fulfillmentStatusFilter
+          ? [fulfillmentStatusFilter as FulfillmentStatus]
+          : undefined,
+      }),
     placeholderData: prev => prev,
   });
 
-  // Update order status mutation
-  const updateStatusMutation = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: Order['status'] }) =>
-      ordersApi.updateStatus(id, status),
+  // Update fulfillment status mutation
+  const updateFulfillmentMutation = useMutation({
+    mutationFn: ({
+      id,
+      fulfillment_status,
+      tracking_number,
+      tracking_carrier,
+      tracking_url,
+    }: {
+      id: string;
+      fulfillment_status: FulfillmentStatus;
+      tracking_number?: string;
+      tracking_carrier?: string;
+      tracking_url?: string;
+    }) =>
+      ordersApi.updateFulfillmentStatus(id, {
+        fulfillment_status,
+        tracking_number,
+        tracking_carrier,
+        tracking_url,
+      }),
     onSuccess: () => {
-      showToast({ type: 'success', title: 'Estado actualizado correctamente' });
+      showToast({ type: 'success', title: 'Estado de envío actualizado correctamente' });
       queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
     },
     onError: (error: Error) => {
-      showToast({ type: 'error', title: error.message || 'Error al actualizar estado' });
+      showToast({ type: 'error', title: error.message || 'Error al actualizar estado de envío' });
     },
   });
 
@@ -50,12 +74,25 @@ export function AdminOrders() {
     setDialogOpen(true);
   }, []);
 
-  // Handle status change
-  const handleUpdateStatus = useCallback(
-    (order: Order, newStatus: Order['status']) => {
-      updateStatusMutation.mutate({ id: order.id, status: newStatus });
+  // Handle fulfillment status change
+  const handleUpdateFulfillment = useCallback(
+    (
+      order: Order,
+      newStatus: FulfillmentStatus,
+      tracking?: { number: string; carrier: string }
+    ) => {
+      updateFulfillmentMutation.mutate({
+        id: order.id,
+        fulfillment_status: newStatus,
+        tracking_number: tracking?.number,
+        tracking_carrier: tracking?.carrier,
+        tracking_url:
+          tracking?.number && tracking?.carrier
+            ? `https://www.${tracking.carrier.toLowerCase()}.com/track/${tracking.number}`
+            : undefined,
+      });
     },
-    [updateStatusMutation]
+    [updateFulfillmentMutation]
   );
 
   // Handle filter changes
@@ -78,7 +115,7 @@ export function AdminOrders() {
   const pageCount = Math.ceil(totalCount / PAGE_SIZE);
   const currentPage = filters.page ?? 1;
 
-  // Status filter options
+  // Status filter options (using legacy status for backward compatibility)
   const statusOptions = [
     { value: '', label: 'Todos los estados' },
     { value: 'pending', label: 'Pendiente' },
@@ -86,6 +123,7 @@ export function AdminOrders() {
     { value: 'shipped', label: 'Enviado' },
     { value: 'delivered', label: 'Entregado' },
     { value: 'cancelled', label: 'Cancelado' },
+    { value: 'refunded', label: 'Reembolsado' },
   ];
 
   return (
@@ -114,8 +152,7 @@ export function AdminOrders() {
               label="Estado"
               options={statusOptions}
               value={filters.status?.join(',') || ''}
-              onChange={e => {
-                const val = e.target.value;
+              onChange={val => {
                 if (val) {
                   handleFilterChange({ status: val.split(',') as Order['status'][] });
                 } else {
@@ -156,7 +193,7 @@ export function AdminOrders() {
           orders={orders}
           isLoading={isLoading}
           onViewDetails={handleViewDetails}
-          onUpdateStatus={handleUpdateStatus}
+          onUpdateFulfillment={handleUpdateFulfillment}
           pageCount={pageCount}
           currentPage={currentPage - 1}
           onPageChange={page => setFilters(prev => ({ ...prev, page: page + 1 }))}
@@ -164,6 +201,8 @@ export function AdminOrders() {
           onPageSizeChange={pageSize => setFilters(prev => ({ ...prev, pageSize, page: 1 }))}
           sorting={sorting}
           onSortingChange={handleSortingChange}
+          fulfillmentStatusFilter={fulfillmentStatusFilter}
+          onFulfillmentStatusFilterChange={setFulfillmentStatusFilter}
         />
       </div>
 

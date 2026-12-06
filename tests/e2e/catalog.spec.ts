@@ -48,8 +48,16 @@ const mockProducts = [
 
 test.describe('Catalog Flow - Scenario 1 (quickstart.md)', () => {
   test.beforeEach(async ({ page }) => {
+    // Set test environment to prevent real Supabase connections
+    await page.addInitScript(() => {
+      window.__TEST_ENV__ = {
+        VITE_SUPABASE_URL: 'https://test.supabase.co',
+        VITE_SUPABASE_ANON_KEY: 'test-anon-key',
+        VITE_STRIPE_PUBLISHABLE_KEY: 'pk_test_test-key',
+      };
+    });
+
     // Mock the products API - Supabase REST API pattern
-    // NOTE: These routes will be intercepted once routing is implemented (T045-T046)
     await page.route('**/rest/v1/products*', async route => {
       await route.fulfill({
         status: 200,
@@ -72,6 +80,11 @@ test.describe('Catalog Flow - Scenario 1 (quickstart.md)', () => {
         contentType: 'application/json',
         body: JSON.stringify({ user: null }),
       });
+    });
+
+    // Mock analytics events
+    await page.route('**/rest/v1/analytics_events*', async route => {
+      await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({}) });
     });
 
     await page.goto('/');

@@ -122,7 +122,8 @@ export function Register() {
               label="Tipo de cuenta"
               options={ROLE_OPTIONS}
               error={errors.role?.message}
-              {...register('role')}
+              value={watch('role')}
+              onChangeEvent={register('role').onChange}
             />
           </div>
 

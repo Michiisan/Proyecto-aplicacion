@@ -249,6 +249,24 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
       });
     });
 
+    // Mock Stripe
+    await page.route('**/js.stripe.com/**', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/javascript',
+        body: '',
+      });
+    });
+
+    // Mock m.stripe.network
+    await page.route('**/m.stripe.network/**', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '',
+      });
+    });
+
     await page.goto('/admin/products');
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1000);

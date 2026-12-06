@@ -1,16 +1,41 @@
-import { forwardRef, type SelectHTMLAttributes } from 'react';
+import { forwardRef, type SelectHTMLAttributes, type ChangeEvent } from 'react';
 
-interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'onChange'> {
   label?: string;
   error?: string;
   helperText?: string;
   options: Array<{ value: string; label: string }>;
   placeholder?: string;
+  /** New API: receives the selected value directly */
+  onChange?: (value: string) => void;
+  /** @deprecated Legacy API: receives the synthetic event */
+  onChangeEvent?: (e: ChangeEvent<HTMLSelectElement>) => void;
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className = '', label, error, helperText, options, placeholder, id, ...props }, ref) => {
+  (
+    {
+      className = '',
+      label,
+      error,
+      helperText,
+      options,
+      placeholder,
+      id,
+      onChange,
+      onChangeEvent,
+      ...props
+    },
+    ref
+  ) => {
     const selectId = id || label?.toLowerCase().replace(/\s+/g, '-');
+
+    const handleChange = (e: ChangeEvent<HTMLSelectElement>) => {
+      const value = e.target.value;
+      // Support both new API (onChange with value) and legacy API (onChangeEvent with event)
+      onChange?.(value);
+      onChangeEvent?.(e);
+    };
 
     return (
       <div className="w-full">
@@ -37,6 +62,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           aria-describedby={
             error ? `${selectId}-error` : helperText ? `${selectId}-helper` : undefined
           }
+          onChange={handleChange}
           {...props}
         >
           {placeholder && (

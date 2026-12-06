@@ -49,7 +49,9 @@ export function isValidPaymentTransition(
 /**
  * Get valid next fulfillment statuses for current status
  */
-export function getValidNextFulfillmentStatuses(currentStatus: FulfillmentStatus): FulfillmentStatus[] {
+export function getValidNextFulfillmentStatuses(
+  currentStatus: FulfillmentStatus
+): FulfillmentStatus[] {
   return FULFILLMENT_TRANSITIONS[currentStatus] || [];
 }
 
@@ -86,7 +88,10 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
 /**
  * Get badge variant for fulfillment status
  */
-export const FULFILLMENT_STATUS_VARIANTS: Record<FulfillmentStatus, 'default' | 'info' | 'warning' | 'success' | 'danger'> = {
+export const FULFILLMENT_STATUS_VARIANTS: Record<
+  FulfillmentStatus,
+  'default' | 'info' | 'warning' | 'success' | 'danger'
+> = {
   pending: 'default',
   processing: 'info',
   packed: 'info',
@@ -98,7 +103,10 @@ export const FULFILLMENT_STATUS_VARIANTS: Record<FulfillmentStatus, 'default' | 
 /**
  * Get badge variant for payment status
  */
-export const PAYMENT_STATUS_VARIANTS: Record<PaymentStatus, 'default' | 'info' | 'warning' | 'success' | 'danger'> = {
+export const PAYMENT_STATUS_VARIANTS: Record<
+  PaymentStatus,
+  'default' | 'info' | 'warning' | 'success' | 'danger'
+> = {
   pending: 'warning',
   paid: 'success',
   partially_refunded: 'info',
@@ -116,7 +124,10 @@ export function deriveLegacyStatus(
 ): 'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded' {
   if (paymentStatus !== 'paid') {
     // Map payment statuses to legacy
-    const map: Record<PaymentStatus, 'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'> = {
+    const map: Record<
+      PaymentStatus,
+      'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'
+    > = {
       pending: 'pending',
       paid: 'processing', // Should not happen if payment_status=paid
       partially_refunded: 'refunded',
@@ -126,7 +137,10 @@ export function deriveLegacyStatus(
     return map[paymentStatus];
   }
   // Payment confirmed - map fulfillment to legacy
-  const map: Record<FulfillmentStatus, 'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'> = {
+  const map: Record<
+    FulfillmentStatus,
+    'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded'
+  > = {
     pending: 'processing',
     processing: 'processing',
     packed: 'processing',
@@ -147,7 +161,10 @@ export function isTerminalFulfillmentStatus(status: FulfillmentStatus): boolean 
 /**
  * Check if order can be cancelled based on current status
  */
-export function canCancelOrder(paymentStatus: PaymentStatus, fulfillmentStatus: FulfillmentStatus): boolean {
+export function canCancelOrder(
+  paymentStatus: PaymentStatus,
+  fulfillmentStatus: FulfillmentStatus
+): boolean {
   // Can cancel if not yet shipped, or if delivered (for return)
   if (fulfillmentStatus === 'shipped' || fulfillmentStatus === 'delivered') {
     return paymentStatus === 'paid'; // Can initiate return/refund

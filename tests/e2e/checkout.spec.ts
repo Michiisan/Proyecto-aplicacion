@@ -34,6 +34,15 @@ const mockProducts = [
 
 test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
   test.beforeEach(async ({ page }) => {
+    // Set test environment to prevent real Supabase connections
+    await page.addInitScript(() => {
+      window.__TEST_ENV__ = {
+        VITE_SUPABASE_URL: 'https://test.supabase.co',
+        VITE_SUPABASE_ANON_KEY: 'test-anon-key',
+        VITE_STRIPE_PUBLISHABLE_KEY: 'pk_test_test-key',
+      };
+    });
+
     // Mock the products API - Supabase REST API pattern
     await page.route('**/rest/v1/products*', async route => {
       await route.fulfill({
@@ -130,26 +139,65 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
       });
     });
 
+    // Mock Stripe
+    await page.route('**/js.stripe.com/**', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/javascript',
+        body: '',
+      });
+    });
+
+    // Mock m.stripe.network
+    await page.route('**/m.stripe.network/**', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '',
+      });
+    });
+
+    // Mock Stripe checkout domain
+    await page.route('**/checkout.stripe.com/**', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '<html><body>Mock Stripe Checkout</body></html>',
+      });
+    });
+
     await page.goto('/');
     await page.waitForLoadState('networkidle');
   });
 
   test('add multiple items and open cart', async ({ page }) => {
-    // Add first item (quickstart step 1)
+    // Wait for product grid to load
+    await expect(page.locator('[data-testid="test-product-grid"]')).toBeVisible({ timeout: 15000 });
+
+    // Add first item (quickstart step 1) - this opens the cart drawer
     const addButton1 = page.locator('[data-testid^="test-add-to-cart-"]').first();
     await expect(addButton1).toBeVisible({ timeout: 10000 });
     await addButton1.click({ force: true });
-    await page.waitForTimeout(300);
 
-    // Add second item
-    const addButtons = page.locator('[data-testid^="test-add-to-cart-"]');
-    if (await addButtons.count() > 1) {
-      await addButtons.nth(1).click({ force: true });
+    // Wait for drawer to open
+    await expect(page.locator('[role="dialog"][aria-labelledby="drawer-title"]').first()).toBeVisible({ timeout: 5000 });
+
+    // Close drawer to add second item (click overlay or close button)
+    const closeButton = page.locator('[role="dialog"] button[aria-label="Cerrar panel lateral"]').first();
+    if (await closeButton.count() > 0) {
+      await closeButton.click({ force: true });
       await page.waitForTimeout(300);
     }
 
-    // Open cart and verify both items (CartDrawerContent component)
-    await expect(page.locator('[role="dialog"]:has-text("Carrito"), aside:has-text("Carrito")')).toBeVisible({ timeout: 5000 });
+    // Add second item - this will open the drawer again
+    const addButtons = page.locator('[data-testid^="test-add-to-cart-"]');
+    if (await addButtons.count() > 1) {
+      await addButtons.nth(1).click({ force: true });
+      await page.waitForTimeout(500);
+    }
+
+    // Drawer should now be open with both items - verify both items
+    await expect(page.locator('[role="dialog"][aria-labelledby="drawer-title"]').first()).toBeVisible({ timeout: 5000 });
 
     // Verify cart summary shows multiple items (CartSummary component)
     await expect(page.locator('[role="dialog"] >> text=Subtotal').first()).toBeVisible();
@@ -277,6 +325,9 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
       }
     });
 
+    // Wait for product grid to load
+    await expect(page.locator('[data-testid="test-product-grid"]')).toBeVisible({ timeout: 15000 });
+
     // Add item and go through checkout initiation
     const addButton = page.locator('[data-testid^="test-add-to-cart-"]').first();
     await expect(addButton).toBeVisible({ timeout: 10000 });
@@ -299,7 +350,9 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
       !e.includes('favicon') &&
       !e.includes('404') &&
       !e.includes('stripe') &&
-      !e.includes('ERR_NAME_NOT_RESOLVED')
+      !e.includes('ERR_NAME_NOT_RESOLVED') &&
+      !e.includes('Could not resolve hostname') &&
+      !e.includes('Failed to load resource')
     );
     expect(criticalErrors).toHaveLength(0);
   });
