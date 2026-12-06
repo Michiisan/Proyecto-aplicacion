@@ -113,29 +113,7 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const stripe = new Stripe(stripeSecretKey, { apiVersion: '2023-10-16' });
 
-    // Get user from auth header
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Missing authorization header' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const token = authHeader.replace('Bearer ', '');
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-
-    if (authError || !user) {
-      console.error('Auth error:', authError?.message);
-      return new Response(JSON.stringify({ error: 'Invalid or expired token' }), {
-        status: 401,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    console.log('User from token:', { userId: user.id, email: user.email });
-
-    // Parse request body
+    // Parse request body FIRST
     const body = await req.json();
     const { items, customerEmail, successUrl, cancelUrl, metadata } = body;
 
@@ -153,91 +131,41 @@ serve(async (req) => {
       });
     }
 
-    // Validate quantities for all items
-    for (const item of items as CartItem[]) {
-      const qty = validateQuantity(item.quantity);
-      if (qty === null) {
-        return new Response(JSON.stringify({ error: 'Invalid quantity: must be a positive integer (max 999)' }), {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+    // Optional: Verify user if auth header provided (for logged-in users)
+    // Guest checkout works without authentication
+    let authenticatedUser: { id: string; email: string; role?: string } | null = null;
+    const authHeader = req.headers.get('Authorization');
+    if (authHeader) {
+      const token = authHeader.replace('Bearer ', '');
+      const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+      if (!authError && user) {
+        // Fetch role from profiles table
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .single();
+        authenticatedUser = {
+          id: user.id,
+          email: user.email || '',
+          role: profile?.role || user.app_metadata?.role
+        };
+        console.log('Authenticated user:', { userId: user.id, email: user.email, role: authenticatedUser.role });
       }
-      // Normalize quantity to validated integer
-      item.quantity = qty;
     }
 
-    // Validate redirect URLs to prevent open redirect
-    const validatedSuccessUrl = validateRedirectUrl(successUrl);
-    const validatedCancelUrl = validateRedirectUrl(cancelUrl);
-
-    if (!validatedSuccessUrl || !validatedCancelUrl) {
-      return new Response(JSON.stringify({ error: 'Invalid redirect URLs' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Verify merchant_id is provided
-    const merchantId = metadata?.merchant_id;
-    if (!merchantId) {
-      return new Response(JSON.stringify({ error: 'Missing merchant_id in metadata' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Verify the merchant exists and has merchant/admin role
-    // Using RPC function to bypass RLS issues
-    console.log('Checking merchant profile...');
-    const { data: merchantProfile, error: merchantError } = await supabase
-      .rpc('get_merchant_role', { merchant_id: merchantId });
-
-    console.log('Merchant profile check:', { merchantId, hasProfile: !!merchantProfile, merchantRole: merchantProfile?.[0]?.role, error: merchantError?.message });
-
-    if (merchantError) {
-      console.error('Merchant query error:', merchantError.message);
-      return new Response(JSON.stringify({ error: 'Server error checking merchant' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    if (!merchantProfile || merchantProfile.length === 0 || (merchantProfile[0].role !== 'merchant' && merchantProfile[0].role !== 'admin')) {
-      console.error('Invalid merchant', { merchantId, hasProfile: !!merchantProfile, merchantRole: merchantProfile?.[0]?.role });
-      return new Response(JSON.stringify({ error: 'Invalid merchant' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // If the user is a merchant, verify they own the products
-    // Fetch user role from secure server-side source (profiles table) instead of user_metadata
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single();
-    const userRole = profile?.role || user.app_metadata?.role;
-
-    if (userRole === 'merchant' && merchantId !== user.id) {
-      return new Response(JSON.stringify({ error: 'Forbidden: not your products' }), {
-        status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // Validate items against database - fetch products, verify ownership, use DB price/stock
+    // SECURITY FIX: Derive merchant_id from product_ids (server-side)
+    // Do NOT trust client-provided metadata.merchant_id
     const productIds = (items as CartItem[]).map((item) => item.product_id);
-    console.log('Querying products with service role:', { productIds, merchantId });
 
+    // Fetch products to get their merchant_id, validate, and get all data needed for checkout
     const { data: products, error: productsError } = await supabase
       .from('products')
       .select('id, price_cents, name, images, stock, merchant_id, active')
       .in('id', productIds)
-      .eq('merchant_id', merchantId)
       .eq('active', true);
 
-    console.log('Products validation:', { productIds, found: products?.length || 0, error: productsError?.message });
+    console.log('Products lookup for merchant_id derivation:', { productIds, found: products?.length || 0, error: productsError?.message });
 
     if (productsError) {
       console.error('Products query error:', productsError);
@@ -247,9 +175,30 @@ serve(async (req) => {
       });
     }
 
-    const productMap = new Map((products || []).map((p) => [p.id, p]));
+    if (!products || products.length === 0) {
+      return new Response(JSON.stringify({ error: 'No valid products found' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
-    // Filter items to only include available products
+    // Verify all products belong to the same merchant
+    const uniqueMerchantIds = [...new Set(products.map((p) => p.merchant_id))];
+    if (uniqueMerchantIds.length !== 1) {
+      console.error('Products belong to multiple merchants', { productIds, merchantIds: uniqueMerchantIds });
+      return new Response(JSON.stringify({ error: 'Invalid cart: products from multiple merchants' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const merchantId = uniqueMerchantIds[0];
+    console.log('Derived merchant_id from products:', { merchantId });
+
+    // Create product map for validation and line items building
+    const productMap = new Map(products.map((p) => [p.id, p]));
+
+    // Filter items to only include available products with sufficient stock
     const validItems: CartItem[] = [];
     const unavailableProducts: string[] = [];
 
@@ -279,6 +228,62 @@ serve(async (req) => {
     // Log warning if some products were filtered out
     if (unavailableProducts.length > 0) {
       console.warn('Some products unavailable, filtered out:', { unavailableProducts, validCount: validItems.length });
+    }
+
+    // Validate merchant exists and has merchant/admin role
+    // Using RPC function to bypass RLS issues
+    console.log('Checking merchant profile...');
+    const { data: merchantProfile, error: merchantError } = await supabase
+      .rpc('get_merchant_role', { merchant_id: merchantId });
+
+    console.log('Merchant profile check:', { merchantId, hasProfile: !!merchantProfile, merchantRole: merchantProfile?.[0]?.role, error: merchantError?.message });
+
+    if (merchantError) {
+      console.error('Merchant query error:', merchantError.message);
+      return new Response(JSON.stringify({ error: 'Server error checking merchant' }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!merchantProfile || merchantProfile.length === 0 || (merchantProfile[0].role !== 'merchant' && merchantProfile[0].role !== 'admin')) {
+      console.error('Invalid merchant', { merchantId, hasProfile: !!merchantProfile, merchantRole: merchantProfile?.[0]?.role });
+      return new Response(JSON.stringify({ error: 'Invalid merchant' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // If authenticated user is a merchant, verify they own the products
+    if (authenticatedUser?.role === 'merchant' && merchantId !== authenticatedUser.id) {
+      return new Response(JSON.stringify({ error: 'Forbidden: not your products' }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Validate quantities for all items
+    for (const item of items as CartItem[]) {
+      const qty = validateQuantity(item.quantity);
+      if (qty === null) {
+        return new Response(JSON.stringify({ error: 'Invalid quantity: must be a positive integer (max 999)' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+      // Normalize quantity to validated integer
+      item.quantity = qty;
+    }
+
+    // Validate redirect URLs to prevent open redirect
+    const validatedSuccessUrl = validateRedirectUrl(successUrl);
+    const validatedCancelUrl = validateRedirectUrl(cancelUrl);
+
+    if (!validatedSuccessUrl || !validatedCancelUrl) {
+      return new Response(JSON.stringify({ error: 'Invalid redirect URLs' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     // Build validated line items using DB data
