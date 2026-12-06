@@ -120,21 +120,19 @@ export async function createCheckoutSession(
   // REAL MODE: Usar Supabase Edge Function
   const supabaseClient = getSupabase();
 
-  // Verify user is authenticated and get session for Authorization header
+  // Get session if available (guest checkout supported - auth is optional)
   const {
     data: { session },
-    error: sessionError,
   } = await supabaseClient.auth.getSession();
 
-  if (sessionError || !session?.access_token) {
-    throw new Error('Authentication required to create checkout session');
+  const headers: Record<string, string> = {};
+  if (session?.access_token) {
+    headers.Authorization = `Bearer ${session.access_token}`;
   }
 
   const { data, error } = await supabaseClient.functions.invoke('create-checkout', {
     body: input,
-    headers: {
-      Authorization: `Bearer ${session.access_token}`,
-    },
+    headers,
   });
 
   if (error) {
