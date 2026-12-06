@@ -174,4 +174,7 @@ begin
 end;
 $$;
 
-grant execute on function public.update_order_payment_status(uuid, text) to authenticated;
+-- Restrict to service role only (for webhook use)
+-- This function is called by the stripe-webhook Edge Function with service role key
+revoke execute on function public.update_order_payment_status(uuid, text) from authenticated;
+grant execute on function public.update_order_payment_status(uuid, text) to service_role;
