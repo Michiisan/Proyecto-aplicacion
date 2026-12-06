@@ -1,7 +1,7 @@
 # E-Commerce Analytics Dashboard
 
 [![Deploy Status](https://img.shields.io/badge/deploy-vercel-000?logo=vercel)](https://aplicacion-wine.vercel.app)
-[![Tests](https://img.shields.io/badge/tests-230%20passing-brightgreen?logo=vitest)](https://github.com)
+[![Tests](https://img.shields.io/badge/tests-230%20passing-brightgreen?logo=vitest)](https://github.com/Michiisan/Proyecto-aplicacion/actions)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18-61dafb?logo=react)](https://react.dev/)
 [![Tailwind](https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
@@ -156,8 +156,8 @@ pnpm test:e2e:ui     # Modo interactivo
 ### Instalación
 ```bash
 # Clonar
-git clone https://github.com/tu-usuario/ecommerce-analytics-dashboard.git
-cd ecommerce-analytics-dashboard
+git clone https://github.com/Michiisan/Proyecto-aplicacion.git
+cd Proyecto-aplicacion
 
 # Dependencias
 pnpm install
@@ -344,9 +344,9 @@ Ver `DESIGN.md` para tokens completos y guía de uso.
 
 **Michii** — Junior Full-Stack Developer
 
-- GitHub: [@tu-usuario](https://github.com/tu-usuario)
-- LinkedIn: [tu-perfil](https://linkedin.com/in/tu-perfil)
-- Portfolio: [tu-web.com](https://tu-web.com)
+- GitHub: [@Michiisan](https://github.com/Michiisan)
+- LinkedIn: [Michii](https://linkedin.com/in/michii)
+- Portfolio: [michii.dev](https://michii.dev)
 
 ---
 
