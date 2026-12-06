@@ -1,0 +1,219 @@
+- generic [ref=f64e2]:
+  - generic [ref=f64e3]:
+    - banner [ref=f64e4]:
+      - navigation "Navegación principal" [ref=f64e5]:
+        - generic [ref=f64e6]:
+          - generic [ref=f64e7]:
+            - link "Ir al inicio" [ref=f64e8] [cursor=pointer]:
+              - /url: /
+              - text: E-Analytics
+            - link "Inicio" [ref=f64e10] [cursor=pointer]:
+              - /url: /
+          - generic [ref=f64e12]:
+            - link [ref=f64e13] [cursor=pointer]:
+              - /url: /login
+              - button "Iniciar sesión" [ref=f64e14]
+            - link [ref=f64e15] [cursor=pointer]:
+              - /url: /register
+              - button "Registrarse" [ref=f64e16]
+    - main [ref=f64e17]:
+      - generic [ref=f64e18]:
+        - navigation "Navegación principal" [ref=f64e20]:
+          - generic [ref=f64e21]:
+            - generic [ref=f64e22]:
+              - link "Ir al inicio" [ref=f64e23] [cursor=pointer]:
+                - /url: /
+                - text: E-Analytics
+              - link "Inicio" [ref=f64e25] [cursor=pointer]:
+                - /url: /
+            - generic [ref=f64e27]:
+              - link [ref=f64e28] [cursor=pointer]:
+                - /url: /login
+                - button "Iniciar sesión" [ref=f64e29]
+              - link [ref=f64e30] [cursor=pointer]:
+                - /url: /register
+                - button "Registrarse" [ref=f64e31]
+        - main [ref=f64e32]:
+          - generic [ref=f64e33]:
+            - heading "Carrito de compra" [level=1] [ref=f64e34]
+            - button "Vaciar carrito" [ref=f64e35]
+          - generic [ref=f64e36]:
+            - list [ref=f64e38]:
+              - listitem [ref=f64e39]:
+                - generic [ref=f64e41]:
+                  - generic [ref=f64e42]:
+                    - heading "Producto Test Imagen 2" [level=4] [ref=f64e43]
+                    - paragraph [ref=f64e44]: 19,99 €
+                  - generic [ref=f64e45]:
+                    - generic [ref=f64e46]:
+                      - button "Disminuir cantidad de Producto Test Imagen 2" [ref=f64e47]
+                      - generic [ref=f64e49]: "1"
+                      - button "Aumentar cantidad de Producto Test Imagen 2" [ref=f64e50]
+                    - button "Eliminar Producto Test Imagen 2 del carrito" [ref=f64e53]
+              - listitem [ref=f64e56]:
+                - generic [ref=f64e61]:
+                  - generic [ref=f64e62]:
+                    - heading "Auriculares Pro" [level=4] [ref=f64e63]
+                    - paragraph [ref=f64e64]: 3,96 €
+                  - generic [ref=f64e65]:
+                    - generic [ref=f64e66]:
+                      - button "Disminuir cantidad de Auriculares Pro" [ref=f64e67]
+                      - generic [ref=f64e69]: "4"
+                      - button "Aumentar cantidad de Auriculares Pro" [ref=f64e70]
+                    - button "Eliminar Auriculares Pro del carrito" [ref=f64e73]
+            - generic [ref=f64e77]:
+              - generic [ref=f64e78]:
+                - generic [ref=f64e79]:
+                  - term [ref=f64e80]: Subtotal (5 items)
+                  - definition [ref=f64e81]: 23,95 €
+                - generic [ref=f64e82]:
+                  - term [ref=f64e83]: Total
+                  - definition [ref=f64e84]: 23,95 €
+              - generic [ref=f64e85]:
+                - button "Finalizar compra" [ref=f64e86]
+                - button "Seguir comprando" [ref=f64e87]
+              - paragraph [ref=f64e88]: Pago seguro con Stripe (modo prueba)
+        - generic [ref=f64e90]:
+          - generic [ref=f64e91]:
+            - generic [ref=f64e92]:
+              - heading "Producto" [level=3] [ref=f64e93]
+              - list [ref=f64e94]:
+                - listitem [ref=f64e95]:
+                  - link "Catálogo" [ref=f64e96] [cursor=pointer]:
+                    - /url: /
+                - listitem [ref=f64e97]:
+                  - link "Precios" [ref=f64e98] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e99]:
+                  - link "Características" [ref=f64e100] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e101]:
+                  - link "Integraciones" [ref=f64e102] [cursor=pointer]:
+                    - /url: /cart
+            - generic [ref=f64e103]:
+              - heading "Empresa" [level=3] [ref=f64e104]
+              - list [ref=f64e105]:
+                - listitem [ref=f64e106]:
+                  - link "Sobre nosotros" [ref=f64e107] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e108]:
+                  - link "Blog" [ref=f64e109] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e110]:
+                  - link "Empleos" [ref=f64e111] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e112]:
+                  - link "Prensa" [ref=f64e113] [cursor=pointer]:
+                    - /url: /cart
+            - generic [ref=f64e114]:
+              - heading "Recursos" [level=3] [ref=f64e115]
+              - list [ref=f64e116]:
+                - listitem [ref=f64e117]:
+                  - link "Documentación" [ref=f64e118] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e119]:
+                  - link "Ayuda" [ref=f64e120] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e121]:
+                  - link "Comunidad" [ref=f64e122] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e123]:
+                  - link "Estado del sistema" [ref=f64e124] [cursor=pointer]:
+                    - /url: /cart
+            - generic [ref=f64e125]:
+              - heading "Legal" [level=3] [ref=f64e126]
+              - list [ref=f64e127]:
+                - listitem [ref=f64e128]:
+                  - link "Privacidad" [ref=f64e129] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e130]:
+                  - link "Términos" [ref=f64e131] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e132]:
+                  - link "Cookies" [ref=f64e133] [cursor=pointer]:
+                    - /url: /cart
+                - listitem [ref=f64e134]:
+                  - link "Licencias" [ref=f64e135] [cursor=pointer]:
+                    - /url: /cart
+          - generic [ref=f64e136]:
+            - paragraph [ref=f64e137]: © 2026 E-Analytics Dashboard. Todos los derechos reservados.
+            - generic [ref=f64e138]:
+              - link "Twitter" [ref=f64e139] [cursor=pointer]:
+                - /url: "#"
+              - link "GitHub" [ref=f64e142] [cursor=pointer]:
+                - /url: "#"
+              - link "LinkedIn" [ref=f64e145] [cursor=pointer]:
+                - /url: "#"
+    - contentinfo [ref=f64e148]:
+      - generic [ref=f64e149]:
+        - generic [ref=f64e150]:
+          - generic [ref=f64e151]:
+            - heading "Producto" [level=3] [ref=f64e152]
+            - list [ref=f64e153]:
+              - listitem [ref=f64e154]:
+                - link "Catálogo" [ref=f64e155] [cursor=pointer]:
+                  - /url: /
+              - listitem [ref=f64e156]:
+                - link "Precios" [ref=f64e157] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e158]:
+                - link "Características" [ref=f64e159] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e160]:
+                - link "Integraciones" [ref=f64e161] [cursor=pointer]:
+                  - /url: /cart
+          - generic [ref=f64e162]:
+            - heading "Empresa" [level=3] [ref=f64e163]
+            - list [ref=f64e164]:
+              - listitem [ref=f64e165]:
+                - link "Sobre nosotros" [ref=f64e166] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e167]:
+                - link "Blog" [ref=f64e168] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e169]:
+                - link "Empleos" [ref=f64e170] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e171]:
+                - link "Prensa" [ref=f64e172] [cursor=pointer]:
+                  - /url: /cart
+          - generic [ref=f64e173]:
+            - heading "Recursos" [level=3] [ref=f64e174]
+            - list [ref=f64e175]:
+              - listitem [ref=f64e176]:
+                - link "Documentación" [ref=f64e177] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e178]:
+                - link "Ayuda" [ref=f64e179] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e180]:
+                - link "Comunidad" [ref=f64e181] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e182]:
+                - link "Estado del sistema" [ref=f64e183] [cursor=pointer]:
+                  - /url: /cart
+          - generic [ref=f64e184]:
+            - heading "Legal" [level=3] [ref=f64e185]
+            - list [ref=f64e186]:
+              - listitem [ref=f64e187]:
+                - link "Privacidad" [ref=f64e188] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e189]:
+                - link "Términos" [ref=f64e190] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e191]:
+                - link "Cookies" [ref=f64e192] [cursor=pointer]:
+                  - /url: /cart
+              - listitem [ref=f64e193]:
+                - link "Licencias" [ref=f64e194] [cursor=pointer]:
+                  - /url: /cart
+        - generic [ref=f64e195]:
+          - paragraph [ref=f64e196]: © 2026 E-Analytics Dashboard. Todos los derechos reservados.
+          - generic [ref=f64e197]:
+            - link "Twitter" [ref=f64e198] [cursor=pointer]:
+              - /url: "#"
+            - link "GitHub" [ref=f64e201] [cursor=pointer]:
+              - /url: "#"
+            - link "LinkedIn" [ref=f64e204] [cursor=pointer]:
+              - /url: "#"
+  - generic "Notificaciones"

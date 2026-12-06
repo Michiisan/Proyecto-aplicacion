@@ -107,7 +107,27 @@ export const ordersApi = {
       const {
         data: { user },
       } = await getSupabase().auth.getUser();
-      if (!user) throw new Error('Unauthorized');
+
+      // For guest checkout (no authenticated user), we rely on the webhook to create the order.
+      // If the webhook hasn't processed yet, we'll poll for the order using the RPC function
+      // which bypasses RLS (SECURITY DEFINER runs with service_role privileges).
+      if (!user) {
+        // Poll for order created by webhook (max 10 attempts, 1 second interval)
+        for (let attempt = 0; attempt < 10; attempt++) {
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          const { data: existingOrder, error: fetchError } = await getSupabase()
+            .rpc('get_order_by_session_id', { p_session_id: session.id });
+
+          if (!fetchError && existingOrder) {
+            // RPC returns the row directly (not an array)
+            return mapOrderRow(existingOrder as OrderRow);
+          }
+          if (fetchError && fetchError.code !== 'PGRST116') {
+            throw handleApiError(fetchError);
+          }
+        }
+        throw new Error('Order not created yet. Please refresh the page.');
+      }
 
       // First, check if order already exists (created by webhook) - search by session_id only
       const { data: existingOrder, error: fetchError } = await getSupabase()

@@ -1,0 +1,30 @@
+- generic [ref=f35e2]:
+  - generic [ref=f35e3]:
+    - banner [ref=f35e4]:
+      - navigation "Navegación principal" [ref=f35e5]:
+        - generic [ref=f35e6]:
+          - generic [ref=f35e7]:
+            - link "Ir al inicio" [ref=f35e8] [cursor=pointer]:
+              - /url: /
+              - text: E-Analytics
+            - link "Inicio" [ref=f35e10] [cursor=pointer]:
+              - /url: /
+          - generic [ref=f35e12]:
+            - link [ref=f35e13] [cursor=pointer]:
+              - /url: /login
+              - button "Iniciar sesión" [ref=f35e14]
+            - link [ref=f35e15] [cursor=pointer]:
+              - /url: /register
+              - button "Registrarse" [ref=f35e16]
+    - main [ref=f35e17]:
+      - generic [ref=f35e20]:
+        - heading "Error en el pago" [level=2] [ref=f35e24]
+        - paragraph [ref=f35e25]: Unauthorized
+        - generic [ref=f35e26]:
+          - link [ref=f35e27] [cursor=pointer]:
+            - /url: /cart
+            - button "Volver al carrito" [ref=f35e28]
+          - link [ref=f35e29] [cursor=pointer]:
+            - /url: /
+            - button "Ir al inicio" [ref=f35e30]
+  - generic "Notificaciones"

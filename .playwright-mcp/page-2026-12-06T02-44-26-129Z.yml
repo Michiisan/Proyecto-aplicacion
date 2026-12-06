@@ -1,0 +1,30 @@
+- generic [ref=f113e2]:
+  - generic [ref=f113e3]:
+    - banner [ref=f113e4]:
+      - navigation "Navegación principal" [ref=f113e5]:
+        - generic [ref=f113e6]:
+          - generic [ref=f113e7]:
+            - link "Ir al inicio" [ref=f113e8] [cursor=pointer]:
+              - /url: /
+              - text: E-Analytics
+            - link "Inicio" [ref=f113e10] [cursor=pointer]:
+              - /url: /
+          - generic [ref=f113e12]:
+            - link [ref=f113e13] [cursor=pointer]:
+              - /url: /login
+              - button "Iniciar sesión" [ref=f113e14]
+            - link [ref=f113e15] [cursor=pointer]:
+              - /url: /register
+              - button "Registrarse" [ref=f113e16]
+    - main [ref=f113e17]:
+      - generic [ref=f113e20]:
+        - heading "Error en el pago" [level=2] [ref=f113e24]
+        - paragraph [ref=f113e25]: permission denied for table orders
+        - generic [ref=f113e26]:
+          - link [ref=f113e27] [cursor=pointer]:
+            - /url: /cart
+            - button "Volver al carrito" [ref=f113e28]
+          - link [ref=f113e29] [cursor=pointer]:
+            - /url: /
+            - button "Ir al inicio" [ref=f113e30]
+  - generic "Notificaciones"
