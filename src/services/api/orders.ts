@@ -115,8 +115,10 @@ export const ordersApi = {
         // Poll for order created by webhook (max 10 attempts, 1 second interval)
         for (let attempt = 0; attempt < 10; attempt++) {
           await new Promise(resolve => setTimeout(resolve, 1000));
-          const { data: existingOrder, error: fetchError } = await getSupabase()
-            .rpc('get_order_by_session_id', { p_session_id: session.id });
+          const { data: existingOrder, error: fetchError } = await getSupabase().rpc(
+            'get_order_by_session_id',
+            { p_session_id: session.id }
+          );
 
           if (!fetchError && existingOrder) {
             // RPC returns the row directly (not an array)
