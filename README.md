@@ -1,9 +1,11 @@
 # E-Commerce Analytics Dashboard
 
-[![Deploy Status](https://img.shields.io/badge/deploy-vercel-000?logo=vercel)](https://aplicacion-wine.vercel.app)
+![CI](https://github.com/Michiisan/Proyecto-aplicacion/actions/workflows/ci.yml/badge.svg)
+![CD](https://github.com/Michiisan/Proyecto-aplicacion/actions/workflows/cd.yml/badge.svg)
+[![Deploy Status](https://img.shields.io/badge/deploy-vercel-000?logo=vercel)](https://ecommerce-analytics-dashboard-michiisan.vercel.app)
 [![Tests](https://img.shields.io/badge/tests-230%20passing-brightgreen?logo=vitest)](https://github.com/Michiisan/Proyecto-aplicacion/actions)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue?logo=typescript)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-18-61dafb?logo=react)](https://react.dev/)
+[![React](https://img.shields.io/badge/React-19-61dafb?logo=react)](https://react.dev/)
 [![Tailwind](https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
