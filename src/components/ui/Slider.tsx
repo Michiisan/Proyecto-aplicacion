@@ -13,7 +13,7 @@ interface SliderProps extends Omit<
   showValues?: boolean;
 }
 
-export const Slider = forwardRef<HTMLInputElement, SliderProps>(
+export const Slider = forwardRef<HTMLDivElement, SliderProps>(
   (
     { className = '', label, min, max, step = 1, value, onChange, showValues = true, id, ...props },
     ref
@@ -22,30 +22,37 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
     const isRange = Array.isArray(value);
 
     // Animated progress fill
-    const [animatedProgress, setAnimatedProgress] = useState<number>(0);
-    const [animatedProgressEnd, setAnimatedProgressEnd] = useState<number>(0);
+    const [animatedMin, setAnimatedMin] = useState<number>(0);
+    const [animatedMax, setAnimatedMax] = useState<number>(100);
 
-    // Thumb bounce animation trigger
-    const [shouldBounce, setShouldBounce] = useState<boolean>(false);
+    // Thumb bounce animation triggers
+    const [bounceMin, setBounceMin] = useState<boolean>(false);
+    const [bounceMax, setBounceMax] = useState<boolean>(false);
     const prevValueRef = useRef<number | [number, number]>(value);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const newValue = isRange
-        ? (e.target.value.split(',').map(Number) as [number, number])
-        : Number(e.target.value);
-      onChange(newValue);
+    const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const newVal = Number(e.target.value);
+      const currentMax = isRange ? value[1] : max;
+      const clamped = Math.min(newVal, currentMax - step);
+      onChange(isRange ? [clamped, currentMax] : clamped);
+    };
+
+    const handleMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const newVal = Number(e.target.value);
+      const currentMin = isRange ? value[0] : min;
+      const clamped = Math.max(newVal, currentMin + step);
+      onChange(isRange ? [currentMin, clamped] : clamped);
     };
 
     // Animate progress fill when value changes
     useEffect(() => {
+      const getPercent = (val: number) => ((val - min) / (max - min)) * 100;
       if (isRange) {
-        const startPct = ((value[0] - min) / (max - min)) * 100;
-        const endPct = ((value[1] - min) / (max - min)) * 100;
-        setAnimatedProgress(startPct);
-        setAnimatedProgressEnd(endPct);
+        setAnimatedMin(getPercent(value[0]));
+        setAnimatedMax(getPercent(value[1]));
       } else {
-        const pct = ((value - min) / (max - min)) * 100;
-        setAnimatedProgress(pct);
+        setAnimatedMin(getPercent(value));
+        setAnimatedMax(100);
       }
     }, [value, min, max, isRange]);
 
@@ -53,30 +60,36 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
     useEffect(() => {
       const prev = prevValueRef.current;
       const curr = value;
-      const hasChanged = isRange
-        ? (prev as [number, number])[0] !== (curr as [number, number])[0] ||
-          (prev as [number, number])[1] !== (curr as [number, number])[1]
-        : prev !== curr;
 
-      if (hasChanged && prev !== undefined) {
-        setShouldBounce(true);
-        // Reset after animation completes
-        setTimeout(() => setShouldBounce(false), 400);
+      if (isRange) {
+        const prevArr = prev as [number, number];
+        const currArr = curr as [number, number];
+        if (prev !== undefined) {
+          if (prevArr[0] !== currArr[0]) {
+            setBounceMin(true);
+            setTimeout(() => setBounceMin(false), 400);
+          }
+          if (prevArr[1] !== currArr[1]) {
+            setBounceMax(true);
+            setTimeout(() => setBounceMax(false), 400);
+          }
+        }
+      } else if (prev !== curr && prev !== undefined) {
+        setBounceMin(true);
+        setTimeout(() => setBounceMin(false), 400);
       }
       prevValueRef.current = value;
     }, [value, isRange]);
 
-    // Calculate progress for CSS variable
-    const progressStyle = isRange
-      ? { '--progress-start': `${animatedProgress}%`, '--progress-end': `${animatedProgressEnd}%` }
-      : { '--progress': `${animatedProgress}%` };
+    const minPercent = animatedMin;
+    const maxPercent = isRange ? animatedMax : 100;
 
     return (
-      <div className="w-full relative">
+      <div ref={ref} className={`w-full relative ${className}`} {...props}>
         {label && (
           <div className="flex justify-between mb-2">
             <label
-              htmlFor={sliderId}
+              htmlFor={`${sliderId}-min`}
               className="block text-sm font-medium text-[var(--color-text)]"
             >
               {label}
@@ -88,59 +101,107 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
             )}
           </div>
         )}
-        <div
-          className="relative h-2 bg-[var(--color-border)] rounded-lg overflow-hidden"
-          style={progressStyle as React.CSSProperties}
-        >
-          {/* Animated progress fill */}
-          <div
-            className="absolute top-0 bottom-0 bg-[var(--color-primary)] rounded-lg transition-all duration-500 ease-out"
-            style={{
-              ...(isRange
-                ? { left: 'var(--progress-start)', right: `calc(100% - var(--progress-end))` }
-                : { width: 'var(--progress)' }),
-            }}
-          />
-          {/* Subtle shimmer animation on track */}
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer" />
-          <input
-            ref={ref}
-            id={sliderId}
-            type="range"
-            min={min}
-            max={max}
-            step={step}
-            value={isRange ? value.join(',') : value}
-            onChange={handleChange}
-            data-bounce={shouldBounce ? 'true' : 'false'}
-            className={`
-              relative w-full h-2 bg-transparent appearance-none cursor-pointer
-              [&::-webkit-slider-thumb]:appearance-none
-              [&::-webkit-slider-thumb]:w-5
-              [&::-webkit-slider-thumb]:h-5
-              [&::-webkit-slider-thumb]:rounded-full
-              [&::-webkit-slider-thumb]:bg-[var(--color-primary)]
-              [&::-webkit-slider-thumb]:border-2
-              [&::-webkit-slider-thumb]:border-white
-              [&::-webkit-slider-thumb]:shadow-md
-              [&::-webkit-slider-thumb]:transition-all
-              [&::-webkit-slider-thumb]:hover:scale-110
-              [&::-webkit-slider-thumb]:active:scale-120
-              focus:outline-none
-              focus:ring-2
-              focus:ring-[var(--color-primary)]
-              focus:ring-offset-2
-              focus:ring-offset-[var(--color-surface)]
-              disabled:opacity-50
-              disabled:cursor-not-allowed
-              ${className}
-            `}
-            {...props}
-          />
-        </div>
-        <div className="flex justify-between text-xs text-[var(--color-text-muted)] mt-1 font-mono">
-          <span>{min}</span>
-          <span>{max}</span>
+        <div className="relative">
+          {/* Track container */}
+          <div className="relative h-2 bg-[var(--color-border)] rounded-lg overflow-hidden">
+            {/* Shimmer animation on track */}
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer" />
+
+            {/* Progress fill between thumbs */}
+            <div
+              className="absolute top-0 bottom-0 bg-[var(--color-primary)] transition-all duration-500 ease-out"
+              style={{
+                left: `${minPercent}%`,
+                width: `${Math.max(0, maxPercent - minPercent)}%`,
+              }}
+            />
+
+            {/* Min thumb input */}
+            <input
+              id={`${sliderId}-min`}
+              type="range"
+              min={min}
+              max={isRange ? value[1] - step : max}
+              step={step}
+              value={isRange ? value[0] : value}
+              onChange={handleMinChange}
+              data-bounce={bounceMin ? 'true' : 'false'}
+              className={`
+                absolute top-1/2 -translate-y-1/2 w-full h-2 bg-transparent appearance-none cursor-pointer pointer-events-none
+                [&::-webkit-slider-thumb]:appearance-none
+                [&::-webkit-slider-thumb]:pointer-events-auto
+                [&::-webkit-slider-thumb]:w-5
+                [&::-webkit-slider-thumb]:h-5
+                [&::-webkit-slider-thumb]:rounded-full
+                [&::-webkit-slider-thumb]:bg-[var(--color-primary)]
+                [&::-webkit-slider-thumb]:border-2
+                [&::-webkit-slider-thumb]:border-white
+                [&::-webkit-slider-thumb]:shadow-md
+                [&::-webkit-slider-thumb]:transition-all
+                [&::-webkit-slider-thumb]:hover:scale-110
+                [&::-webkit-slider-thumb]:active:scale-120
+                [&::-webkit-slider-thumb]:data-[bounce=true]:animate-thumb-bounce
+                focus:outline-none
+                focus:ring-2
+                focus:ring-[var(--color-primary)]
+                focus:ring-offset-2
+                focus:ring-offset-[var(--color-surface)]
+                disabled:opacity-50
+                disabled:cursor-not-allowed
+              `}
+              style={{
+                left: 0,
+                zIndex: 2,
+              }}
+            />
+
+            {/* Max thumb input (only for range) */}
+            {isRange && (
+              <input
+                id={`${sliderId}-max`}
+                type="range"
+                min={value[0] + step}
+                max={max}
+                step={step}
+                value={value[1]}
+                onChange={handleMaxChange}
+                data-bounce={bounceMax ? 'true' : 'false'}
+                className={`
+                  absolute top-1/2 -translate-y-1/2 w-full h-2 bg-transparent appearance-none cursor-pointer pointer-events-none
+                  [&::-webkit-slider-thumb]:appearance-none
+                  [&::-webkit-slider-thumb]:pointer-events-auto
+                  [&::-webkit-slider-thumb]:w-5
+                  [&::-webkit-slider-thumb]:h-5
+                  [&::-webkit-slider-thumb]:rounded-full
+                  [&::-webkit-slider-thumb]:bg-[var(--color-primary)]
+                  [&::-webkit-slider-thumb]:border-2
+                  [&::-webkit-slider-thumb]:border-white
+                  [&::-webkit-slider-thumb]:shadow-md
+                  [&::-webkit-slider-thumb]:transition-all
+                  [&::-webkit-slider-thumb]:hover:scale-110
+                  [&::-webkit-slider-thumb]:active:scale-120
+                  [&::-webkit-slider-thumb]:data-[bounce=true]:animate-thumb-bounce
+                  focus:outline-none
+                  focus:ring-2
+                  focus:ring-[var(--color-primary)]
+                  focus:ring-offset-2
+                  focus:ring-offset-[var(--color-surface)]
+                  disabled:opacity-50
+                  disabled:cursor-not-allowed
+                `}
+                style={{
+                  left: 0,
+                  zIndex: 3,
+                }}
+              />
+            )}
+          </div>
+
+          {/* Min/Max labels */}
+          <div className="flex justify-between text-xs text-[var(--color-text-muted)] mt-1 font-mono">
+            <span>{min}</span>
+            <span>{max}</span>
+          </div>
         </div>
       </div>
     );

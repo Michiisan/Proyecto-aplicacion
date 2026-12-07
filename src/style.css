@@ -118,3 +118,10 @@ input[type='range']::-webkit-slider-thumb:active {
 input[type='range'][data-bounce='true']::-webkit-slider-thumb {
   animation: thumb-bounce 400ms ease-out;
 }
+
+/* Ensure thumbs stack correctly and track fills between them */
+input[type='range']::-webkit-slider-runnable-track {
+  height: 8px;
+  background: transparent;
+  border-radius: 4px;
+}
