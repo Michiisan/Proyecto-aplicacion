@@ -1,4 +1,4 @@
-import { forwardRef, type InputHTMLAttributes, useEffect, useState } from 'react';
+import { forwardRef, type InputHTMLAttributes, useEffect, useState, useRef } from 'react';
 
 interface SliderProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -25,6 +25,10 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
     const [animatedProgress, setAnimatedProgress] = useState<number>(0);
     const [animatedProgressEnd, setAnimatedProgressEnd] = useState<number>(0);
 
+    // Thumb bounce animation trigger
+    const [shouldBounce, setShouldBounce] = useState<boolean>(false);
+    const prevValueRef = useRef<number | [number, number]>(value);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const newValue = isRange
         ? (e.target.value.split(',').map(Number) as [number, number])
@@ -44,6 +48,23 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
         setAnimatedProgress(pct);
       }
     }, [value, min, max, isRange]);
+
+    // Trigger thumb bounce when value changes (not on initial render)
+    useEffect(() => {
+      const prev = prevValueRef.current;
+      const curr = value;
+      const hasChanged = isRange
+        ? (prev as [number, number])[0] !== (curr as [number, number])[0] ||
+          (prev as [number, number])[1] !== (curr as [number, number])[1]
+        : prev !== curr;
+
+      if (hasChanged && prev !== undefined) {
+        setShouldBounce(true);
+        // Reset after animation completes
+        setTimeout(() => setShouldBounce(false), 400);
+      }
+      prevValueRef.current = value;
+    }, [value, isRange]);
 
     // Calculate progress for CSS variable
     const progressStyle = isRange
@@ -91,6 +112,7 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
             step={step}
             value={isRange ? value.join(',') : value}
             onChange={handleChange}
+            data-bounce={shouldBounce ? 'true' : 'false'}
             className={`
               relative w-full h-2 bg-transparent appearance-none cursor-pointer
               [&::-webkit-slider-thumb]:appearance-none
