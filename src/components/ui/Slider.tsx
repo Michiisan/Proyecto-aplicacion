@@ -1,4 +1,4 @@
-import { forwardRef, type InputHTMLAttributes } from 'react';
+import { forwardRef, type InputHTMLAttributes, useEffect, useState } from 'react';
 
 interface SliderProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -21,6 +21,10 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
     const sliderId = id || label?.toLowerCase().replace(/\s+/g, '-');
     const isRange = Array.isArray(value);
 
+    // Animated progress fill
+    const [animatedProgress, setAnimatedProgress] = useState<number>(0);
+    const [animatedProgressEnd, setAnimatedProgressEnd] = useState<number>(0);
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const newValue = isRange
         ? (e.target.value.split(',').map(Number) as [number, number])
@@ -28,8 +32,26 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
       onChange(newValue);
     };
 
+    // Animate progress fill when value changes
+    useEffect(() => {
+      if (isRange) {
+        const startPct = ((value[0] - min) / (max - min)) * 100;
+        const endPct = ((value[1] - min) / (max - min)) * 100;
+        setAnimatedProgress(startPct);
+        setAnimatedProgressEnd(endPct);
+      } else {
+        const pct = ((value - min) / (max - min)) * 100;
+        setAnimatedProgress(pct);
+      }
+    }, [value, min, max, isRange]);
+
+    // Calculate progress for CSS variable
+    const progressStyle = isRange
+      ? { '--progress-start': `${animatedProgress}%`, '--progress-end': `${animatedProgressEnd}%` }
+      : { '--progress': `${animatedProgress}%` };
+
     return (
-      <div className="w-full">
+      <div className="w-full relative">
         {label && (
           <div className="flex justify-between mb-2">
             <label
@@ -45,38 +67,55 @@ export const Slider = forwardRef<HTMLInputElement, SliderProps>(
             )}
           </div>
         )}
-        <input
-          ref={ref}
-          id={sliderId}
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={isRange ? value.join(',') : value}
-          onChange={handleChange}
-          className={`
-            w-full h-2 bg-[var(--color-border)] rounded-lg appearance-none cursor-pointer
-            [&::-webkit-slider-thumb]:appearance-none
-            [&::-webkit-slider-thumb]:w-5
-            [&::-webkit-slider-thumb]:h-5
-            [&::-webkit-slider-thumb]:rounded-full
-            [&::-webkit-slider-thumb]:bg-[var(--color-primary)]
-            [&::-webkit-slider-thumb]:border-2
-            [&::-webkit-slider-thumb]:border-white
-            [&::-webkit-slider-thumb]:shadow-md
-            [&::-webkit-slider-thumb]:transition-all
-            [&::-webkit-slider-thumb]:hover:scale-110
-            focus:outline-none
-            focus:ring-2
-            focus:ring-[var(--color-primary)]
-            focus:ring-offset-2
-            focus:ring-offset-[var(--color-surface)]
-            disabled:opacity-50
-            disabled:cursor-not-allowed
-            ${className}
-          `}
-          {...props}
-        />
+        <div
+          className="relative h-2 bg-[var(--color-border)] rounded-lg overflow-hidden"
+          style={progressStyle as React.CSSProperties}
+        >
+          {/* Animated progress fill */}
+          <div
+            className="absolute top-0 bottom-0 bg-[var(--color-primary)] rounded-lg transition-all duration-500 ease-out"
+            style={{
+              ...(isRange
+                ? { left: 'var(--progress-start)', right: `calc(100% - var(--progress-end))` }
+                : { width: 'var(--progress)' }),
+            }}
+          />
+          {/* Subtle shimmer animation on track */}
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-shimmer" />
+          <input
+            ref={ref}
+            id={sliderId}
+            type="range"
+            min={min}
+            max={max}
+            step={step}
+            value={isRange ? value.join(',') : value}
+            onChange={handleChange}
+            className={`
+              relative w-full h-2 bg-transparent appearance-none cursor-pointer
+              [&::-webkit-slider-thumb]:appearance-none
+              [&::-webkit-slider-thumb]:w-5
+              [&::-webkit-slider-thumb]:h-5
+              [&::-webkit-slider-thumb]:rounded-full
+              [&::-webkit-slider-thumb]:bg-[var(--color-primary)]
+              [&::-webkit-slider-thumb]:border-2
+              [&::-webkit-slider-thumb]:border-white
+              [&::-webkit-slider-thumb]:shadow-md
+              [&::-webkit-slider-thumb]:transition-all
+              [&::-webkit-slider-thumb]:hover:scale-110
+              [&::-webkit-slider-thumb]:active:scale-120
+              focus:outline-none
+              focus:ring-2
+              focus:ring-[var(--color-primary)]
+              focus:ring-offset-2
+              focus:ring-offset-[var(--color-surface)]
+              disabled:opacity-50
+              disabled:cursor-not-allowed
+              ${className}
+            `}
+            {...props}
+          />
+        </div>
         <div className="flex justify-between text-xs text-[var(--color-text-muted)] mt-1 font-mono">
           <span>{min}</span>
           <span>{max}</span>
