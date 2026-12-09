@@ -1,7 +1,9 @@
 // Cotización USD → ARS (actualizable via env VITE_USD_TO_ARS_RATE)
-export const USD_TO_ARS_RATE = Number(import.meta.env.VITE_USD_TO_ARS_RATE) || 1000;
+const envRate = Number(import.meta.env.VITE_USD_TO_ARS_RATE);
+export const USD_TO_ARS_RATE = Number.isFinite(envRate) && envRate > 0 ? envRate : 1000;
 
-export function formatCurrency(cents: number, locale = 'es-ES', currency = 'USD'): string {
+export function formatCurrency(cents: number, locale = 'es-ES', currency = 'EUR'): string {
+  if (!Number.isFinite(cents) || cents < 0) return '—';
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
@@ -10,7 +12,12 @@ export function formatCurrency(cents: number, locale = 'es-ES', currency = 'USD'
   }).format(cents / 100);
 }
 
+export function formatCurrencyUSD(cents: number, locale = 'en-US'): string {
+  return formatCurrency(cents, locale, 'USD');
+}
+
 export function formatCurrencyARS(cents: number, locale = 'es-AR'): string {
+  if (!Number.isFinite(cents) || cents < 0) return '—';
   const usdAmount = cents / 100;
   const arsAmount = usdAmount * USD_TO_ARS_RATE;
   return new Intl.NumberFormat(locale, {
@@ -22,7 +29,8 @@ export function formatCurrencyARS(cents: number, locale = 'es-AR'): string {
 }
 
 export function formatCurrencyBoth(cents: number, locale = 'es-AR'): string {
-  const usd = formatCurrency(cents, 'en-US', 'USD');
+  if (!Number.isFinite(cents) || cents < 0) return '—';
+  const usd = formatCurrencyUSD(cents);
   const ars = formatCurrencyARS(cents, locale);
   return `${usd} ≈ ${ars}`;
 }

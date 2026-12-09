@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/Input';
 import { Slider } from '@/components/ui/Slider';
 import { Button } from '@/components/ui/Button';
 import { useDebounce } from '@/hooks/useDebounce';
+import { formatCurrencyUSD } from '@/utils/format';
 
 interface ProductFiltersProps {
   categories: string[];
@@ -126,7 +127,7 @@ export function ProductFilters({ categories, initialFilters = {} }: ProductFilte
               setMaxPrice(max);
             }}
             showValues
-            formatValue={v => `$${(v / 100).toLocaleString()}`}
+            formatValue={v => formatCurrencyUSD(v)}
           />
         </div>
 
