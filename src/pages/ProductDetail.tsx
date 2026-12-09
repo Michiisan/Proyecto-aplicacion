@@ -171,7 +171,7 @@ export function ProductDetail() {
             </div>
 
             <div className="text-sm text-[var(--color-text-muted)] border-t border-[var(--color-border)] pt-4 space-y-2">
-              <p>Envío gratis en pedidos superiores a 50€</p>
+              <p>Envío gratis en pedidos superiores a $50 USD</p>
               <p>Devoluciones gratuitas en 30 días</p>
             </div>
           </div>

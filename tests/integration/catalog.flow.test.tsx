@@ -92,7 +92,7 @@ describe('Catalog Components Integration', () => {
       expect(screen.getByText('Filtros')).toBeInTheDocument();
       expect(screen.getByLabelText('Buscar')).toBeInTheDocument();
       expect(screen.getByLabelText('Categoría')).toBeInTheDocument();
-      expect(screen.getByLabelText('Rango de precio (€)')).toBeInTheDocument();
+      expect(screen.getByLabelText('Rango de precio (USD)')).toBeInTheDocument();
       expect(screen.getByLabelText('Ordenar por')).toBeInTheDocument();
     });
 

@@ -1,10 +1,30 @@
-export function formatCurrency(cents: number, locale = 'es-ES', currency = 'EUR'): string {
+// Cotización USD → ARS (actualizable via env VITE_USD_TO_ARS_RATE)
+export const USD_TO_ARS_RATE = Number(import.meta.env.VITE_USD_TO_ARS_RATE) || 1000;
+
+export function formatCurrency(cents: number, locale = 'es-ES', currency = 'USD'): string {
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(cents / 100);
+}
+
+export function formatCurrencyARS(cents: number, locale = 'es-AR'): string {
+  const usdAmount = cents / 100;
+  const arsAmount = usdAmount * USD_TO_ARS_RATE;
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: 'ARS',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(arsAmount);
+}
+
+export function formatCurrencyBoth(cents: number, locale = 'es-AR'): string {
+  const usd = formatCurrency(cents, 'en-US', 'USD');
+  const ars = formatCurrencyARS(cents, locale);
+  return `${usd} ≈ ${ars}`;
 }
 
 export function formatNumber(num: number, locale = 'es-ES'): string {

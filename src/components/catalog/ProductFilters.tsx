@@ -115,7 +115,7 @@ export function ProductFilters({ categories, initialFilters = {} }: ProductFilte
 
         <div className="lg:col-span-2">
           <Slider
-            label="Rango de precio (€)"
+            label="Rango de precio (USD)"
             min={0}
             max={100000}
             step={100}
@@ -126,6 +126,7 @@ export function ProductFilters({ categories, initialFilters = {} }: ProductFilte
               setMaxPrice(max);
             }}
             showValues
+            formatValue={v => `$${(v / 100).toLocaleString()}`}
           />
         </div>
 
