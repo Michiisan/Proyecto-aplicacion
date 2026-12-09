@@ -305,17 +305,17 @@ Ver `DESIGN.md` para tokens completos y guía de uso.
 
 | Home / Catálogo | Carrito Lateral | Checkout Stripe |
 |-----------------|-----------------|-----------------|
-| ![Home](docs/screens/home.png) | ![Cart](docs/screens/cart.png) | ![Checkout](docs/screens/checkout.png) |
+| ![Home](docs/screenshots/homepage.png) | ![Cart](docs/screenshots/homepage.png) | ![Checkout](docs/screenshots/checkout.png) |
 
 | Admin Productos | Admin Órdenes | Dashboard |
 |-----------------|---------------|-----------|
-| ![Admin Products](docs/screens/admin-products.png) | ![Admin Orders](docs/screens/admin-orders.png) | ![Dashboard](docs/screens/dashboard.png) |
+| ![Admin Products](docs/screenshots/admin-products.png) | ![Admin Orders](docs/screenshots/admin-orders.png) | ![Dashboard](docs/screenshots/dashboard.png) |
 
-| Mobile Catálogo | Mobile Carrito | Historial Órdenes |
-|-----------------|----------------|-------------------|
-| ![Mobile Catalog](docs/screens/mobile-catalog.png) | ![Mobile Cart](docs/screens/mobile-cart.png) | ![Order History](docs/screens/order-history.png) |
+| Mobile Catálogo | Mobile Dashboard |
+|-----------------|------------------|
+| ![Mobile Catalog](docs/screenshots/homepage-mobile.png) | ![Mobile Dashboard](docs/screenshots/dashboard-mobile.png) |
 
-> **Generar capturas**: `pnpm test:e2e -- --update-snapshots` (Playwright captura en `tests/e2e/snapshots/`)
+> **Generar capturas**: `npx tsx scripts/capture-screenshots.ts` (captura en `docs/screenshots/`)
 
 ---
 
