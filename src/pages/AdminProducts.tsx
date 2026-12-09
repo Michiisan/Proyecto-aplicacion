@@ -158,8 +158,8 @@ export function AdminProducts() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Productos</h1>
-          <p className="text-gray-500 mt-1">Gestiona tu catálogo de productos</p>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">Productos</h1>
+          <p className="text-[var(--color-text-muted)] mt-1">Gestiona tu catálogo de productos</p>
         </div>
         <Button
           onClick={() => {
@@ -172,7 +172,7 @@ export function AdminProducts() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+      <div className="bg-[var(--color-surface-elevated)] rounded-lg shadow-sm border border-[var(--color-border)] p-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
             <label htmlFor="search" className="sr-only">
@@ -182,13 +182,13 @@ export function AdminProducts() {
               id="search"
               type="text"
               placeholder="Buscar por nombre..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full px-3 py-2 border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] bg-[var(--color-surface)] text-[var(--color-text)] placeholder-[var(--color-text-muted)]"
               value={filters.search || ''}
               onChange={e => handleFilterChange({ search: e.target.value || undefined })}
             />
           </div>
           <select
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="px-3 py-2 border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] bg-[var(--color-surface)] text-[var(--color-text)]"
             value={filters.category || ''}
             onChange={e => handleFilterChange({ category: e.target.value || undefined })}
           >
@@ -204,7 +204,7 @@ export function AdminProducts() {
             <option value="Otro">Otro</option>
           </select>
           <select
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="px-3 py-2 border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] bg-[var(--color-surface)] text-[var(--color-text)]"
             value={filters.activeOnly ? 'active' : filters.archived ? 'archived' : 'all'}
             onChange={e => {
               const val = e.target.value;
@@ -223,7 +223,7 @@ export function AdminProducts() {
       </div>
 
       {/* Product Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div className="bg-[var(--color-surface-elevated)] rounded-lg shadow-sm border border-[var(--color-border)]">
         <ProductTable
           products={products}
           isLoading={isLoading}
@@ -242,7 +242,7 @@ export function AdminProducts() {
       </div>
 
       {/* Pagination info */}
-      <div className="flex items-center justify-between text-sm text-gray-500">
+      <div className="flex items-center justify-between text-sm text-[var(--color-text-muted)]">
         <p>
           Mostrando {products.length > 0 ? (filters.page || 0) * PAGE_SIZE + 1 : 0} a{' '}
           {Math.min(((filters.page || 0) + 1) * PAGE_SIZE, totalCount)} de {totalCount} productos

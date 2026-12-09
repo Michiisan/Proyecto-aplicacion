@@ -1,42 +1,36 @@
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import { screen } from '@testing-library/dom';
-import App from './App';
+import { RouterProvider } from 'react-router-dom';
+import { router } from './router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ToastProvider } from '@/components/ui/ToastProvider';
+
+function createWrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return function Wrapper({ children }: { children: React.ReactNode }) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>{children}</ToastProvider>
+      </QueryClientProvider>
+    );
+  };
+}
 
 describe('App', () => {
-  it('renders header with title', () => {
-    render(<App />);
-    expect(screen.getByText('E-commerce Analytics Dashboard')).toBeInTheDocument();
+  it('renders router without crashing', () => {
+    render(<RouterProvider router={router} />, { wrapper: createWrapper() });
+    // Home page renders "Catálogo de Productos" heading
+    expect(screen.getByText('Catálogo de Productos')).toBeInTheDocument();
   });
 
-  it('renders navigation links', () => {
-    render(<App />);
-    expect(screen.getByText('Catálogo')).toBeInTheDocument();
-    expect(screen.getByText('Carrito')).toBeInTheDocument();
-    expect(screen.getByText('Login')).toBeInTheDocument();
-  });
-
-  it('renders product grid', () => {
-    render(<App />);
-    expect(screen.getByText('Productos Destacados')).toBeInTheDocument();
-    expect(screen.getByText('Producto Demo 1')).toBeInTheDocument();
-    expect(screen.getByText('Producto Demo 2')).toBeInTheDocument();
-    expect(screen.getByText('Producto Demo 3')).toBeInTheDocument();
-    expect(screen.getByText('Producto Demo 4')).toBeInTheDocument();
-  });
-
-  it('renders project status section', () => {
-    render(<App />);
-    expect(screen.getByText('Estado del Proyecto')).toBeInTheDocument();
-    expect(screen.getByText('✅ Fase 0: Entorno')).toBeInTheDocument();
-    expect(screen.getByText('🔄 Fase 1: Estructura')).toBeInTheDocument();
-    expect(screen.getByText('⏳ Fase 2: Catálogo')).toBeInTheDocument();
-  });
-
-  it('renders footer', () => {
-    render(<App />);
-    expect(
-      screen.getByText('E-commerce Analytics Dashboard — Proyecto de aprendizaje')
-    ).toBeInTheDocument();
+  it('renders navigation in Header', () => {
+    render(<RouterProvider router={router} />, { wrapper: createWrapper() });
+    // Header has brand and auth links when not authenticated
+    expect(screen.getByText('E-Analytics')).toBeInTheDocument();
+    expect(screen.getByText('Iniciar sesión')).toBeInTheDocument();
+    expect(screen.getByText('Registrarse')).toBeInTheDocument();
   });
 });

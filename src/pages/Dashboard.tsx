@@ -103,8 +103,10 @@ export function Dashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-gray-500 mt-1">Métricas de tu tienda en tiempo real</p>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">Dashboard</h1>
+          <p className="text-[var(--color-text-muted)] mt-1">
+            Métricas de tu tienda en tiempo real
+          </p>
         </div>
         {/* Comparison Period Selector */}
         <div className="w-full sm:w-64">
@@ -164,11 +166,11 @@ export function Dashboard() {
       </div>
 
       {/* Recent Orders */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="bg-[var(--color-surface-elevated)] rounded-lg border border-[var(--color-border)] p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">Órdenes Recientes</h2>
+          <h2 className="text-lg font-semibold text-[var(--color-text)]">Órdenes Recientes</h2>
           <button
-            className="text-sm text-primary-600 hover:text-primary-700 font-medium"
+            className="text-sm text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] font-medium"
             onClick={() => console.log('Navigate to orders')}
           >
             Ver todas →

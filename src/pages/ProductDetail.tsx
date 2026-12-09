@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useProduct } from '@/hooks/useProducts';
 import { useCartStore } from '@/stores/cartStore';
 import { trackProductView } from '@/services/analytics';
-import { formatCurrency } from '@/utils/format';
+import { formatCurrencyUSD } from '@/utils/format';
 import { Button } from '@/components/ui/Button';
 
 export function ProductDetail() {
@@ -137,7 +137,7 @@ export function ProductDetail() {
 
             <div className="flex items-baseline gap-4">
               <span className="text-3xl font-bold text-[var(--color-primary)]">
-                {formatCurrency(product.price_cents)}
+                {formatCurrencyUSD(product.price_cents)}
               </span>
               {product.stock === 0 && (
                 <span className="px-3 py-1 text-sm font-medium bg-red-100 text-red-700 rounded-full">

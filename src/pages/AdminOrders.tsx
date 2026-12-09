@@ -131,13 +131,13 @@ export function AdminOrders() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Órdenes</h1>
-          <p className="text-gray-500 mt-1">Gestiona las órdenes de tu tienda</p>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">Órdenes</h1>
+          <p className="text-[var(--color-text-muted)] mt-1">Gestiona las órdenes de tu tienda</p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+      <div className="bg-[var(--color-surface-elevated)] rounded-lg shadow-sm border border-[var(--color-border)] p-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
             <Input
@@ -188,7 +188,7 @@ export function AdminOrders() {
       </div>
 
       {/* Orders Table */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div className="bg-[var(--color-surface-elevated)] rounded-lg shadow-sm border border-[var(--color-border)]">
         <OrdersTable
           orders={orders}
           isLoading={isLoading}
@@ -207,7 +207,7 @@ export function AdminOrders() {
       </div>
 
       {/* Pagination info */}
-      <div className="flex items-center justify-between text-sm text-gray-500">
+      <div className="flex items-center justify-between text-sm text-[var(--color-text-muted)]">
         <p>
           Mostrando {orders.length > 0 ? (currentPage - 1) * PAGE_SIZE + 1 : 0} a{' '}
           {Math.min(currentPage * PAGE_SIZE, totalCount)} de {totalCount} órdenes
