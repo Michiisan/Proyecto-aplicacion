@@ -2,14 +2,17 @@ import { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useProduct } from '@/hooks/useProducts';
 import { useCartStore } from '@/stores/cartStore';
+import { useToast } from '@/components/ui/ToastContext';
 import { trackProductView } from '@/services/analytics';
 import { formatCurrencyUSD } from '@/utils/format';
 import { Button } from '@/components/ui/Button';
+import { ProductDetailImage } from '@/components/ui/OptimizedImage';
 
 export function ProductDetail() {
   const { id } = useParams<{ id: string }>();
   const { data: product, isLoading, error, refetch } = useProduct(id || '');
   const { addItem, openCart } = useCartStore();
+  const { showToast } = useToast();
 
   // Track product view when product data is available
   useEffect(() => {
@@ -69,6 +72,12 @@ export function ProductDetail() {
       image: product.images[0] || null,
       merchant_id: product.merchant_id,
     });
+    showToast({
+      type: 'success',
+      title: 'Añadido al carrito',
+      message: `${product.name} se ha añadido a tu carrito`,
+      duration: 3000,
+    });
     openCart();
   };
 
@@ -100,11 +109,7 @@ export function ProductDetail() {
           {/* Product Image */}
           <div className="aspect-square rounded-lg overflow-hidden bg-[var(--color-border)]">
             {product.images[0] ? (
-              <img
-                src={product.images[0]}
-                alt={product.name}
-                className="w-full h-full object-cover"
-              />
+              <ProductDetailImage src={product.images[0]} alt={product.name} />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-[var(--color-text-muted)]">
                 <svg

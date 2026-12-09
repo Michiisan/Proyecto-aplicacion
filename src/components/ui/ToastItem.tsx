@@ -86,6 +86,17 @@ export const ToastItem = forwardRef<HTMLDivElement, ToastItemProps>(({ toast, on
       <div className="flex-1 min-w-0">
         <p className="font-medium">{toast.title}</p>
         {toast.message && <p className="text-sm opacity-90 mt-1">{toast.message}</p>}
+        {toast.action && (
+          <button
+            onClick={() => {
+              toast.action!.onClick();
+              onClose(toast.id);
+            }}
+            className="mt-3 text-sm font-medium underline hover:no-underline focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-currentColor"
+          >
+            {toast.action.label}
+          </button>
+        )}
       </div>
       <button
         onClick={() => onClose(toast.id)}

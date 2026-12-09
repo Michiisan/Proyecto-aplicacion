@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCartStore } from '@/stores/cartStore';
 import { Button } from '@/components/ui/Button';
@@ -7,8 +8,9 @@ import { CartDrawerContent } from '@/components/cart/CartDrawerContent';
 
 export function Header() {
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isAuthenticated, isMerchant, user, signOut } = useAuth();
-  const { isOpen, openCart, closeCart, getItemCount } = useCartStore();
+  const { isOpen: cartOpen, openCart, closeCart, getItemCount } = useCartStore();
   const cartCount = getItemCount();
 
   const navLinks = [
@@ -21,6 +23,10 @@ export function Header() {
         ]
       : []),
   ];
+
+  const handleNavLinkClick = () => {
+    setMobileMenuOpen(false);
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-[var(--color-surface)] border-b border-[var(--color-border)]">
@@ -91,7 +97,7 @@ export function Header() {
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 hidden md:flex">
                 <Link to="/login">
                   <Button variant="ghost" size="sm">
                     Iniciar sesión
@@ -102,12 +108,85 @@ export function Header() {
                 </Link>
               </div>
             )}
+
+            {/* Mobile menu button */}
+            <button
+              type="button"
+              className="md:hidden p-2 rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-border)] transition-colors"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Abrir menú de navegación"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-menu-drawer"
+            >
+              <svg
+                className="w-6 h-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
+              </svg>
+            </button>
           </div>
         </div>
       </nav>
 
-      <Drawer isOpen={isOpen} onClose={closeCart} title="Carrito" position="right" size="lg">
+      {/* Cart Drawer */}
+      <Drawer isOpen={cartOpen} onClose={closeCart} title="Carrito" position="right" size="lg">
         <CartDrawerContent onClose={closeCart} />
+      </Drawer>
+
+      {/* Mobile Navigation Drawer */}
+      <Drawer
+        id="mobile-menu-drawer"
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        title="Navegación"
+        position="left"
+        size="md"
+        closeOnOverlayClick={true}
+        closeOnEscape={true}
+      >
+        <div className="space-y-2">
+          {navLinks.map(link => (
+            <Link
+              key={link.path}
+              to={link.path}
+              onClick={handleNavLinkClick}
+              className={`block px-3 py-2 rounded-lg text-base font-medium transition-colors ${
+                location.pathname === link.path
+                  ? 'bg-[var(--color-primary)] text-white'
+                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-border)]'
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          {!isAuthenticated && (
+            <div className="pt-4 border-t border-[var(--color-border)] space-y-2">
+              <Link
+                to="/login"
+                onClick={handleNavLinkClick}
+                className="block px-3 py-2 rounded-lg text-base font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-border)] transition-colors"
+              >
+                Iniciar sesión
+              </Link>
+              <Link
+                to="/register"
+                onClick={handleNavLinkClick}
+                className="block px-3 py-2 rounded-lg text-base font-medium text-white bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] transition-colors text-center"
+              >
+                Registrarse
+              </Link>
+            </div>
+          )}
+        </div>
       </Drawer>
     </header>
   );

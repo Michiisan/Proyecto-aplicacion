@@ -1,13 +1,19 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, Suspense, lazy } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui/ToastContext';
-import { ProductTable } from '@/components/admin/ProductTable';
-import { ProductDialog } from '@/components/admin/ProductDialog';
 import { Button } from '@/components/ui/Button';
 import { productsApi } from '@/services/api/products';
 import type { Product, ProductFilters } from '@/types/product';
 import type { SortingState } from '@tanstack/react-table';
 import type { ProductFormData } from '@/utils/validation';
+
+// Lazy load heavy TanStack Table component and Dialog for code splitting
+const ProductTable = lazy(() =>
+  import('@/components/admin/ProductTable').then(m => ({ default: m.ProductTable }))
+);
+const ProductDialog = lazy(() =>
+  import('@/components/admin/ProductDialog').then(m => ({ default: m.ProductDialog }))
+);
 
 const PAGE_SIZE = 10;
 
@@ -224,21 +230,25 @@ export function AdminProducts() {
 
       {/* Product Table */}
       <div className="bg-[var(--color-surface-elevated)] rounded-lg shadow-sm border border-[var(--color-border)]">
-        <ProductTable
-          products={products}
-          isLoading={isLoading}
-          onEdit={handleEdit}
-          onArchive={handleArchive}
-          onRestore={handleArchive}
-          onDelete={handleDelete}
-          pageCount={pageCount}
-          currentPage={filters.page || 0}
-          onPageChange={page => setFilters(prev => ({ ...prev, page }))}
-          pageSize={PAGE_SIZE}
-          onPageSizeChange={pageSize => setFilters(prev => ({ ...prev, pageSize, page: 0 }))}
-          sorting={sorting}
-          onSortingChange={handleSortingChange}
-        />
+        <Suspense
+          fallback={<div className="h-80 animate-pulse bg-[var(--color-border)] rounded" />}
+        >
+          <ProductTable
+            products={products}
+            isLoading={isLoading}
+            onEdit={handleEdit}
+            onArchive={handleArchive}
+            onRestore={handleArchive}
+            onDelete={handleDelete}
+            pageCount={pageCount}
+            currentPage={filters.page || 0}
+            onPageChange={page => setFilters(prev => ({ ...prev, page }))}
+            pageSize={PAGE_SIZE}
+            onPageSizeChange={pageSize => setFilters(prev => ({ ...prev, pageSize, page: 0 }))}
+            sorting={sorting}
+            onSortingChange={handleSortingChange}
+          />
+        </Suspense>
       </div>
 
       {/* Pagination info */}

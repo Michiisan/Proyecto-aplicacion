@@ -1,13 +1,19 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, Suspense, lazy } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui/ToastContext';
-import { OrdersTable } from '@/components/admin/OrdersTable';
-import { OrderDetailsDialog } from '@/components/admin/OrderDetailsDialog';
 import { Select } from '@/components/ui/Select';
 import { Input } from '@/components/ui/Input';
 import { ordersApi } from '@/services/api/orders';
 import type { Order, OrderFilters, FulfillmentStatus } from '@/types/order';
 import type { SortingState } from '@tanstack/react-table';
+
+// Lazy load heavy TanStack Table component and Dialog for code splitting
+const OrdersTable = lazy(() =>
+  import('@/components/admin/OrdersTable').then(m => ({ default: m.OrdersTable }))
+);
+const OrderDetailsDialog = lazy(() =>
+  import('@/components/admin/OrderDetailsDialog').then(m => ({ default: m.OrderDetailsDialog }))
+);
 
 const PAGE_SIZE = 20;
 
@@ -189,21 +195,25 @@ export function AdminOrders() {
 
       {/* Orders Table */}
       <div className="bg-[var(--color-surface-elevated)] rounded-lg shadow-sm border border-[var(--color-border)]">
-        <OrdersTable
-          orders={orders}
-          isLoading={isLoading}
-          onViewDetails={handleViewDetails}
-          onUpdateFulfillment={handleUpdateFulfillment}
-          pageCount={pageCount}
-          currentPage={currentPage - 1}
-          onPageChange={page => setFilters(prev => ({ ...prev, page: page + 1 }))}
-          pageSize={PAGE_SIZE}
-          onPageSizeChange={pageSize => setFilters(prev => ({ ...prev, pageSize, page: 1 }))}
-          sorting={sorting}
-          onSortingChange={handleSortingChange}
-          fulfillmentStatusFilter={fulfillmentStatusFilter}
-          onFulfillmentStatusFilterChange={setFulfillmentStatusFilter}
-        />
+        <Suspense
+          fallback={<div className="h-80 animate-pulse bg-[var(--color-border)] rounded" />}
+        >
+          <OrdersTable
+            orders={orders}
+            isLoading={isLoading}
+            onViewDetails={handleViewDetails}
+            onUpdateFulfillment={handleUpdateFulfillment}
+            pageCount={pageCount}
+            currentPage={currentPage - 1}
+            onPageChange={page => setFilters(prev => ({ ...prev, page: page + 1 }))}
+            pageSize={PAGE_SIZE}
+            onPageSizeChange={pageSize => setFilters(prev => ({ ...prev, pageSize, page: 1 }))}
+            sorting={sorting}
+            onSortingChange={handleSortingChange}
+            fulfillmentStatusFilter={fulfillmentStatusFilter}
+            onFulfillmentStatusFilterChange={setFulfillmentStatusFilter}
+          />
+        </Suspense>
       </div>
 
       {/* Pagination info */}
@@ -215,14 +225,20 @@ export function AdminOrders() {
       </div>
 
       {/* Order Details Dialog */}
-      <OrderDetailsDialog
-        isOpen={dialogOpen}
-        onClose={() => {
-          setDialogOpen(false);
-          setSelectedOrder(null);
-        }}
-        order={selectedOrder}
-      />
+      <Suspense
+        fallback={
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" />
+        }
+      >
+        <OrderDetailsDialog
+          isOpen={dialogOpen}
+          onClose={() => {
+            setDialogOpen(false);
+            setSelectedOrder(null);
+          }}
+          order={selectedOrder}
+        />
+      </Suspense>
     </div>
   );
 }

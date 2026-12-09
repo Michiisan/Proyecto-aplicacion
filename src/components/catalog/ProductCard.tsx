@@ -3,6 +3,7 @@ import { useCartStore } from '@/stores/cartStore';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { formatCurrency } from '@/utils/format';
+import { ProductCardImage } from '@/components/ui/OptimizedImage';
 import type { Product } from '@/types/product';
 
 interface ProductCardProps {
@@ -34,11 +35,10 @@ export function ProductCard({ product }: ProductCardProps) {
       <Link to={`/product/${product.id}`} className="block">
         <div className="aspect-square relative overflow-hidden rounded-t-lg bg-[var(--color-border)]">
           {product.images[0] ? (
-            <img
+            <ProductCardImage
               src={product.images[0]}
               alt={product.name}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              loading="lazy"
+              className="transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
             <div className="h-full w-full flex items-center justify-center text-[var(--color-text-muted)]">

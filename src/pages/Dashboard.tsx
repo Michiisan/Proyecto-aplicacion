@@ -1,13 +1,19 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, Suspense, lazy } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { KPICard } from '@/components/dashboard/KPICard';
-import { FunnelChart } from '@/components/dashboard/FunnelChart';
-import { RevenueChart } from '@/components/dashboard/RevenueChart';
 import { DateRangePicker } from '@/components/dashboard/DateRangePicker';
 import { RecentOrdersTable } from '@/components/dashboard/RecentOrdersTable';
 import { Select } from '@/components/ui/Select';
 import { ordersApi } from '@/services/api/orders';
 import type { DateRange, Order } from '@/types/order';
+
+// Lazy load heavy chart components (Recharts-based) for code splitting
+const FunnelChart = lazy(() =>
+  import('@/components/dashboard/FunnelChart').then(m => ({ default: m.FunnelChart }))
+);
+const RevenueChart = lazy(() =>
+  import('@/components/dashboard/RevenueChart').then(m => ({ default: m.RevenueChart }))
+);
 
 type DatePreset = '7d' | '30d' | '90d' | 'custom';
 type ComparePeriod = 'previous' | 'year-over-year' | undefined;
@@ -161,8 +167,16 @@ export function Dashboard() {
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <FunnelChart data={funnel || []} isLoading={isLoading} />
-        <RevenueChart data={revenueTrend || []} isLoading={isLoading} />
+        <Suspense
+          fallback={<div className="h-80 animate-pulse bg-[var(--color-border)] rounded" />}
+        >
+          <FunnelChart data={funnel || []} isLoading={isLoading} />
+        </Suspense>
+        <Suspense
+          fallback={<div className="h-80 animate-pulse bg-[var(--color-border)] rounded" />}
+        >
+          <RevenueChart data={revenueTrend || []} isLoading={isLoading} />
+        </Suspense>
       </div>
 
       {/* Recent Orders */}

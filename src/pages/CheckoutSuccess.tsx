@@ -4,6 +4,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useCartStore } from '@/stores/cartStore';
+import { useAuth } from '@/hooks/useAuth';
 import { ordersApi } from '@/services/api/orders';
 import { stripeApi } from '@/services/api/stripe';
 import { formatCurrency, formatDateTime } from '@/utils/format';
@@ -11,6 +12,7 @@ import { trackPurchase } from '@/services/analytics';
 import type { Order, OrderItem } from '@/types/order';
 
 export function CheckoutSuccess() {
+  const { isMerchant } = useAuth();
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -316,11 +318,13 @@ export function CheckoutSuccess() {
           <Link to="/">
             <Button className="w-full sm:w-auto">Volver al inicio</Button>
           </Link>
-          <Link to="/dashboard">
-            <Button variant="secondary" className="w-full sm:w-auto">
-              Ver en Dashboard
-            </Button>
-          </Link>
+          {isMerchant && (
+            <Link to="/dashboard">
+              <Button variant="secondary" className="w-full sm:w-auto">
+                Ver en Dashboard
+              </Button>
+            </Link>
+          )}
         </div>
       </Card>
     </div>

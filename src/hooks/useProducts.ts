@@ -13,8 +13,18 @@ export function useProducts(filters?: ProductFilters) {
     queryKey: queryKeys.products(filters),
     queryFn: () => productsApi.list(filters),
     staleTime: 1000 * 60 * 5, // 5 minutes
-    select: (response: { data: Product[]; count: number }) => response.data,
   });
+}
+
+export function useProductsData(filters?: ProductFilters) {
+  const { data, isLoading, error, refetch } = useProducts(filters);
+  return {
+    products: data?.data || [],
+    totalCount: data?.count || 0,
+    isLoading,
+    error,
+    refetch,
+  };
 }
 
 export function useProduct(id: string) {
