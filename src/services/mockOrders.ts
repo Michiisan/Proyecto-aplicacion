@@ -416,8 +416,13 @@ export const mockOrdersApi = {
 // ============================================
 // DETECTOR DE MODO MOCK
 // ============================================
-
+// SECURITY NOTE: This intentionally does NOT check import.meta.env.DEV
+// This is a MOCK-FIRST PORTFOLIO PROJECT - mock mode IS production mode.
+// There is no real backend (Supabase/Stripe). The app runs entirely on localStorage.
+// Deploy target: Vercel with VITE_MOCK_*=true env vars.
+// Adding && import.meta.env.DEV would BREAK the live portfolio deployment.
+// See: project-decisions.md "Mock-first offline e-commerce"
 // Reutiliza la flag de checkout ya que orders y checkout van juntos
 export function isMockOrdersEnabled(): boolean {
-  return import.meta.env.VITE_MOCK_CHECKOUT === 'true' && import.meta.env.DEV;
+  return import.meta.env.VITE_MOCK_CHECKOUT === 'true';
 }

@@ -358,7 +358,12 @@ export const mockProductsApi = {
 // ============================================
 // DETECTOR DE MODO MOCK
 // ============================================
-
+// SECURITY NOTE: This intentionally does NOT check import.meta.env.DEV
+// This is a MOCK-FIRST PORTFOLIO PROJECT - mock mode IS production mode.
+// There is no real backend (Supabase/Stripe). The app runs entirely on localStorage.
+// Deploy target: Vercel with VITE_MOCK_*=true env vars.
+// Adding && import.meta.env.DEV would BREAK the live portfolio deployment.
+// See: project-decisions.md "Mock-first offline e-commerce"
 export function isMockProductsEnabled(): boolean {
-  return import.meta.env.VITE_MOCK_PRODUCTS === 'true' && import.meta.env.DEV;
+  return import.meta.env.VITE_MOCK_PRODUCTS === 'true';
 }
