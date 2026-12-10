@@ -10,6 +10,7 @@ import type {
   UpdatePasswordInput,
 } from '@/types/user';
 import { getSession, onAuthStateChange, getSupabase } from '@/services/supabase';
+import { mockAuthApi, isMockAuthEnabled } from '@/services/mockAuth';
 
 interface PersistedAuthState {
   session: Session | null;
@@ -55,6 +56,17 @@ export const useAuthStore = create<
         signUp: async input => {
           set({ loading: true, error: null });
           try {
+            // MOCK MODE
+            if (isMockAuthEnabled()) {
+              const result = await mockAuthApi.signUp(input);
+              if (result.session) {
+                set({ session: result.session, user: result.user });
+                await get().loadProfile();
+              }
+              return result;
+            }
+
+            // REAL MODE
             const { data, error } = await getSupabase().auth.signUp({
               email: input.email,
               password: input.password,
@@ -80,6 +92,17 @@ export const useAuthStore = create<
         signIn: async input => {
           set({ loading: true, error: null });
           try {
+            // MOCK MODE
+            if (isMockAuthEnabled()) {
+              const result = await mockAuthApi.signIn(input);
+              if (result.session) {
+                set({ session: result.session, user: result.user });
+                await get().loadProfile();
+              }
+              return result;
+            }
+
+            // REAL MODE
             const { data, error } = await getSupabase().auth.signInWithPassword({
               email: input.email,
               password: input.password,
@@ -102,6 +125,14 @@ export const useAuthStore = create<
         signOut: async () => {
           set({ loading: true });
           try {
+            // MOCK MODE
+            if (isMockAuthEnabled()) {
+              await mockAuthApi.signOut();
+              set({ user: null, session: null, profile: null });
+              return;
+            }
+
+            // REAL MODE
             const { error } = await getSupabase().auth.signOut();
             if (error) throw error;
             set({ user: null, session: null, profile: null });
@@ -117,6 +148,14 @@ export const useAuthStore = create<
         resetPassword: async input => {
           set({ loading: true, error: null });
           try {
+            // MOCK MODE - no-op, solo simula éxito
+            if (isMockAuthEnabled()) {
+              await new Promise(resolve => setTimeout(resolve, 300));
+              console.log('[MOCK] Password reset email sent to:', input.email);
+              return;
+            }
+
+            // REAL MODE
             const { error } = await getSupabase().auth.resetPasswordForEmail(input.email, {
               redirectTo: `${window.location.origin}/reset-password`,
             });
@@ -134,6 +173,14 @@ export const useAuthStore = create<
         updatePassword: async input => {
           set({ loading: true, error: null });
           try {
+            // MOCK MODE - no-op
+            if (isMockAuthEnabled()) {
+              await new Promise(resolve => setTimeout(resolve, 300));
+              console.log('[MOCK] Password updated');
+              return;
+            }
+
+            // REAL MODE
             const { error } = await getSupabase().auth.updateUser({ password: input.password });
             if (error) throw error;
           } catch (error) {
@@ -147,15 +194,39 @@ export const useAuthStore = create<
         },
 
         loadProfile: async () => {
-          const {
-            data: { user },
-          } = await getSupabase().auth.getUser();
-          if (!user) {
-            set({ profile: null });
-            return;
-          }
-
           try {
+            // MOCK MODE
+            if (isMockAuthEnabled()) {
+              const user = await mockAuthApi.getUser();
+              if (!user) {
+                set({ profile: null });
+                return;
+              }
+
+              const role = (user.user_metadata?.role as 'client' | 'merchant') || 'client';
+              const business_name = user.user_metadata?.business_name;
+
+              set({
+                profile: {
+                  id: user.id,
+                  email: user.email!,
+                  role,
+                  business_name,
+                  created_at: user.created_at,
+                },
+              });
+              return;
+            }
+
+            // REAL MODE
+            const {
+              data: { user },
+            } = await getSupabase().auth.getUser();
+            if (!user) {
+              set({ profile: null });
+              return;
+            }
+
             const role = (user.user_metadata?.role as 'client' | 'merchant') || 'client';
             const business_name = user.user_metadata?.business_name;
 
@@ -193,6 +264,24 @@ export async function initializeAuth() {
   store.setLoading(true);
 
   try {
+    // MOCK MODE
+    if (isMockAuthEnabled()) {
+      // Crear usuarios demo si no existen
+      mockAuthApi._createDemoUsers();
+
+      const session = await mockAuthApi.getSession();
+      if (session) {
+        store.setSession(session);
+        await store.loadProfile();
+      }
+      store.setLoading(false);
+
+      // Simular listener de auth changes para mock
+      // En mock no hay real-time, pero podríamos escuchar storage events
+      return;
+    }
+
+    // REAL MODE
     const session = await getSession();
     if (session) {
       store.setSession(session);

@@ -7,6 +7,7 @@ import type {
   ProductRow,
 } from '@/types/product';
 import { handleApiError } from './errors';
+import { mockProductsApi, isMockProductsEnabled } from '@/services/mockProducts';
 
 function mapProductRow(row: ProductRow): Product {
   return {
@@ -27,6 +28,12 @@ function mapProductRow(row: ProductRow): Product {
 
 export const productsApi = {
   async list(filters?: ProductFilters): Promise<{ data: Product[]; count: number }> {
+    // MOCK MODE: Usar mock products sin Supabase
+    if (isMockProductsEnabled()) {
+      return mockProductsApi.list(filters);
+    }
+
+    // REAL MODE: Usar Supabase
     try {
       // Build count query
       let countQuery = getSupabase().from('products').select('*', { count: 'exact', head: true });
@@ -102,6 +109,12 @@ export const productsApi = {
   },
 
   async get(id: string): Promise<Product | null> {
+    // MOCK MODE
+    if (isMockProductsEnabled()) {
+      return mockProductsApi.get(id);
+    }
+
+    // REAL MODE
     try {
       const { data, error } = await getSupabase()
         .from('products')
@@ -120,6 +133,12 @@ export const productsApi = {
   },
 
   async create(input: CreateProductInput): Promise<Product> {
+    // MOCK MODE
+    if (isMockProductsEnabled()) {
+      return mockProductsApi.create(input);
+    }
+
+    // REAL MODE
     try {
       const {
         data: { user },
@@ -153,6 +172,12 @@ export const productsApi = {
   },
 
   async update(id: string, input: UpdateProductInput): Promise<Product> {
+    // MOCK MODE
+    if (isMockProductsEnabled()) {
+      return mockProductsApi.update(id, input);
+    }
+
+    // REAL MODE
     try {
       // Filter out empty strings from images array if provided
       const updateData = { ...input };
@@ -178,6 +203,12 @@ export const productsApi = {
   },
 
   async delete(id: string): Promise<void> {
+    // MOCK MODE
+    if (isMockProductsEnabled()) {
+      return mockProductsApi.delete(id);
+    }
+
+    // REAL MODE
     try {
       const { error } = await getSupabase().from('products').delete().eq('id', id);
 
@@ -188,6 +219,12 @@ export const productsApi = {
   },
 
   async restore(id: string): Promise<Product> {
+    // MOCK MODE
+    if (isMockProductsEnabled()) {
+      return mockProductsApi.restore(id);
+    }
+
+    // REAL MODE
     try {
       const { data, error } = await getSupabase()
         .from('products')

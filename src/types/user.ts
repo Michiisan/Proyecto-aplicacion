@@ -20,6 +20,7 @@ export interface SignUpInput {
   email: string;
   password: string;
   role?: 'client' | 'merchant';
+  business_name?: string;
 }
 
 export interface SignInInput {

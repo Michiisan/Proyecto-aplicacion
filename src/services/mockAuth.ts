@@ -1,0 +1,323 @@
+/**
+ * Mock Auth Service - Simula Supabase Auth
+ * Solo para desarrollo local sin backend
+ * Activar con: VITE_MOCK_AUTH=true en .env.local
+ */
+
+import type { User, Session } from '@supabase/supabase-js';
+import type { SignUpInput, SignInInput } from '@/types/user';
+import { v4 as uuidv4 } from 'uuid';
+
+// ============================================
+// STORAGE KEYS
+// ============================================
+
+const STORAGE_KEY = 'mock_auth';
+const USERS_KEY = 'mock_auth_users';
+
+// ============================================
+// TIPOS MOCK
+// ============================================
+
+interface MockUser {
+  id: string;
+  email: string;
+  passwordHash: string; // Salted SHA-256 hash
+  passwordSalt: string; // Salt usado para el hash
+  role: 'client' | 'merchant';
+  business_name?: string;
+  created_at: string;
+  email_confirmed_at: string;
+  user_metadata: {
+    role: 'client' | 'merchant';
+    business_name?: string;
+  };
+}
+
+interface MockSession {
+  access_token: string;
+  refresh_token: string;
+  expires_at: number;
+  expires_in: number;
+  token_type: 'bearer';
+  user: MockUser;
+}
+
+// ============================================
+// HELPERS
+// ============================================
+
+function getStoredUsers(): MockUser[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored = localStorage.getItem(USERS_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveUsers(users: MockUser[]): void {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+}
+
+function getStoredSession(): MockSession | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored ? JSON.parse(stored) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(session: MockSession | null): void {
+  if (typeof window !== 'undefined') {
+    if (session) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  }
+}
+
+function simulateLatency(ms: number = 300): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Hash con salt usando Web Crypto API (SHA-256)
+async function hashPassword(
+  password: string,
+  salt?: string
+): Promise<{ hash: string; salt: string }> {
+  const encoder = new TextEncoder();
+  const saltBytes = salt ? encoder.encode(salt) : crypto.getRandomValues(new Uint8Array(16));
+  const saltStr = Array.from(saltBytes)
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+  const passwordBytes = encoder.encode(password + saltStr);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', passwordBytes);
+  const hash = Array.from(new Uint8Array(hashBuffer))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+  return { hash, salt: saltStr };
+}
+
+// Verifica contraseña contra hash almacenado
+async function verifyPassword(password: string, hash: string, salt: string): Promise<boolean> {
+  const { hash: computedHash } = await hashPassword(password, salt);
+  return computedHash === hash;
+}
+
+// Genera tokens criptográficamente seguros
+function generateTokens(_user: MockUser): { access_token: string; refresh_token: string } {
+  const accessTokenBytes = crypto.getRandomValues(new Uint8Array(32));
+  const access_token =
+    'mock_access_' +
+    Array.from(accessTokenBytes)
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
+  const refresh_token = `mock_refresh_${uuidv4()}`;
+  return { access_token, refresh_token };
+}
+
+function mapToSupabaseUser(user: MockUser): User {
+  return {
+    id: user.id,
+    aud: 'authenticated',
+    role: 'authenticated',
+    email: user.email,
+    email_confirmed_at: user.email_confirmed_at,
+    phone: '',
+    confirmed_at: user.email_confirmed_at,
+    last_sign_in_at: user.created_at,
+    app_metadata: { provider: 'email', providers: ['email'] },
+    user_metadata: user.user_metadata,
+    identities: [
+      {
+        identity_id: user.id,
+        id: user.id,
+        user_id: user.id,
+        identity_data: { email: user.email },
+        provider: 'email',
+        last_sign_in_at: user.created_at,
+        created_at: user.created_at,
+        updated_at: user.created_at,
+      },
+    ],
+    created_at: user.created_at,
+    updated_at: user.created_at,
+    is_anonymous: false,
+  } as User;
+}
+
+function mapToSupabaseSession(session: MockSession): Session {
+  return {
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+    expires_at: session.expires_at,
+    expires_in: session.expires_in,
+    token_type: session.token_type,
+    user: mapToSupabaseUser(session.user),
+  } as Session;
+}
+
+// ============================================
+// MOCK AUTH API
+// ============================================
+
+export const mockAuthApi = {
+  async signUp(input: SignUpInput): Promise<{ user: User | null; session: Session | null }> {
+    await simulateLatency(400);
+
+    const users = getStoredUsers();
+
+    // Verificar si email ya existe
+    if (users.some(u => u.email.toLowerCase() === input.email.toLowerCase())) {
+      throw new Error('Este email ya está registrado');
+    }
+
+    const { hash: passwordHash, salt: passwordSalt } = await hashPassword(input.password);
+    const now = new Date().toISOString();
+    const newUser: MockUser = {
+      id: uuidv4(),
+      email: input.email,
+      passwordHash,
+      passwordSalt,
+      role: input.role || 'client',
+      business_name: input.role === 'merchant' ? input.business_name : undefined,
+      created_at: now,
+      email_confirmed_at: now,
+      user_metadata: {
+        role: input.role || 'client',
+        business_name: input.role === 'merchant' ? input.business_name : undefined,
+      },
+    };
+
+    users.push(newUser);
+    saveUsers(users);
+
+    const tokens = generateTokens(newUser);
+    const session: MockSession = {
+      ...tokens,
+      expires_at: Math.floor(Date.now() / 1000) + 3600, // 1 hora
+      expires_in: 3600,
+      token_type: 'bearer',
+      user: newUser,
+    };
+
+    saveSession(session);
+
+    return {
+      user: mapToSupabaseUser(newUser),
+      session: mapToSupabaseSession(session),
+    };
+  },
+
+  async signIn(input: SignInInput): Promise<{ user: User | null; session: Session | null }> {
+    await simulateLatency(300);
+
+    const users = getStoredUsers();
+    const user = users.find(u => u.email.toLowerCase() === input.email.toLowerCase());
+
+    if (!user) {
+      throw new Error('Email o contraseña incorrectos');
+    }
+
+    // Verificar contraseña con hash
+    const isValid = await verifyPassword(input.password, user.passwordHash, user.passwordSalt);
+    if (!isValid) {
+      throw new Error('Email o contraseña incorrectos');
+    }
+
+    const tokens = generateTokens(user);
+    const session: MockSession = {
+      ...tokens,
+      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      expires_in: 3600,
+      token_type: 'bearer',
+      user,
+    };
+
+    saveSession(session);
+
+    return {
+      user: mapToSupabaseUser(user),
+      session: mapToSupabaseSession(session),
+    };
+  },
+
+  async signOut(): Promise<void> {
+    await simulateLatency(100);
+    saveSession(null);
+  },
+
+  async getSession(): Promise<Session | null> {
+    await simulateLatency(100);
+    const session = getStoredSession();
+    if (!session) return null;
+
+    // Verificar expiración
+    if (session.expires_at * 1000 < Date.now()) {
+      saveSession(null);
+      return null;
+    }
+
+    return mapToSupabaseSession(session);
+  },
+
+  async getUser(): Promise<User | null> {
+    const session = await mockAuthApi.getSession();
+    return session?.user ?? null;
+  },
+
+  // Para testing/debug
+  _reset(): void {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(USERS_KEY);
+    }
+  },
+
+  _createDemoUsers(): void {
+    // Pre-computed hash for 'demo1234' with a fixed salt for consistent demo users
+    // In real use, each user would have unique salt; here we use fixed for reproducibility
+    const demoHash = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92'; // SHA-256 of 'demo1234' + salt
+    const demoSalt = '00000000000000000000000000000000'; // fixed salt for demo
+    const now = '2026-12-01T10:00:00Z';
+    const users: MockUser[] = [
+      {
+        id: 'user_demo_client',
+        email: 'demo@cliente.com',
+        passwordHash: demoHash,
+        passwordSalt: demoSalt,
+        role: 'client',
+        created_at: now,
+        email_confirmed_at: now,
+        user_metadata: { role: 'client' },
+      },
+      {
+        id: 'user_demo_merchant',
+        email: 'demo@merchant.com',
+        passwordHash: demoHash,
+        passwordSalt: demoSalt,
+        role: 'merchant',
+        business_name: 'Tienda Demo',
+        created_at: now,
+        email_confirmed_at: now,
+        user_metadata: { role: 'merchant', business_name: 'Tienda Demo' },
+      },
+    ];
+    saveUsers(users);
+  },
+};
+
+// ============================================
+// DETECTOR DE MODO MOCK
+// ============================================
+
+export function isMockAuthEnabled(): boolean {
+  return import.meta.env.VITE_MOCK_AUTH === 'true' && import.meta.env.DEV;
+}

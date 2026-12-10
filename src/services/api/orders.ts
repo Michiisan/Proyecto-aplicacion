@@ -14,6 +14,7 @@ import type {
 import { handleApiError } from './errors';
 import { getSupabaseUrl } from '@/utils/env';
 import { mockCreateOrderFromStripe, isMockCheckoutEnabled } from '@/services/mockCheckout';
+import { mockOrdersApi, isMockOrdersEnabled } from '@/services/mockOrders';
 
 function mapOrderRow(row: OrderRow): Order {
   return {
@@ -43,6 +44,12 @@ function mapOrderRow(row: OrderRow): Order {
 
 export const ordersApi = {
   async list(filters?: OrderFilters): Promise<Order[]> {
+    // MOCK MODE: Delegar a mockOrdersApi
+    if (isMockOrdersEnabled()) {
+      const result = await mockOrdersApi.list(filters);
+      return result.data;
+    }
+
     try {
       let query = getSupabase().from('orders').select('*');
 
@@ -81,6 +88,11 @@ export const ordersApi = {
   },
 
   async get(id: string): Promise<Order | null> {
+    // MOCK MODE: Delegar a mockOrdersApi
+    if (isMockOrdersEnabled()) {
+      return mockOrdersApi.get(id);
+    }
+
     try {
       const { data, error } = await getSupabase().from('orders').select('*').eq('id', id).single();
 
@@ -386,6 +398,20 @@ export const ordersApi = {
 
   // Customer order history - uses RLS (customer_email = auth.email())
   async listCustomerOrders(filters?: Omit<OrderFilters, 'customerEmail'>): Promise<Order[]> {
+    // MOCK MODE: Delegar a mockOrdersApi con filtro por email del usuario actual
+    if (isMockOrdersEnabled()) {
+      // Obtener email del usuario actual del auth store
+      const { useAuthStore } = await import('@/stores/authStore');
+      const currentUser = useAuthStore.getState().user;
+      const customerEmail = currentUser?.email;
+
+      const result = await mockOrdersApi.list({
+        ...filters,
+        customerEmail,
+      });
+      return result.data;
+    }
+
     try {
       let query = getSupabase().from('orders').select('*');
 
