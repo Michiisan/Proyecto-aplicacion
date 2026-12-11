@@ -39,7 +39,7 @@ function PageLoading() {
 
 // Public route wrapper (redirects authenticated users away from login)
 function PublicRoute({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuthStore();
+  const { user, profile, loading } = useAuthStore();
 
   if (loading) {
     return (
@@ -50,7 +50,9 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (user) {
-    return <Navigate to="/admin" replace />;
+    // Redirect based on user role: merchants to admin, clients to home
+    const redirectTo = profile?.role === 'merchant' ? '/admin' : '/';
+    return <Navigate to={redirectTo} replace />;
   }
 
   return <>{children}</>;

@@ -29,8 +29,8 @@ const MOCK_PRODUCTS: ProductRow[] = [
     images: ['https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400'],
     active: true,
     archived: false,
-    created_at: '2024-01-15T10:00:00Z',
-    updated_at: '2024-01-15T10:00:00Z',
+    created_at: '2026-12-01T10:00:00Z',
+    updated_at: '2026-12-01T10:00:00Z',
   },
   {
     id: 'prod_2',
@@ -43,8 +43,8 @@ const MOCK_PRODUCTS: ProductRow[] = [
     images: ['https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=400'],
     active: true,
     archived: false,
-    created_at: '2024-01-16T10:00:00Z',
-    updated_at: '2024-01-16T10:00:00Z',
+    created_at: '2026-12-01T10:00:00Z',
+    updated_at: '2026-12-01T10:00:00Z',
   },
   {
     id: 'prod_3',
@@ -57,8 +57,8 @@ const MOCK_PRODUCTS: ProductRow[] = [
     images: ['https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400'],
     active: true,
     archived: false,
-    created_at: '2024-01-17T10:00:00Z',
-    updated_at: '2024-01-17T10:00:00Z',
+    created_at: '2026-12-02T10:00:00Z',
+    updated_at: '2026-12-02T10:00:00Z',
   },
   {
     id: 'prod_4',
@@ -71,8 +71,8 @@ const MOCK_PRODUCTS: ProductRow[] = [
     images: ['https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400'],
     active: true,
     archived: false,
-    created_at: '2024-01-18T10:00:00Z',
-    updated_at: '2024-01-18T10:00:00Z',
+    created_at: '2026-12-02T10:00:00Z',
+    updated_at: '2026-12-02T10:00:00Z',
   },
   {
     id: 'prod_5',
@@ -86,8 +86,8 @@ const MOCK_PRODUCTS: ProductRow[] = [
     images: ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400'],
     active: true,
     archived: false,
-    created_at: '2024-01-19T10:00:00Z',
-    updated_at: '2024-01-19T10:00:00Z',
+    created_at: '2026-12-03T10:00:00Z',
+    updated_at: '2026-12-03T10:00:00Z',
   },
   {
     id: 'prod_6',
@@ -100,8 +100,8 @@ const MOCK_PRODUCTS: ProductRow[] = [
     images: ['https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400'],
     active: true,
     archived: false,
-    created_at: '2024-01-20T10:00:00Z',
-    updated_at: '2024-01-20T10:00:00Z',
+    created_at: '2026-12-03T10:00:00Z',
+    updated_at: '2026-12-03T10:00:00Z',
   },
   {
     id: 'prod_7',
@@ -114,8 +114,8 @@ const MOCK_PRODUCTS: ProductRow[] = [
     images: ['https://images.unsplash.com/photo-1544022613-e87ca75a784a?w=400'],
     active: true,
     archived: false,
-    created_at: '2024-01-21T10:00:00Z',
-    updated_at: '2024-01-21T10:00:00Z',
+    created_at: '2026-12-04T10:00:00Z',
+    updated_at: '2026-12-04T10:00:00Z',
   },
   {
     id: 'prod_8',
@@ -128,8 +128,8 @@ const MOCK_PRODUCTS: ProductRow[] = [
     images: ['https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400'],
     active: true,
     archived: false,
-    created_at: '2024-01-22T10:00:00Z',
-    updated_at: '2024-01-22T10:00:00Z',
+    created_at: '2026-12-04T10:00:00Z',
+    updated_at: '2026-12-04T10:00:00Z',
   },
 ];
 
@@ -138,6 +138,8 @@ const MOCK_PRODUCTS: ProductRow[] = [
 // ============================================
 
 const STORAGE_KEY = 'mock_products';
+const STORAGE_VERSION_KEY = 'mock_products_version';
+const CURRENT_VERSION = 2; // Incrementar para forzar reset de datos con fechas Diciembre 2026
 const MERCHANT_ID = 'merchant_demo';
 
 // ============================================
@@ -147,10 +149,20 @@ const MERCHANT_ID = 'merchant_demo';
 function getStoredProducts(): ProductRow[] {
   if (typeof window === 'undefined') return [...MOCK_PRODUCTS];
   try {
+    // Verificar versión para migrar datos si cambió
+    const storedVersion = parseInt(localStorage.getItem(STORAGE_VERSION_KEY) || '0', 10);
+    if (storedVersion < CURRENT_VERSION) {
+      // Versión antigua o sin versión: resetear a datos actuales
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(MOCK_PRODUCTS));
+      localStorage.setItem(STORAGE_VERSION_KEY, String(CURRENT_VERSION));
+      return [...MOCK_PRODUCTS];
+    }
+
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) return JSON.parse(stored);
     // Primera vez: guardar datos iniciales
     localStorage.setItem(STORAGE_KEY, JSON.stringify(MOCK_PRODUCTS));
+    localStorage.setItem(STORAGE_VERSION_KEY, String(CURRENT_VERSION));
     return [...MOCK_PRODUCTS];
   } catch {
     return [...MOCK_PRODUCTS];
@@ -202,6 +214,10 @@ function applyFilters(products: ProductRow[], filters?: ProductFilters): Product
   result.sort((a, b) => {
     const aVal = a[sortBy];
     const bVal = b[sortBy];
+    // Handle null/undefined values
+    if (aVal == null && bVal == null) return 0;
+    if (aVal == null) return sortOrder === 'asc' ? -1 : 1;
+    if (bVal == null) return sortOrder === 'asc' ? 1 : -1;
     if (aVal < bVal) return sortOrder === 'asc' ? -1 : 1;
     if (aVal > bVal) return sortOrder === 'asc' ? 1 : -1;
     return 0;

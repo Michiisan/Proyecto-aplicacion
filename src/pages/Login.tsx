@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { useAuthStore } from '@/stores/authStore';
 import { useToast } from '@/components/ui/ToastContext';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -15,7 +16,7 @@ export function Login() {
   const { signIn, loading, error, clearError } = useAuth();
   const { showToast } = useToast();
 
-  const from = (location.state as { from?: Location })?.from?.pathname || '/admin';
+  const from = (location.state as { from?: Location })?.from?.pathname || '/';
 
   const {
     register,
@@ -30,7 +31,11 @@ export function Login() {
     clearError();
     try {
       await signIn({ email: data.email, password: data.password });
-      navigate(from, { replace: true });
+      // Get profile from store after signIn completes (loadProfile is awaited inside signIn)
+      const { profile } = useAuthStore.getState();
+      // Redirect based on role: merchants to admin, clients to 'from' or home
+      const redirectTo = profile?.role === 'merchant' ? '/admin' : from;
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Error al iniciar sesión';
       showToast({ type: 'error', title: 'Error', message });

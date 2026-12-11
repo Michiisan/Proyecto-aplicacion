@@ -88,17 +88,25 @@ function simulateLatency(ms: number = 300): Promise<void> {
 }
 
 // Hash con salt usando Web Crypto API (SHA-256)
+// Salt se almacena como hex string (32 chars = 16 bytes)
 async function hashPassword(
   password: string,
   salt?: string
 ): Promise<{ hash: string; salt: string }> {
   const encoder = new TextEncoder();
-  const saltBytes = salt ? encoder.encode(salt) : crypto.getRandomValues(new Uint8Array(16));
+  // Decodificar salt hex a bytes si se proporciona, sino generar nuevos 16 bytes aleatorios
+  const saltBytes = salt
+    ? new Uint8Array(salt.match(/.{1,2}/g)!.map(byte => parseInt(byte, 16)))
+    : crypto.getRandomValues(new Uint8Array(16));
   const saltStr = Array.from(saltBytes)
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
-  const passwordBytes = encoder.encode(password + saltStr);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', passwordBytes);
+  // Hash de password + salt bytes (no password + saltStr)
+  const passwordBytes = encoder.encode(password);
+  const combined = new Uint8Array(passwordBytes.length + saltBytes.length);
+  combined.set(passwordBytes);
+  combined.set(saltBytes, passwordBytes.length);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', combined);
   const hash = Array.from(new Uint8Array(hashBuffer))
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
@@ -281,12 +289,21 @@ export const mockAuthApi = {
     }
   },
 
-  _createDemoUsers(): void {
-    // Pre-computed hash for 'demo1234' with a fixed salt for consistent demo users
-    // In real use, each user would have unique salt; here we use fixed for reproducibility
-    const demoHash = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92'; // SHA-256 of 'demo1234' + salt
-    const demoSalt = '00000000000000000000000000000000'; // fixed salt for demo
+  async _createDemoUsers(): Promise<void> {
+    // Only create demo users if no users exist yet
+    const existingUsers = getStoredUsers();
+    if (existingUsers.length > 0) {
+      return; // Don't overwrite existing registered users
+    }
+
+    // Fixed salt for demo users (16 bytes = 32 hex chars)
+    const demoSalt = '00000000000000000000000000000000';
+    const demoPassword = 'demo1234';
     const now = '2026-12-01T10:00:00Z';
+
+    // Compute hash correctly using the new algorithm
+    const { hash: demoHash } = await hashPassword(demoPassword, demoSalt);
+
     const users: MockUser[] = [
       {
         id: 'user_demo_client',

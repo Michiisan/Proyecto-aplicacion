@@ -128,6 +128,10 @@ export const useAuthStore = create<
             // MOCK MODE
             if (isMockAuthEnabled()) {
               await mockAuthApi.signOut();
+              // Clear Zustand persisted storage
+              if (typeof window !== 'undefined') {
+                localStorage.removeItem('auth-storage');
+              }
               set({ user: null, session: null, profile: null });
               return;
             }
@@ -135,6 +139,9 @@ export const useAuthStore = create<
             // REAL MODE
             const { error } = await getSupabase().auth.signOut();
             if (error) throw error;
+            if (typeof window !== 'undefined') {
+              localStorage.removeItem('auth-storage');
+            }
             set({ user: null, session: null, profile: null });
           } catch (error) {
             const message = error instanceof Error ? error.message : 'Error al cerrar sesión';
@@ -267,7 +274,7 @@ export async function initializeAuth() {
     // MOCK MODE
     if (isMockAuthEnabled()) {
       // Crear usuarios demo si no existen
-      mockAuthApi._createDemoUsers();
+      await mockAuthApi._createDemoUsers();
 
       const session = await mockAuthApi.getSession();
       if (session) {
