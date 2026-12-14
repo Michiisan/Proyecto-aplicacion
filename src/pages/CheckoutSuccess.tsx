@@ -318,6 +318,13 @@ export function CheckoutSuccess() {
           <Link to="/">
             <Button className="w-full sm:w-auto">Volver al inicio</Button>
           </Link>
+          {!isMerchant && (
+            <Link to="/orders">
+              <Button variant="secondary" className="w-full sm:w-auto">
+                Ver mis pedidos
+              </Button>
+            </Link>
+          )}
           {isMerchant && (
             <Link to="/dashboard">
               <Button variant="secondary" className="w-full sm:w-auto">
