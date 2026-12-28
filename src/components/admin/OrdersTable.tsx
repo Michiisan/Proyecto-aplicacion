@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   useTable,
   flexRender,
@@ -33,6 +33,8 @@ interface OrdersTableProps {
     newStatus: FulfillmentStatus,
     tracking?: { number: string; carrier: string }
   ) => void;
+  onUpdatePayment?: (order: Order, payment_status: PaymentStatus) => void;
+  onDeleteOrder?: (order: Order) => void;
   pageCount: number;
   currentPage: number;
   onPageChange: (page: number) => void;
@@ -61,6 +63,8 @@ export function OrdersTable({
   isLoading,
   onViewDetails,
   onUpdateFulfillment,
+  onUpdatePayment,
+  onDeleteOrder,
   pageCount,
   currentPage,
   onPageChange,
@@ -92,6 +96,26 @@ export function OrdersTable({
     setPendingOrder(null);
     setPendingStatus(null);
   };
+
+  const handleRefund = useCallback(
+    (order: Order) => {
+      if (order.payment_status !== 'paid') return;
+      if (!window.confirm(`¿Reembolsar la orden #${order.id.slice(0, 8)}?`)) return;
+      if (onUpdatePayment) {
+        onUpdatePayment(order, 'refunded');
+      }
+    },
+    [onUpdatePayment]
+  );
+
+  const handleDeleteOrder = useCallback(
+    (order: Order) => {
+      if (!onDeleteOrder) return;
+      if (!window.confirm(`¿Eliminar definitivamente la orden #${order.id.slice(0, 8)}?`)) return;
+      onDeleteOrder(order);
+    },
+    [onDeleteOrder]
+  );
 
   const fulfillmentStatusOptions = [
     { value: '', label: 'Todos los estados de envío' },
@@ -190,12 +214,39 @@ export function OrdersTable({
                   ))}
                 </select>
               )}
+              {order.payment_status === 'paid' && onUpdatePayment && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleRefund(order)}
+                  className="bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200"
+                >
+                  Reembolsar
+                </Button>
+              )}
+              {onDeleteOrder && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => handleDeleteOrder(order)}
+                  className="text-xs"
+                >
+                  Eliminar
+                </Button>
+              )}
             </div>
           );
         },
       }),
     ],
-    [onViewDetails, onUpdateFulfillment]
+    [
+      onViewDetails,
+      onUpdateFulfillment,
+      onUpdatePayment,
+      onDeleteOrder,
+      handleRefund,
+      handleDeleteOrder,
+    ]
   );
 
   const table = useTable({

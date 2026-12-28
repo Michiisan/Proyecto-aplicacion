@@ -4,7 +4,7 @@ import { useToast } from '@/components/ui/ToastContext';
 import { Select } from '@/components/ui/Select';
 import { Input } from '@/components/ui/Input';
 import { ordersApi } from '@/services/api/orders';
-import type { Order, OrderFilters, FulfillmentStatus } from '@/types/order';
+import type { Order, OrderFilters, FulfillmentStatus, PaymentStatus } from '@/types/order';
 import type { SortingState } from '@tanstack/react-table';
 
 // Lazy load heavy TanStack Table component and Dialog for code splitting
@@ -74,6 +74,36 @@ export function AdminOrders() {
     },
   });
 
+  // Update payment status mutation (reembolso)
+  const updatePaymentStatusMutation = useMutation({
+    mutationFn: ({
+      id,
+      payment_status,
+    }: {
+      id: string;
+      payment_status: PaymentStatus;
+    }) => ordersApi.updatePaymentStatus(id, { payment_status }),
+    onSuccess: () => {
+      showToast({ type: 'success', title: 'Estado de pago actualizado correctamente' });
+      queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
+    },
+    onError: (error: Error) => {
+      showToast({ type: 'error', title: error.message || 'Error al actualizar estado de pago' });
+    },
+  });
+
+  // Delete order mutation
+  const deleteOrderMutation = useMutation({
+    mutationFn: (id: string) => ordersApi.delete(id),
+    onSuccess: () => {
+      showToast({ type: 'success', title: 'Orden eliminada correctamente' });
+      queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
+    },
+    onError: (error: Error) => {
+      showToast({ type: 'error', title: error.message || 'Error al eliminar la orden' });
+    },
+  });
+
   // Handle view details
   const handleViewDetails = useCallback((order: Order) => {
     setSelectedOrder(order);
@@ -99,6 +129,22 @@ export function AdminOrders() {
       });
     },
     [updateFulfillmentMutation]
+  );
+
+  // Handle payment status change (reembolso)
+  const handleUpdatePayment = useCallback(
+    (order: Order, payment_status: PaymentStatus) => {
+      updatePaymentStatusMutation.mutate({ id: order.id, payment_status });
+    },
+    [updatePaymentStatusMutation]
+  );
+
+  // Handle order deletion
+  const handleDeleteOrder = useCallback(
+    (order: Order) => {
+      deleteOrderMutation.mutate(order.id);
+    },
+    [deleteOrderMutation]
   );
 
   // Handle filter changes
@@ -203,6 +249,8 @@ export function AdminOrders() {
             isLoading={isLoading}
             onViewDetails={handleViewDetails}
             onUpdateFulfillment={handleUpdateFulfillment}
+            onUpdatePayment={handleUpdatePayment}
+            onDeleteOrder={handleDeleteOrder}
             pageCount={pageCount}
             currentPage={currentPage - 1}
             onPageChange={page => setFilters(prev => ({ ...prev, page: page + 1 }))}

@@ -4,7 +4,7 @@
  * Activar con: VITE_MOCK_CHECKOUT=true en .env.local (reutiliza flag de checkout)
  */
 
-import type { Order, OrderFilters, OrderRow } from '@/types/order';
+import type { Order, OrderFilters, OrderRow, PaymentStatus } from '@/types/order';
 import { DEMO_MERCHANT_ID } from './mockAuth';
 
 // ============================================
@@ -414,6 +414,84 @@ export const mockOrdersApi = {
     const allOrders = getStoredOrders();
     allOrders.unshift(order);
     saveOrders(allOrders);
+  },
+
+  // Actualizar estado de pago (reembolso, etc.)
+  async updatePaymentStatus(id: string, payment_status: PaymentStatus): Promise<Order | null> {
+    await simulateLatency(300);
+
+    const allOrders = getStoredOrders();
+    const index = allOrders.findIndex(o => o.id === id && o.merchant_id === MERCHANT_ID);
+
+    if (index === -1) return null;
+
+    const updated: OrderRow = {
+      ...allOrders[index],
+      payment_status,
+      // Cuando se reembolsa, el estado legacy pasa a 'refunded' y fulfillment a 'cancelled'
+      status: payment_status === 'refunded' ? 'refunded' : allOrders[index].status,
+      fulfillment_status:
+        payment_status === 'refunded' ? 'cancelled' : allOrders[index].fulfillment_status,
+      updated_at: new Date().toISOString(),
+    };
+
+    allOrders[index] = updated;
+    saveOrders(allOrders);
+
+    return mapRowToOrder(updated);
+  },
+
+  // Eliminar orden (con enforce de merchant_id para evitar IDOR)
+  async delete(id: string): Promise<void> {
+    await simulateLatency(200);
+
+    const allOrders = getStoredOrders();
+    const filtered = allOrders.filter(o => o.id !== id && o.merchant_id === MERCHANT_ID);
+
+    if (filtered.length === allOrders.length) {
+      throw new Error('Orden no encontrada');
+    }
+
+    saveOrders(filtered);
+  },
+
+  // Actualizar estado de cumplimiento (empaquetado, enviado, entregado, cancelado)
+  async updateFulfillmentStatus(
+    id: string,
+    request: { fulfillment_status: import('@/types/order').FulfillmentStatus; tracking_number?: string; tracking_carrier?: string; tracking_url?: string }
+  ): Promise<Order | null> {
+    await simulateLatency(300);
+
+    const allOrders = getStoredOrders();
+    const index = allOrders.findIndex(o => o.id === id && o.merchant_id === MERCHANT_ID);
+
+    if (index === -1) return null;
+
+    const now = new Date().toISOString();
+    const updated: OrderRow = {
+      ...allOrders[index],
+      fulfillment_status: request.fulfillment_status,
+      tracking_number: request.tracking_number ?? allOrders[index].tracking_number,
+      tracking_carrier: request.tracking_carrier ?? allOrders[index].tracking_carrier,
+      tracking_url: request.tracking_url ?? allOrders[index].tracking_url,
+      updated_at: now,
+    };
+
+    // Actualizar timestamps según el estado
+    if (request.fulfillment_status === 'packed') {
+      updated.packed_at = now;
+    }
+    if (request.fulfillment_status === 'shipped') {
+      updated.shipped_at = now;
+    }
+    if (request.fulfillment_status === 'delivered') {
+      updated.delivered_at = now;
+    }
+
+    allOrders[index] = updated;
+    saveOrders(allOrders);
+
+    return mapRowToOrder(updated);
   },
 };
 

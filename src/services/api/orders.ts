@@ -497,6 +497,13 @@ export const ordersApi = {
 
   // Admin fulfillment update - calls DB function for validation + timestamps
   async updateFulfillmentStatus(id: string, request: FulfillmentUpdateRequest): Promise<Order> {
+    // MOCK MODE: Delegar a mockOrdersApi (enforce de merchant_id interno en mockOrdersApi)
+    if (isMockOrdersEnabled()) {
+      const result = await mockOrdersApi.updateFulfillmentStatus(id, request);
+      if (!result) throw new Error('Orden no encontrada');
+      return result;
+    }
+
     try {
       const { data, error } = await getSupabase()
         .rpc('update_order_fulfillment', {
@@ -517,6 +524,13 @@ export const ordersApi = {
 
   // Payment status update (webhook use) - calls DB function
   async updatePaymentStatus(id: string, request: PaymentStatusUpdateRequest): Promise<Order> {
+    // MOCK MODE: Delegar a mockOrdersApi (enforce de merchant_id interno en mockOrdersApi)
+    if (isMockOrdersEnabled()) {
+      const result = await mockOrdersApi.updatePaymentStatus(id, request.payment_status);
+      if (!result) throw new Error('Orden no encontrada');
+      return result;
+    }
+
     try {
       const { data, error } = await getSupabase()
         .rpc('update_order_payment_status', {
@@ -527,6 +541,37 @@ export const ordersApi = {
 
       if (error) throw handleApiError(error);
       return mapOrderRow(data as OrderRow);
+    } catch (error) {
+      throw handleApiError(error);
+    }
+  },
+
+  async delete(id: string): Promise<void> {
+    // MOCK MODE: mockOrdersApi.delete already enforces merchant_id === MERCHANT_ID internally
+    if (isMockOrdersEnabled()) {
+      return mockOrdersApi.delete(id);
+    }
+
+    // REAL MODE: scope delete to current merchant to prevent IDOR
+    try {
+      const { useAuthStore } = await import('@/stores/authStore');
+      const currentUser = useAuthStore.getState().user;
+      const merchantId = currentUser?.id;
+
+      if (!merchantId) {
+        throw new Error('No autorizado: usuario no autenticado');
+      }
+
+      const { error, count } = await getSupabase()
+        .from('orders')
+        .delete()
+        .eq('id', id)
+        .eq('merchant_id', merchantId);
+
+      if (error) throw handleApiError(error);
+      if (!count || count === 0) {
+        throw new Error('Orden no encontrada o no autorizada');
+      }
     } catch (error) {
       throw handleApiError(error);
     }
