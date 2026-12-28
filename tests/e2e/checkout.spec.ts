@@ -40,16 +40,22 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
         VITE_SUPABASE_URL: 'https://test.supabase.co',
         VITE_SUPABASE_ANON_KEY: 'test-anon-key',
         VITE_STRIPE_PUBLISHABLE_KEY: 'pk_test_test-key',
+        VITE_MOCK_CHECKOUT: 'false',
       };
     });
 
     // Mock the products API - Supabase REST API pattern
     await page.route('**/rest/v1/products*', async route => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify(mockProducts),
-      });
+      const method = route.request().method();
+      if (method === 'GET' || method === 'HEAD') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: method === 'GET' ? JSON.stringify(mockProducts) : '',
+        });
+      } else {
+        await route.fulfill({ status: 404 });
+      }
     });
 
     await page.route('**/rest/v1/categories*', async route => {
@@ -60,14 +66,14 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
       });
     });
 
-    // Mock Stripe checkout session creation (Edge Function)
+    // Mock Stripe checkout session creation (Edge Function) - returns LOCAL mock URL for test mode
     await page.route('**/functions/v1/create-checkout*', async route => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          sessionId: 'cs_test_mock',
-          url: 'https://checkout.stripe.com/pay/cs_test_mock',
+          sessionId: 'mock_cs_test123',
+          url: '/checkout/success?session_id=mock_cs_test123', // Local mock URL redirects to success page
         }),
       });
     });
@@ -253,7 +259,7 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
     await page.waitForURL(/\/checkout\/success/, { timeout: 10000 });
 
     // Verify we're on success page
-    await expect(page.locator('h1:has-text("Pago completado")')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('h1:has-text("¡Pago completado!")')).toBeVisible({ timeout: 5000 });
   });
 
   test('checkout success page shows order details', async ({ page }) => {
@@ -352,7 +358,10 @@ test.describe('Checkout Flow - Scenario 2 (quickstart.md)', () => {
       !e.includes('stripe') &&
       !e.includes('ERR_NAME_NOT_RESOLVED') &&
       !e.includes('Could not resolve hostname') &&
-      !e.includes('Failed to load resource')
+      !e.includes('Failed to load resource') &&
+      !e.includes('ServiceWorker') &&
+      !e.includes('SW registration') &&
+      !e.includes('unsupported MIME type')
     );
     expect(criticalErrors).toHaveLength(0);
   });

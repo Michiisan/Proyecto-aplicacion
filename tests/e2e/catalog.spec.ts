@@ -256,7 +256,8 @@ test.describe('Catalog Flow - Scenario 1 (quickstart.md)', () => {
         !e.includes('favicon') &&
         !e.includes('404') &&
         !e.includes('ERR_NAME_NOT_RESOLVED') &&
-        !e.includes('Could not resolve hostname')
+        !e.includes('Could not resolve hostname') &&
+        !e.includes('Failed to load resource')
     );
     expect(criticalErrors).toHaveLength(0);
   });

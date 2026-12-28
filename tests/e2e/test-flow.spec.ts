@@ -63,11 +63,16 @@ test('complete checkout flow with auth', async ({ page }) => {
 
   // Mock the products API - Supabase REST API pattern
   await page.route('**/rest/v1/products*', async route => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(mockProducts),
-    });
+    const method = route.request().method();
+    if (method === 'GET' || method === 'HEAD') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: method === 'GET' ? JSON.stringify(mockProducts) : '',
+      });
+    } else {
+      await route.fulfill({ status: 404 });
+    }
   });
 
   await page.route('**/rest/v1/categories*', async route => {

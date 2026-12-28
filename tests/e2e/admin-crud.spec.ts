@@ -1,39 +1,43 @@
 import { test, expect } from '@playwright/test';
 
-// Mock product data for admin tests
-const mockProducts = [
-  {
-    id: 'prod-1',
-    merchant_id: 'merchant-1',
-    name: 'Laptop Gaming',
-    description: 'Potente laptop para gaming',
-    price_cents: 129999,
-    stock: 10,
-    category: 'Electrónica',
-    images: ['https://example.com/laptop.jpg'],
-    active: true,
-    archived: false,
-    created_at: '2024-01-15T10:00:00Z',
-    updated_at: '2024-01-15T10:00:00Z',
-  },
-  {
-    id: 'prod-2',
-    merchant_id: 'merchant-1',
-    name: 'Mouse Inalámbrico',
-    description: 'Mouse ergonómico',
-    price_cents: 2999,
-    stock: 50,
-    category: 'Electrónica',
-    images: ['https://example.com/mouse.jpg'],
-    active: true,
-    archived: false,
-    created_at: '2024-02-20T10:00:00Z',
-    updated_at: '2024-02-20T10:00:00Z',
-  },
-];
+// Factory function to create fresh mock products for each test
+function createMockProducts() {
+  return [
+    {
+      id: 'prod-1',
+      merchant_id: 'merchant-1',
+      name: 'Laptop Gaming',
+      description: 'Potente laptop para gaming',
+      price_cents: 129999,
+      stock: 10,
+      category: 'Electrónica',
+      images: ['https://example.com/laptop.jpg'],
+      active: true,
+      archived: false,
+      created_at: '2024-01-15T10:00:00Z',
+      updated_at: '2024-01-15T10:00:00Z',
+    },
+    {
+      id: 'prod-2',
+      merchant_id: 'merchant-1',
+      name: 'Mouse Inalámbrico',
+      description: 'Mouse ergonómico',
+      price_cents: 2999,
+      stock: 50,
+      category: 'Electrónica',
+      images: ['https://example.com/mouse.jpg'],
+      active: true,
+      archived: false,
+      created_at: '2024-02-20T10:00:00Z',
+      updated_at: '2024-02-20T10:00:00Z',
+    },
+  ];
+}
 
 test.describe('Admin CRUD - US2 (merchant)', () => {
   test.beforeEach(async ({ page }) => {
+    // Fresh mock products for each test to avoid test pollution
+    const mockProducts = createMockProducts();
     // Capture all network requests
     page.on('request', request => {
       const url = request.url();
@@ -172,29 +176,32 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
     await page.route('**/rest/v1/products*', async route => {
       const url = new URL(route.request().url());
       const method = route.request().method();
+      console.log('[MOCK PRODUCTS]', method, route.request().url());
 
-      if (method === 'GET') {
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify(mockProducts),
-        });
-      } else if (method === 'POST') {
-        const postData = route.request().postDataJSON();
-        const newProduct = {
-          ...postData,
-          id: 'prod-' + Date.now(),
-          merchant_id: 'merchant-1',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        };
-        mockProducts.push(newProduct);
-        await route.fulfill({
-          status: 201,
-          contentType: 'application/json',
-          body: JSON.stringify(newProduct),
-        });
-      } else if (method === 'PATCH') {
+      try {
+        if (method === 'GET' || method === 'HEAD') {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: method === 'GET' ? JSON.stringify(mockProducts) : '',
+          });
+        } else if (method === 'POST') {
+          const postData = route.request().postDataJSON();
+          console.log('[MOCK PRODUCTS] POST data:', postData);
+          const newProduct = {
+            ...postData,
+            id: 'prod-' + Date.now(),
+            merchant_id: 'merchant-1',
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          };
+          mockProducts.push(newProduct);
+          await route.fulfill({
+            status: 201,
+            contentType: 'application/json',
+            body: JSON.stringify(newProduct),
+          });
+        } else if (method === 'PATCH') {
         // Handle both path-based (products/prod-1) and query-based (products?id=eq.prod-1) URLs
         let productId = url.pathname.split('/').pop();
         if (productId === 'products' || productId === '') {
@@ -229,6 +236,10 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
       } else {
         await route.fulfill({ status: 404 });
       }
+    } catch (error) {
+      console.error('[MOCK PRODUCTS] Error:', error);
+      await route.fulfill({ status: 500, body: 'Mock error' });
+    }
     });
 
     // Mock categories
@@ -249,6 +260,34 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
       });
     });
 
+    // Mock orders API (for admin orders page)
+    await page.route('**/rest/v1/orders*', async route => {
+      const method = route.request().method();
+      if (method === 'GET' || method === 'HEAD') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: method === 'GET' ? JSON.stringify([]) : '',
+        });
+      } else {
+        await route.fulfill({ status: 404 });
+      }
+    });
+
+    // Mock admin analytics dashboard function
+    await page.route('**/functions/v1/admin-analytics-dashboard*', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          metrics: { totalRevenueCents: 0, orderCount: 0, averageOrderValueCents: 0, conversionRate: 0 },
+          funnel: [],
+          revenueTrend: [],
+          recentOrders: [],
+        }),
+      });
+    });
+
     // Mock Stripe
     await page.route('**/js.stripe.com/**', async route => {
       await route.fulfill({
@@ -264,6 +303,15 @@ test.describe('Admin CRUD - US2 (merchant)', () => {
         status: 200,
         contentType: 'text/html',
         body: '',
+      });
+    });
+
+    // Mock example.com images to prevent ERR_NAME_NOT_RESOLVED errors
+    await page.route('**/example.com/**', async route => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect fill="#e0e0e0" width="200" height="200"/></svg>',
       });
     });
 
