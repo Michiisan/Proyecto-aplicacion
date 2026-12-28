@@ -28,10 +28,11 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
+    command: 'npm run dev -- --mode test',
     url: 'http://localhost:3000',
     reuseExistingServer: true,
     timeout: 180000,
+    env: { NODE_ENV: 'test' },
   },
   timeout: 60000,
 })
