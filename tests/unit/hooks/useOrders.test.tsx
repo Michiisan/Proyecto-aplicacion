@@ -10,6 +10,11 @@ vi.mock('@/services/api/orders', () => ({
   },
 }));
 
+// Mock authStore to provide a user with email
+vi.mock('@/stores/authStore', () => ({
+  useAuthStore: vi.fn((selector) => selector({ user: { email: 'customer@test.com' } })),
+}));
+
 import { useOrders } from '@/hooks/useOrders';
 import { ordersApi } from '@/services/api/orders';
 
@@ -70,7 +75,7 @@ describe('useOrders hook', () => {
 
     expect(result.current.data).toEqual(mockOrders);
     expect(result.current.isError).toBe(false);
-    expect(mockOrdersApi.listCustomerOrders).toHaveBeenCalledWith(undefined);
+    expect(mockOrdersApi.listCustomerOrders).toHaveBeenCalledWith(undefined, 'customer@test.com');
   });
 
   it('handles fetch error', async () => {
@@ -93,7 +98,7 @@ describe('useOrders hook', () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    expect(mockOrdersApi.listCustomerOrders).toHaveBeenCalledWith(filters);
+    expect(mockOrdersApi.listCustomerOrders).toHaveBeenCalledWith(filters, 'customer@test.com');
   });
 
   it('returns refetch function', async () => {
@@ -114,5 +119,6 @@ describe('useOrders hook', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.data).toEqual([]);
+    expect(mockOrdersApi.listCustomerOrders).toHaveBeenCalledWith(undefined, 'customer@test.com');
   });
 });

@@ -5,7 +5,7 @@
  */
 
 import type { Order, OrderFilters, OrderRow } from '@/types/order';
-// uuidv4 import removed - not used in mock orders (kept for potential future use in _addOrder)
+import { DEMO_MERCHANT_ID } from './mockAuth';
 
 // ============================================
 // DATOS MOCK INICIALES (pedidos de demo para merchant_demo)
@@ -14,7 +14,7 @@ import type { Order, OrderFilters, OrderRow } from '@/types/order';
 const MOCK_ORDERS: OrderRow[] = [
   {
     id: 'mock_ord_1',
-    merchant_id: 'user_demo_merchant',
+    merchant_id: DEMO_MERCHANT_ID,
     customer_email: 'cliente1@email.com',
     items: [
       {
@@ -52,7 +52,7 @@ const MOCK_ORDERS: OrderRow[] = [
   },
   {
     id: 'mock_ord_2',
-    merchant_id: 'user_demo_merchant',
+    merchant_id: DEMO_MERCHANT_ID,
     customer_email: 'cliente2@email.com',
     items: [
       {
@@ -90,7 +90,7 @@ const MOCK_ORDERS: OrderRow[] = [
   },
   {
     id: 'mock_ord_3',
-    merchant_id: 'user_demo_merchant',
+    merchant_id: DEMO_MERCHANT_ID,
     customer_email: 'cliente3@email.com',
     items: [
       {
@@ -121,7 +121,7 @@ const MOCK_ORDERS: OrderRow[] = [
   },
   {
     id: 'mock_ord_4',
-    merchant_id: 'user_demo_merchant',
+    merchant_id: DEMO_MERCHANT_ID,
     customer_email: 'cliente4@email.com',
     items: [
       {
@@ -159,7 +159,7 @@ const MOCK_ORDERS: OrderRow[] = [
   },
   {
     id: 'mock_ord_5',
-    merchant_id: 'user_demo_merchant',
+    merchant_id: DEMO_MERCHANT_ID,
     customer_email: 'cliente5@email.com',
     items: [
       {
@@ -197,7 +197,7 @@ const MOCK_ORDERS: OrderRow[] = [
   },
   {
     id: 'mock_ord_6',
-    merchant_id: 'user_demo_merchant',
+    merchant_id: DEMO_MERCHANT_ID,
     customer_email: 'demo@cliente.com',
     items: [
       {
@@ -241,8 +241,8 @@ const MOCK_ORDERS: OrderRow[] = [
 
 const STORAGE_KEY = 'mock_orders';
 const STORAGE_VERSION_KEY = 'mock_orders_version';
-const CURRENT_VERSION = 3; // Incrementar para forzar reset de datos con pedido demo@cliente.com
-const MERCHANT_ID = 'user_demo_merchant';
+const CURRENT_VERSION = 4; // Incrementado para usar DEMO_MERCHANT_ID consistente
+const MERCHANT_ID = DEMO_MERCHANT_ID;
 
 // ============================================
 // HELPERS
@@ -281,11 +281,14 @@ function simulateLatency(ms: number = 300): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-function applyFilters(orders: OrderRow[], filters?: OrderFilters): OrderRow[] {
+function applyFilters(orders: OrderRow[], filters?: OrderFilters, merchantId?: string): OrderRow[] {
   let result = [...orders];
 
-  // Filtrar por merchant_id (importante para panel admin)
-  result = result.filter(o => o.merchant_id === MERCHANT_ID);
+  // SECURITY: Always enforce merchant_id filtering first.
+  // customerEmail is an ADDITIONAL constraint, not a replacement for merchant_id.
+  // This prevents IDOR where a merchant could see orders from other merchants.
+  const effectiveMerchantId = merchantId || MERCHANT_ID;
+  result = result.filter(o => o.merchant_id === effectiveMerchantId);
 
   // Filtro por status (legacy)
   if (filters?.status?.length) {
@@ -310,7 +313,7 @@ function applyFilters(orders: OrderRow[], filters?: OrderFilters): OrderRow[] {
     result = result.filter(o => o.created_at <= filters.dateTo!);
   }
 
-  // Filtro por email cliente
+  // Filtro por email cliente (additional constraint within merchant scope)
   if (filters?.customerEmail) {
     const search = filters.customerEmail.toLowerCase();
     result = result.filter(o => o.customer_email.toLowerCase().includes(search));
@@ -365,11 +368,11 @@ function mapRowToOrder(row: OrderRow): Order {
 // ============================================
 
 export const mockOrdersApi = {
-  async list(filters?: OrderFilters): Promise<{ data: Order[]; count: number }> {
+  async list(filters?: OrderFilters, merchantId?: string): Promise<{ data: Order[]; count: number }> {
     await simulateLatency(200);
 
     const allOrders = getStoredOrders();
-    const filtered = applyFilters(allOrders, filters);
+    const filtered = applyFilters(allOrders, filters, merchantId);
 
     const count = filtered.length;
 
@@ -386,11 +389,12 @@ export const mockOrdersApi = {
     };
   },
 
-  async get(id: string): Promise<Order | null> {
+  async get(id: string, merchantId?: string): Promise<Order | null> {
     await simulateLatency(150);
 
     const allOrders = getStoredOrders();
-    const order = allOrders.find(o => o.id === id && o.merchant_id === MERCHANT_ID);
+    const effectiveMerchantId = merchantId || MERCHANT_ID;
+    const order = allOrders.find(o => o.id === id && o.merchant_id === effectiveMerchantId);
     return order ? mapRowToOrder(order) : null;
   },
 

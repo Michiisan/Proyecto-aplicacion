@@ -28,9 +28,17 @@ export async function redirectToCheckout(sessionId: string, checkoutUrl?: string
       }
 
       const url = new URL(checkoutUrl);
-      // Allow only Stripe checkout domains OR localhost for development
+      // Allow Stripe checkout domains, localhost, AND current origin for mock mode
       const allowedHosts = ['checkout.stripe.com', 'pay.stripe.com', 'localhost'];
-      if (!allowedHosts.includes(url.hostname) && !url.hostname.startsWith('127.0.0.1')) {
+      const isMockMode = isMockCheckoutEnabled();
+      const currentOrigin = window.location.origin;
+      const isCurrentOrigin = url.origin === currentOrigin;
+
+      if (
+        !allowedHosts.includes(url.hostname) &&
+        !url.hostname.startsWith('127.0.0.1') &&
+        !(isMockMode && isCurrentOrigin)
+      ) {
         throw new Error('Invalid checkout URL host');
       }
       // Optionally verify it's a valid checkout session path

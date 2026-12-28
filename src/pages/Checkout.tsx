@@ -3,12 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import { Spinner } from '@/components/ui/Spinner';
 import { Button } from '@/components/ui/Button';
 import { useCartStore } from '@/stores/cartStore';
+import { useAuthStore } from '@/stores/authStore';
 
 export function Checkout() {
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { createCheckoutSession, redirectToCheckout, getItemCount } = useCartStore();
+  const user = useAuthStore(state => state.user);
 
   useEffect(() => {
     const sessionId = searchParams.get('session_id');
@@ -27,8 +29,11 @@ export function Checkout() {
         return;
       }
 
+      // Use logged-in user's email, fallback to generic for guest
+      const customerEmail = user?.email || 'customer@example.com';
+
       try {
-        const { sessionId, url } = await createCheckoutSession('customer@example.com');
+        const { sessionId, url } = await createCheckoutSession(customerEmail);
         await redirectToCheckout(sessionId, url);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Error al iniciar el pago');
@@ -37,7 +42,7 @@ export function Checkout() {
     };
 
     initCheckout();
-  }, [searchParams, createCheckoutSession, redirectToCheckout, getItemCount]);
+  }, [searchParams, createCheckoutSession, redirectToCheckout, getItemCount, user?.email]);
 
   if (loading) {
     return (

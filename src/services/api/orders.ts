@@ -44,9 +44,12 @@ function mapOrderRow(row: OrderRow): Order {
 
 export const ordersApi = {
   async list(filters?: OrderFilters): Promise<Order[]> {
-    // MOCK MODE: Delegar a mockOrdersApi
+    // MOCK MODE: Delegar a mockOrdersApi con merchant_id del usuario actual
     if (isMockOrdersEnabled()) {
-      const result = await mockOrdersApi.list(filters);
+      const { useAuthStore } = await import('@/stores/authStore');
+      const currentUser = useAuthStore.getState().user;
+      const merchantId = currentUser?.id;
+      const result = await mockOrdersApi.list(filters, merchantId);
       return result.data;
     }
 
@@ -88,9 +91,12 @@ export const ordersApi = {
   },
 
   async get(id: string): Promise<Order | null> {
-    // MOCK MODE: Delegar a mockOrdersApi
+    // MOCK MODE: Delegar a mockOrdersApi con merchant_id del usuario actual
     if (isMockOrdersEnabled()) {
-      return mockOrdersApi.get(id);
+      const { useAuthStore } = await import('@/stores/authStore');
+      const currentUser = useAuthStore.getState().user;
+      const merchantId = currentUser?.id;
+      return mockOrdersApi.get(id, merchantId);
     }
 
     try {
@@ -109,9 +115,38 @@ export const ordersApi = {
   async createFromStripe(session: StripeCheckoutSession): Promise<Order> {
     // MOCK MODE: Simular creación de orden sin Supabase
     if (isMockCheckoutEnabled()) {
-      return mockCreateOrderFromStripe(
+      const order = await mockCreateOrderFromStripe(
         session as unknown as import('@/services/mockCheckout').MockCheckoutSession
       );
+      // Persist the order to mockOrdersApi so it appears in customer history and admin panel
+      const { mockOrdersApi } = await import('@/services/mockOrders');
+
+      // Convert Order to OrderRow format for storage
+      const orderRow = {
+        id: order.id,
+        merchant_id: order.merchant_id,
+        customer_email: order.customer_email,
+        items: order.items as unknown as OrderRow['items'],
+        subtotal_cents: order.subtotal_cents,
+        tax_cents: order.tax_cents,
+        shipping_cents: order.shipping_cents,
+        total_cents: order.total_cents,
+        status: order.status,
+        payment_status: order.payment_status,
+        fulfillment_status: order.fulfillment_status,
+        tracking_number: order.tracking_number,
+        tracking_carrier: order.tracking_carrier,
+        tracking_url: order.tracking_url,
+        shipped_at: order.shipped_at,
+        delivered_at: order.delivered_at,
+        processed_at: order.processed_at,
+        packed_at: order.packed_at,
+        stripe_session_id: order.stripe_session_id,
+        created_at: order.created_at,
+        updated_at: order.updated_at,
+      };
+      mockOrdersApi._addOrder(orderRow);
+      return order;
     }
 
     // REAL MODE: Usar Supabase
@@ -397,17 +432,24 @@ export const ordersApi = {
   },
 
   // Customer order history - uses RLS (customer_email = auth.email())
-  async listCustomerOrders(filters?: Omit<OrderFilters, 'customerEmail'>): Promise<Order[]> {
+  async listCustomerOrders(
+    filters?: Omit<OrderFilters, 'customerEmail'>,
+    customerEmail?: string
+  ): Promise<Order[]> {
     // MOCK MODE: Delegar a mockOrdersApi con filtro por email del usuario actual
     if (isMockOrdersEnabled()) {
-      // Obtener email del usuario actual del auth store
       const { useAuthStore } = await import('@/stores/authStore');
       const currentUser = useAuthStore.getState().user;
-      const customerEmail = currentUser?.email;
+      const authEmail = currentUser?.email;
+
+      // SECURITY: Validate that caller-supplied customerEmail matches authenticated user
+      if (customerEmail && customerEmail !== authEmail) {
+        throw new Error('Unauthorized: cannot query orders for another user');
+      }
 
       const result = await mockOrdersApi.list({
         ...filters,
-        customerEmail,
+        customerEmail: authEmail,
       });
       return result.data;
     }

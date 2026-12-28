@@ -1,12 +1,17 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ordersApi } from '@/services/api/orders';
+import { useAuthStore } from '@/stores/authStore';
 import type { Order, OrderFilters, DateRange } from '@/types/order';
 
 export function useOrders(filters?: OrderFilters) {
+  const user = useAuthStore(state => state.user);
+  const customerEmail = user?.email;
+
   return useQuery({
-    queryKey: ['customer-orders', filters],
-    queryFn: () => ordersApi.listCustomerOrders(filters),
+    queryKey: ['customer-orders', filters, customerEmail],
+    queryFn: () => ordersApi.listCustomerOrders(filters, customerEmail),
     staleTime: 1000 * 60 * 5, // 5 minutes
+    enabled: !!customerEmail, // Only fetch if user is logged in
   });
 }
 
