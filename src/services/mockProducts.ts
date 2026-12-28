@@ -12,6 +12,7 @@ import type {
   ProductRow,
 } from '@/types/product';
 import { v4 as uuidv4 } from 'uuid';
+import { DEMO_MERCHANT_ID } from './mockAuth';
 
 // ============================================
 // DATOS MOCK INICIALES
@@ -20,7 +21,7 @@ import { v4 as uuidv4 } from 'uuid';
 const MOCK_PRODUCTS: ProductRow[] = [
   {
     id: 'prod_1',
-    merchant_id: 'merchant_demo',
+    merchant_id: DEMO_MERCHANT_ID,
     name: 'Camiseta Básica Algodón Orgánico',
     description: 'Camiseta 100% algodón orgánico, corte clásico, disponible en varios colores.',
     price_cents: 2999,
@@ -34,7 +35,7 @@ const MOCK_PRODUCTS: ProductRow[] = [
   },
   {
     id: 'prod_2',
-    merchant_id: 'merchant_demo',
+    merchant_id: DEMO_MERCHANT_ID,
     name: 'Pantalones Chino Slim Fit',
     description: 'Pantalones chinos elásticos, corte moderno, ideales para oficina o casual.',
     price_cents: 4999,
@@ -48,7 +49,7 @@ const MOCK_PRODUCTS: ProductRow[] = [
   },
   {
     id: 'prod_3',
-    merchant_id: 'merchant_demo',
+    merchant_id: DEMO_MERCHANT_ID,
     name: 'Zapatillas Running Pro',
     description: 'Zapatillas ligeras con amortiguación reactiva, malla transpirable.',
     price_cents: 8999,
@@ -62,7 +63,7 @@ const MOCK_PRODUCTS: ProductRow[] = [
   },
   {
     id: 'prod_4',
-    merchant_id: 'merchant_demo',
+    merchant_id: DEMO_MERCHANT_ID,
     name: 'Mochila Urban 25L',
     description: 'Mochila resistente al agua, compartimento portátil 15", organizador interno.',
     price_cents: 5999,
@@ -76,7 +77,7 @@ const MOCK_PRODUCTS: ProductRow[] = [
   },
   {
     id: 'prod_5',
-    merchant_id: 'merchant_demo',
+    merchant_id: DEMO_MERCHANT_ID,
     name: 'Reloj Inteligente Sport',
     description:
       'Monitor ritmo cardíaco, GPS, notificaciones, 7 días batería, resistente al agua 50m.',
@@ -91,7 +92,7 @@ const MOCK_PRODUCTS: ProductRow[] = [
   },
   {
     id: 'prod_6',
-    merchant_id: 'merchant_demo',
+    merchant_id: DEMO_MERCHANT_ID,
     name: 'Auriculares Cancelación Ruido',
     description: 'Bluetooth 5.0, ANC híbrido, 30h batería, carga rápida 5min=1h.',
     price_cents: 14999,
@@ -105,7 +106,7 @@ const MOCK_PRODUCTS: ProductRow[] = [
   },
   {
     id: 'prod_7',
-    merchant_id: 'merchant_demo',
+    merchant_id: DEMO_MERCHANT_ID,
     name: 'Chaqueta Impermeable Ligera',
     description: 'Tejido técnico transpirable, costuras selladas, se pliega en su bolsillo.',
     price_cents: 7999,
@@ -119,7 +120,7 @@ const MOCK_PRODUCTS: ProductRow[] = [
   },
   {
     id: 'prod_8',
-    merchant_id: 'merchant_demo',
+    merchant_id: DEMO_MERCHANT_ID,
     name: 'Botella Térmica 500ml',
     description: 'Acero inoxidable, doble pared, mantiene frío 24h / calor 12h, libre BPA.',
     price_cents: 2499,
@@ -139,8 +140,8 @@ const MOCK_PRODUCTS: ProductRow[] = [
 
 const STORAGE_KEY = 'mock_products';
 const STORAGE_VERSION_KEY = 'mock_products_version';
-const CURRENT_VERSION = 2; // Incrementar para forzar reset de datos con fechas Diciembre 2026
-const MERCHANT_ID = 'merchant_demo';
+const CURRENT_VERSION = 3; // Incrementado para usar DEMO_MERCHANT_ID consistente
+const MERCHANT_ID = DEMO_MERCHANT_ID;
 
 // ============================================
 // HELPERS
