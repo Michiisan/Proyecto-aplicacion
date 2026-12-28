@@ -65,14 +65,15 @@ export function PWARegistration() {
       });
 
       // Check if page is already controlled by SW (offline ready)
-      if (navigator.serviceWorker.controller) {
-        showToast({
-          type: 'success',
-          title: 'Listo para uso offline',
-          message: 'La app funciona sin conexión',
-          duration: 5000,
-        });
-      }
+      // DISABLED: User wants online-only experience without offline toast
+      // if (navigator.serviceWorker.controller) {
+      //   showToast({
+      //     type: 'success',
+      //     title: 'Listo para uso offline',
+      //     message: 'La app funciona sin conexión',
+      //     duration: 5000,
+      //   });
+      // }
     }
   }, [showToast]);
 

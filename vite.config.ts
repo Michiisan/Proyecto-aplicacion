@@ -149,7 +149,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
       },
       devOptions: {
-        enabled: true,
+        enabled: process.env.NODE_ENV !== 'test' && !process.env.VITEST,
         type: 'module',
       },
     }),

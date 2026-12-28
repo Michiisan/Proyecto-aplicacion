@@ -58,113 +58,116 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-export const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <Layout />,
-    errorElement: <div>Error loading page</div>,
-    children: [
-      {
-        index: true,
-        element: <Home />,
-      },
-      {
-        path: 'cart',
-        element: <Cart />,
-      },
-      {
-        path: 'checkout',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <Checkout />
-          </Suspense>
-        ),
-      },
-      {
-        path: 'checkout/success',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <CheckoutSuccess />
-          </Suspense>
-        ),
-      },
-      {
-        path: 'product/:id',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <ProductDetail />
-          </Suspense>
-        ),
-      },
-      {
-        path: 'login',
-        element: (
-          <PublicRoute>
-            <Login />
-          </PublicRoute>
-        ),
-      },
-      {
-        path: 'register',
-        element: (
-          <PublicRoute>
-            <Register />
-          </PublicRoute>
-        ),
-      },
-      {
-        path: 'dashboard',
-        element: <Navigate to="/admin/dashboard" replace />,
-      },
-      {
-        path: 'orders',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <OrderHistory />
-          </Suspense>
-        ),
-      },
-    ],
-  },
-  {
-    path: '/admin',
-    element: <ProtectedMerchantRoute />,
-    errorElement: <div>Error loading admin</div>,
-    children: [
-      {
-        index: true,
-        element: <Navigate to="/admin/products" replace />,
-      },
-      {
-        path: 'products',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <AdminLayout>
-              <AdminProducts />
-            </AdminLayout>
-          </Suspense>
-        ),
-      },
-      {
-        path: 'orders',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <AdminLayout>
-              <AdminOrders />
-            </AdminLayout>
-          </Suspense>
-        ),
-      },
-      {
-        path: 'dashboard',
-        element: (
-          <Suspense fallback={<PageLoading />}>
-            <AdminLayout>
-              <Dashboard />
-            </AdminLayout>
-          </Suspense>
-        ),
-      },
-    ],
-  },
-]);
+// Factory function to create router (called after auth initialization)
+export function createRouter() {
+  return createBrowserRouter([
+    {
+      path: '/',
+      element: <Layout />,
+      errorElement: <div>Error loading page</div>,
+      children: [
+        {
+          index: true,
+          element: <Home />,
+        },
+        {
+          path: 'cart',
+          element: <Cart />,
+        },
+        {
+          path: 'checkout',
+          element: (
+            <Suspense fallback={<PageLoading />}>
+              <Checkout />
+            </Suspense>
+          ),
+        },
+        {
+          path: 'checkout/success',
+          element: (
+            <Suspense fallback={<PageLoading />}>
+              <CheckoutSuccess />
+            </Suspense>
+          ),
+        },
+        {
+          path: 'product/:id',
+          element: (
+            <Suspense fallback={<PageLoading />}>
+              <ProductDetail />
+            </Suspense>
+          ),
+        },
+        {
+          path: 'login',
+          element: (
+            <PublicRoute>
+              <Login />
+            </PublicRoute>
+          ),
+        },
+        {
+          path: 'register',
+          element: (
+            <PublicRoute>
+              <Register />
+            </PublicRoute>
+          ),
+        },
+        {
+          path: 'dashboard',
+          element: <Navigate to="/admin/dashboard" replace />,
+        },
+        {
+          path: 'orders',
+          element: (
+            <Suspense fallback={<PageLoading />}>
+              <OrderHistory />
+            </Suspense>
+          ),
+        },
+      ],
+    },
+    {
+      path: '/admin',
+      element: <ProtectedMerchantRoute />,
+      errorElement: <div>Error loading admin</div>,
+      children: [
+        {
+          index: true,
+          element: <Navigate to="/admin/products" replace />,
+        },
+        {
+          path: 'products',
+          element: (
+            <Suspense fallback={<PageLoading />}>
+              <AdminLayout>
+                <AdminProducts />
+              </AdminLayout>
+            </Suspense>
+          ),
+        },
+        {
+          path: 'orders',
+          element: (
+            <Suspense fallback={<PageLoading />}>
+              <AdminLayout>
+                <AdminOrders />
+              </AdminLayout>
+            </Suspense>
+          ),
+        },
+        {
+          path: 'dashboard',
+          element: (
+            <Suspense fallback={<PageLoading />}>
+              <AdminLayout>
+                <Dashboard />
+              </AdminLayout>
+            </Suspense>
+          ),
+        },
+      ],
+    },
+  ]);
+}
