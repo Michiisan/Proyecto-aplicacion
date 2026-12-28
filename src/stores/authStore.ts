@@ -11,6 +11,7 @@ import type {
 } from '@/types/user';
 import { getSession, onAuthStateChange, getSupabase } from '@/services/supabase';
 import { mockAuthApi, isMockAuthEnabled } from '@/services/mockAuth';
+import { useCartStore } from './cartStore';
 
 interface PersistedAuthState {
   session: Session | null;
@@ -62,6 +63,8 @@ export const useAuthStore = create<
               if (result.session) {
                 set({ session: result.session, user: result.user });
                 await get().loadProfile();
+                // Clear cart for new user
+                useCartStore.getState().clearCart();
               }
               return result;
             }
@@ -78,6 +81,8 @@ export const useAuthStore = create<
             if (data.session) {
               set({ session: data.session, user: data.user });
               await get().loadProfile();
+              // Clear cart for new user
+              useCartStore.getState().clearCart();
             }
             return { user: data.user, session: data.session };
           } catch (error) {
@@ -98,6 +103,8 @@ export const useAuthStore = create<
               if (result.session) {
                 set({ session: result.session, user: result.user });
                 await get().loadProfile();
+                // Clear cart on sign in for fresh session (demo UX)
+                useCartStore.getState().clearCart();
               }
               return result;
             }
@@ -111,6 +118,8 @@ export const useAuthStore = create<
             if (data.session) {
               set({ session: data.session, user: data.user });
               await get().loadProfile();
+              // Clear cart on sign in for fresh session (demo UX)
+              useCartStore.getState().clearCart();
             }
             return { user: data.user, session: data.session };
           } catch (error) {

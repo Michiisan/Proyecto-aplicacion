@@ -187,6 +187,14 @@ export const mockAuthApi = {
       throw new Error('Este email ya está registrado');
     }
 
+    // SINGLE ADMIN RESTRICTION: Solo permitir UN usuario merchant/admin
+    if (input.role === 'merchant') {
+      const existingMerchant = users.find(u => u.role === 'merchant');
+      if (existingMerchant) {
+        throw new Error('Ya existe una cuenta de administrador. No se pueden crear más.');
+      }
+    }
+
     const { hash: passwordHash, salt: passwordSalt } = await hashPassword(input.password);
     const now = new Date().toISOString();
     const newUser: MockUser = {
@@ -281,6 +289,20 @@ export const mockAuthApi = {
     return session?.user ?? null;
   },
 
+  // Obtener usuario actual (para crear órdenes)
+  _getCurrentUser(): User | null {
+    if (typeof window === 'undefined') return null;
+    const session = getStoredSession();
+    return session ? mapToSupabaseUser(session.user) : null;
+  },
+
+  // Verificar si ya existe un merchant (para UI - boolean only, no expone datos sensibles)
+  _hasMerchant(): boolean {
+    if (typeof window === 'undefined') return false;
+    const users = getStoredUsers();
+    return users.some(u => u.role === 'merchant');
+  },
+
   // Para testing/debug
   _reset(): void {
     if (typeof window !== 'undefined') {
@@ -296,40 +318,53 @@ export const mockAuthApi = {
       return; // Don't overwrite existing registered users
     }
 
-    // Fixed salt for demo users (16 bytes = 32 hex chars)
-    const demoSalt = '00000000000000000000000000000000';
-    const demoPassword = 'demo1234';
     const now = '2026-12-01T10:00:00Z';
 
-    // Compute hash correctly using the new algorithm
-    const { hash: demoHash } = await hashPassword(demoPassword, demoSalt);
+    // Compute hashes for real credentials
+    const adminSalt = '00000000000000000000000000000001';
+    const clientSalt = '00000000000000000000000000000002';
+    const adminPassword = 'AdminPass123!';
+    const clientPassword = 'ClientePass123!';
+
+    const { hash: adminHash } = await hashPassword(adminPassword, adminSalt);
+    const { hash: clientHash } = await hashPassword(clientPassword, clientSalt);
 
     const users: MockUser[] = [
+      // Admin user (single merchant)
       {
-        id: 'user_demo_client',
-        email: 'demo@cliente.com',
-        passwordHash: demoHash,
-        passwordSalt: demoSalt,
+        id: 'admin-1797108606230',
+        email: 'admin1797108606230@example.com',
+        passwordHash: adminHash,
+        passwordSalt: adminSalt,
+        role: 'merchant',
+        business_name: 'Mi Tienda Admin',
+        created_at: now,
+        email_confirmed_at: now,
+        user_metadata: { role: 'merchant', business_name: 'Mi Tienda Admin' },
+      },
+      // Client user
+      {
+        id: 'client-1797109676432',
+        email: 'cliente1797109676432@example.com',
+        passwordHash: clientHash,
+        passwordSalt: clientSalt,
         role: 'client',
         created_at: now,
         email_confirmed_at: now,
         user_metadata: { role: 'client' },
       },
-      {
-        id: 'user_demo_merchant',
-        email: 'demo@merchant.com',
-        passwordHash: demoHash,
-        passwordSalt: demoSalt,
-        role: 'merchant',
-        business_name: 'Tienda Demo',
-        created_at: now,
-        email_confirmed_at: now,
-        user_metadata: { role: 'merchant', business_name: 'Tienda Demo' },
-      },
     ];
     saveUsers(users);
   },
 };
+
+// ============================================
+// CONSTANTES COMPARTIDAS
+// ============================================
+
+// ID fijo para el merchant/admin demo - debe coincidir en mockAuth, mockProducts, mockOrders
+export const DEMO_MERCHANT_ID = 'admin-1797108606230';
+export const DEMO_CLIENT_ID = 'client-1797109676432';
 
 // ============================================
 // DETECTOR DE MODO MOCK

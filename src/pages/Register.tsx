@@ -1,12 +1,14 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/components/ui/ToastContext';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { registerFormSchema, type RegisterFormData } from '@/utils/validation';
+import { mockAuthApi } from '@/services/mockAuth';
 
 const ROLE_OPTIONS = [
   { value: 'client', label: 'Cliente' },
@@ -17,6 +19,16 @@ export function Register() {
   const navigate = useNavigate();
   const { signUp, loading, error, clearError } = useAuth();
   const { showToast } = useToast();
+  const [allowMerchant, setAllowMerchant] = useState(true);
+
+  // Check if merchant already exists on mount
+  useEffect(() => {
+    const checkMerchant = async () => {
+      const hasMerchant = mockAuthApi._hasMerchant?.() || false;
+      setAllowMerchant(!hasMerchant);
+    };
+    checkMerchant();
+  }, []);
 
   const {
     register,
@@ -43,9 +55,11 @@ export function Register() {
         showToast({
           type: 'success',
           title: '¡Cuenta creada!',
-          message: 'Redirigiendo al panel...',
+          message: 'Redirigiendo...',
         });
-        navigate('/admin', { replace: true });
+        // Redirect based on role: merchants to admin, clients to home
+        const redirectTo = data.role === 'merchant' ? '/admin' : '/';
+        navigate(redirectTo, { replace: true });
       } else {
         // Email confirmation required - redirect to login
         showToast({
@@ -120,11 +134,19 @@ export function Register() {
 
             <Select
               label="Tipo de cuenta"
-              options={ROLE_OPTIONS}
+              options={
+                allowMerchant ? ROLE_OPTIONS : ROLE_OPTIONS.filter(o => o.value !== 'merchant')
+              }
               error={errors.role?.message}
               value={watch('role')}
               onChangeEvent={register('role').onChange}
+              disabled={!allowMerchant}
             />
+            {!allowMerchant && (
+              <p className="text-sm text-gray-500 text-center">
+                Ya existe una cuenta de administrador. Solo se permite una.
+              </p>
+            )}
           </div>
 
           <Button type="submit" className="w-full" size="lg" disabled={isSubmitting || loading}>
