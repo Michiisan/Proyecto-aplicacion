@@ -446,7 +446,7 @@ export const mockOrdersApi = {
     await simulateLatency(200);
 
     const allOrders = getStoredOrders();
-    const filtered = allOrders.filter(o => o.id !== id && o.merchant_id === MERCHANT_ID);
+    const filtered = allOrders.filter(o => !(o.id === id && o.merchant_id === MERCHANT_ID));
 
     if (filtered.length === allOrders.length) {
       throw new Error('Orden no encontrada');
