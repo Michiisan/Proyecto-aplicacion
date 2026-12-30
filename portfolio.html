@@ -1,0 +1,250 @@
+<title>Michii — Portfolio Junior</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Portfolio de Michii, desarrollador frontend junior. Muestra el proyecto E-Commerce Junior con demo en vivo, código en GitHub, stack y credenciales de prueba. Página simple, clara, lista para compartir.">
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --accent: #0ea5e9;
+  --accent-text: #0369a1;
+  --accent-soft: #e0f2fe;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #020617;
+    --fg: #f8fafc;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --accent: #38bdf8;
+    --accent-text: #38bdf8;
+    --accent-soft: #0c4a6e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #020617;
+  --fg: #f8fafc;
+  --muted: #94a3b8;
+  --line: #1e293b;
+  --accent: #38bdf8;
+  --accent-text: #38bdf8;
+  --accent-soft: #0c4a6e;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 1rem;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem;
+}
+.wrap {
+  max-width: 700px;
+  margin: 0 auto;
+}
+h1, h2, h3 {
+  font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+h1 {
+  font-size: 2.25rem;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 1.5rem;
+  margin: 2.5rem 0 1rem;
+}
+p {
+  margin: 0 0 1rem;
+}
+a {
+  color: var(--accent-text);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+a:hover {
+  border-bottom-color: var(--accent);
+}
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.tag {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.hero {
+  border-bottom: 1px solid var(--line);
+  padding-block: 1rem;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 1.125rem;
+  max-width: 60ch;
+}
+.credentials {
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+}
+.credentials table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.credentials th, .credentials td {
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+:root[data-theme="dark"] .credentials th, :root[data-theme="dark"] .credentials td {
+  border-bottom-color: rgba(255,255,255,0.08);
+}
+.project {
+  margin-top: 2.5rem;
+}
+.project h2 {
+  margin-top: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.chip {
+  font-size: 0.85rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: transparent;
+}
+.flow {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.flow b {
+  color: var(--accent);
+}
+.links {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+.btn {
+  display: inline-block;
+  background: var(--accent);
+  color: #ffffff;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+}
+.btn:hover {
+  filter: brightness(0.92);
+}
+.btn.outline {
+  background: transparent;
+  color: var(--accent-text);
+  border: 1px solid var(--accent-text);
+}
+.btn.outline:hover {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+.contact {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+.contact p {
+  margin-bottom: 1rem;
+}
+.copy {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-top: 3rem;
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.25rem; }
+  .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+}
+</style>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="tag">Desarrollador Frontend Junior · Argentina</div>
+    <h1>Michii</h1>
+    <p class="subtitle">Construyo aplicaciones web limpias, probadas y listas para producción. Este es mi proyecto más completo: un e-commerce full-stack desplegado con dominio y SSL.</p>
+
+    <div class="credentials">
+      <table>
+        <tr><th>Rol</th><th>Email</th><th>Contraseña</th></tr>
+        <tr><td>Cliente</td><td>cliente1797109676432@example.com</td><td>ClientePass123!</td></tr>
+        <tr><td>Admin / Comerciante</td><td>admin1797108606230@example.com</td><td>AdminPass123!</td></tr>
+      </table>
+      <p style="margin:0.5rem 0 0;font-size:0.85rem">El backend es mock-first con <code>localStorage</code>. Cualquier email/contraseña válida funciona en modo demo.</p>
+    </div>
+
+    <div class="chips">
+      <span class="chip">React 19</span>
+      <span class="chip">Vite</span>
+      <span class="chip">Tailwind v4</span>
+      <span class="chip">Zustand</span>
+      <span class="chip">Vitest · Playwright</span>
+      <span class="chip">Vercel + SSL</span>
+    </div>
+  </section>
+
+  <section class="project">
+    <h2>E-Commerce Junior</h2>
+    <p>Tienda online completa con carrito persistente, checkout simulado, panel de administración con gestión de estados de envío, sistema de reembolsos y tracking de pedidos.</p>
+
+    <div class="flow">
+      <b>Flujo verificado end-to-end:</b> cliente compra Camiseta Básica ($29,99) + Zapatillas Running ($89,99) = <b>$119,98</b> → vendedor prepara (Pendiente → Procesando → Empaquetado → Enviado) → agrega tracking Correos + número de seguimiento → marca como Entregado → hace Reembolso → pago pasa a Reembolsado y envío a Cancelado.
+    </div>
+
+    <div class="links">
+      <a class="btn" href="https://aplicacion-wine.vercel.app" target="_blank" rel="noopener">Ver demo en vivo</a>
+      <a class="btn outline" href="https://github.com/Michiisan/Proyecto-aplicacion" target="_blank" rel="noopener">Código en GitHub</a>
+    </div>
+
+    <p style="margin-top:1.5rem"><b>Stack:</b> React 19 + Vite, Tailwind CSS v4, Zustand (localStorage), React Hook Form + Zod, React Router, Recharts. <b>Tests:</b> 149 pasando (Vitest + Playwright). <b>Lint:</b> limpio. <b>Build:</b> producción generado.</p>
+  </section>
+
+  <section class="contact">
+    <h2>Contacto</h2>
+    <p>¿Tenés un proyecto o querés charlar? Podés escribirme directamente:</p>
+    <div class="links">
+      <a class="btn outline" href="https://github.com/Michiisan" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn outline" href="https://linkedin.com/in/michii" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn outline" href="mailto:contacto@michii.dev">contacto@michii.dev</a>
+    </div>
+  </section>
+
+  <p class="copy">Portfolio de Michii · Junior Full-Stack Developer · Proyecto desplegado en Vercel con SSL</p>
+</main>
