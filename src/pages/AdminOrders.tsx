@@ -76,13 +76,8 @@ export function AdminOrders() {
 
   // Update payment status mutation (reembolso)
   const updatePaymentStatusMutation = useMutation({
-    mutationFn: ({
-      id,
-      payment_status,
-    }: {
-      id: string;
-      payment_status: PaymentStatus;
-    }) => ordersApi.updatePaymentStatus(id, { payment_status }),
+    mutationFn: ({ id, payment_status }: { id: string; payment_status: PaymentStatus }) =>
+      ordersApi.updatePaymentStatus(id, { payment_status }),
     onSuccess: () => {
       showToast({ type: 'success', title: 'Estado de pago actualizado correctamente' });
       queryClient.invalidateQueries({ queryKey: ['admin-orders'] });

@@ -368,7 +368,10 @@ function mapRowToOrder(row: OrderRow): Order {
 // ============================================
 
 export const mockOrdersApi = {
-  async list(filters?: OrderFilters, merchantId?: string): Promise<{ data: Order[]; count: number }> {
+  async list(
+    filters?: OrderFilters,
+    merchantId?: string
+  ): Promise<{ data: Order[]; count: number }> {
     await simulateLatency(200);
 
     const allOrders = getStoredOrders();
@@ -458,7 +461,12 @@ export const mockOrdersApi = {
   // Actualizar estado de cumplimiento (empaquetado, enviado, entregado, cancelado)
   async updateFulfillmentStatus(
     id: string,
-    request: { fulfillment_status: import('@/types/order').FulfillmentStatus; tracking_number?: string; tracking_carrier?: string; tracking_url?: string }
+    request: {
+      fulfillment_status: import('@/types/order').FulfillmentStatus;
+      tracking_number?: string;
+      tracking_carrier?: string;
+      tracking_url?: string;
+    }
   ): Promise<Order | null> {
     await simulateLatency(300);
 

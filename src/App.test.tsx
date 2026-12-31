@@ -31,7 +31,7 @@ describe('App', () => {
     const router = createRouter();
     render(<RouterProvider router={router} />, { wrapper: createWrapper() });
     // Header has brand and auth links when not authenticated
-    expect(screen.getByText('E-Analytics')).toBeInTheDocument();
+    expect(screen.getByText('E-commerce Junior')).toBeInTheDocument();
     expect(screen.getByText('Iniciar sesión')).toBeInTheDocument();
     expect(screen.getByText('Registrarse')).toBeInTheDocument();
   });

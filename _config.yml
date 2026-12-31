@@ -1,0 +1,21 @@
+# Jekyll configuration for GitHub Pages
+# Portfolio served from docs/; exclude internal specs, reports and tooling
+exclude:
+  - specs/
+  - playwright-report/
+  - node_modules/
+  - dev-dist/
+  - scripts/
+  - package.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
+  - vite.config.ts
+  - tsconfig.json
+  - tsconfig.node.json
+  - eslint.config.js
+  - prettier.config.js
+  - vitest.config.ts
+  - playwright.config.ts
+  - vercel.json
+  - .git/
+  - .github/
