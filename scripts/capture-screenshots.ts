@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const BASE_URL = 'https://aplicacion-wine.vercel.app';
+const BASE_URL = 'https://ecommerce-junior.vercel.app';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const OUTPUT_DIR = path.join(__dirname, '../docs/screenshots');

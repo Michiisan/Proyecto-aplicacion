@@ -4,7 +4,7 @@
 
 **Role**: Junior Full-Stack Developer (Solo Project)
 **Timeline**: 7 days (Spec Kit driven)
-**Live Demo**: https://aplicacion-wine.vercel.app
+**Live Demo**: https://ecommerce-junior.vercel.app
 **Repository**: github.com/Michiisan/Proyecto-aplicacion
 
 ---
@@ -135,7 +135,7 @@ Git Push → GitHub Actions (CI) → Vercel Preview → Manual Promotion → Pro
                 └─ pnpm build (TypeScript + Vite)
 ```
 
-**Production URL**: https://aplicacion-wine.vercel.app
+**Production URL**: https://ecommerce-junior.vercel.app
 - Custom domain ready (SSL automatic)
 - Edge Functions for Stripe webhooks
 - Global CDN for static assets
@@ -195,7 +195,7 @@ Git Push → GitHub Actions (CI) → Vercel Preview → Manual Promotion → Pro
 
 ## Links
 
-- **Live Demo**: https://aplicacion-wine.vercel.app
+- **Live Demo**: https://ecommerce-junior.vercel.app
 - **Repository**: https://github.com/Michiisan/Proyecto-aplicacion
 - **Design System**: `DESIGN.md`
 - **Specs**: `specs/ecommerce/`

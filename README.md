@@ -2,13 +2,13 @@
 
 Tienda online completa (mock-first, localStorage) construida como proyecto de portfolio de desarrollador frontend.
 
-> **Demo en vivo:** [https://aplicacion-wine.vercel.app](https://aplicacion-wine.vercel.app)
+> **Demo en vivo:** [https://ecommerce-junior.vercel.app](https://ecommerce-junior.vercel.app)
 
 ---
 
 ## 🔗 Demo en Vivo
 
-**🌐 [https://aplicacion-wine.vercel.app](https://aplicacion-wine.vercel.app)** (Vercel + SSL)
+**🌐 [https://ecommerce-junior.vercel.app](https://ecommerce-junior.vercel.app)** (Vercel + SSL)
 
 ### Credenciales de prueba
 
@@ -162,7 +162,7 @@ Todo ejecutado con Playwright contra `http://localhost:3000` y verificado por te
 
 | Recurso | URL |
 |---------|-----|
-| **Demo Live** | https://aplicacion-wine.vercel.app |
+| **Demo Live** | https://ecommerce-junior.vercel.app |
 | **GitHub Repo** | https://github.com/Michiisan/Proyecto-aplicacion |
 | **Vercel Project** | https://vercel.com/michiisan/aplicacion-wine |
 
