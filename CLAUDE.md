@@ -27,6 +27,36 @@ Eres un desarrollador frontend junior seniorizando. Trabajas en este repositorio
 
 ---
 
+## 3. Despliegue a Vercel — configuración de token
+
+> **Para desplegar en Vercel desde GitHub Actions se necesita el secreto `VERCEL_TOKEN`.** Nunca commitear el token. Configurarlo como secreto de repositorio en GitHub.
+
+### Cómo obtener el `VERCEL_TOKEN` (documentación oficial de Vercel, actualizada 2026-12-31)
+
+1. Ir a **https://vercel.com/dashboard** (o directamente a **https://vercel.com/account/tokens**)
+2. En el **selector de cuenta** (parte superior izquierda del navbar), asegurarse de estar en la **cuenta personal**, no en un equipo. Si se está en un equipo, la opción de crear tokens personales no estará disponible.
+3. Hacer clic en el **icono de perfil / cuenta** y seleccionar **Account Settings**.
+4. En el menú izquierdo, buscar **Tokens** (o "Account Tokens").
+5. Hacer clic en **Create Token**.
+6. Nombre: `github-actions-cd` (o descriptivo).
+7. Scope: **Full Account**.
+8. Elegir expiración y hacer clic en **Create**.
+9. **Copiar el token inmediatamente** — empieza con el prefijo `vcp_` y solo se muestra una vez.
+
+### Configurar el secreto en GitHub
+
+```powershell
+gh secret set VERCEL_TOKEN -R Michiisan/Proyecto-aplicacion
+```
+
+Pegar el valor del token cuando se solicite.
+
+### Otros secretos requeridos (ya configurados)
+- `VERCEL_ORG_ID` = `team_BBGdqcFJ8vygSpUmfraaMxxK`
+- `VERCEL_PROJECT_ID` = `prj_OMHKZF7QLZww5oJQfCc4ul1gt833`
+
+---
+
 ## 3. Reglas obligatorias (siempre)
 
 1. **TDD siempre:** test primero (Red → Green → Refactor).
