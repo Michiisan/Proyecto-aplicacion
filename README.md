@@ -12,12 +12,12 @@ Tienda online completa (mock-first, localStorage) construida como proyecto de po
 
 ### Credenciales de prueba
 
-| Rol | Email | Contraseña |
-|-----|-------|------------|
-| **Cliente** | `cliente1797109676432@example.com` | `ClientePass123!` |
-| **Comerciante (Admin)** | `admin1797108606230@example.com` | `AdminPass123!` |
+| Rol | Email |
+|-----|-------|
+| **Cliente** | `cliente1797109676432@example.com` |
+| **Comerciante (Admin)** | `admin1797108606230@example.com` |
 
-> El backend es mock-first con `localStorage` — cualquier email/contraseña válida funciona en modo demo.
+> El backend es mock-first con `localStorage`. Las contraseñas de demo se comparten fuera del repo (bajo pedido) — nunca se suben a GitHub.
 
 ---
 
