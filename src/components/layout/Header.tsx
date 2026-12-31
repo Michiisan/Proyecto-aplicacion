@@ -38,7 +38,7 @@ export function Header() {
               className="text-xl font-bold text-[var(--color-primary)]"
               aria-label="Ir al inicio"
             >
-              E-Analytics
+              E-commerce Junior
             </Link>
             <div className="hidden md:flex items-center gap-6">
               {navLinks.map(link => (

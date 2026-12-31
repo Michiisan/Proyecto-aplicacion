@@ -15,9 +15,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'robots.txt', 'apple-touch-icon.png'],
       manifest: {
-        name: 'E-Analytics Dashboard',
-        short_name: 'E-Analytics',
-        description: 'Panel de administración y análisis para e-commerce',
+        name: 'E-commerce Junior',
+        short_name: 'E-commerce',
+        description: 'Tienda online completa con carrito, checkout y panel de administración',
         theme_color: '#4F46E5',
         background_color: '#FFFFFF',
         display: 'standalone',
